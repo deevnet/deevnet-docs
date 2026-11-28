@@ -26,6 +26,7 @@ New records start from the [change record template](/docs/runbook/substrate/chan
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0103 | 2026-11-28 | [The Upstream Watch](2026/0103-upstream-watch/) | Deployment | mobile | In Progress |
 | CHG-0102 | 2026-11-28 | [The Site Link to Home](2026/0102-home-site-link/) | Configuration | mobile | Complete |
 | CHG-0101 | 2026-11-27 | [The VM Hardware Profile Verified at Build and Watched](2026/0101-vm-profile-verified-and-watched/) | Configuration | mobile | Complete |
 | CHG-0100 | 2026-11-27 | [The Tenant Workloads on the VM Hardware Profile](2026/0100-tenant-vms-vm-profile/) | Configuration | mobile | Complete |

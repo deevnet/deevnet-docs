@@ -43,7 +43,7 @@ read-only check ([CHG-0082](/docs/changes/2026/0082-update-watcher/)).
 | The banner | Printed in every interactive login shell on the Builder: the scoreboard below, headed by what is new since the last acknowledgement, or "nothing new" |
 
 **The scoreboard counts what waits on each system**, grouped as service VMs, Builder, hypervisors and
-network, and marks `new` the systems with news not yet acknowledged. `latest.txt` and each day's report
+network and firmware, and (v3) upstream, and marks `new` the systems with news not yet acknowledged. `latest.txt` and each day's report
 open with it too.
 
 ```text
@@ -53,7 +53,7 @@ Service VMs
   dv02obj001v01     -      -         -
 Builder
   dv00bld001p01    17    561       239  new
-Network
+Network and firmware
   dv02cor002p01     -      1         -  new  OPNsense 26.7.10
 Total              ...
 ```
@@ -71,6 +71,50 @@ point release or line (from OPNsense's published releases, against the newest di
 firmware for a device the Omada controller manages, a system that stopped answering, and anything
 still waiting after 30 days. The hypervisors are listed but are not news: Proxmox VE notifies its own.
 
+### Upstream releases
+
+**What can't report its own updates is watched at the source, against the version discovery last
+saw** ([CHG-0103](/docs/changes/2026/0103-upstream-watch/)). The container images, the Omada
+controller and Deevnet's own releases are compared with their upstream tags; their GitHub security
+advisories are read for the version in use; and each line in use has its end of life checked,
+from endoflife.date or the vendor. The sources are in the
+[Software Catalog](/docs/platforms/software-catalog/)'s Release source and Advisory source columns.
+Run `make discover` after an upgrade, or the watcher keeps comparing against the old version.
+
+The scoreboard adds an `Upstream` group, a row per item behind its source: Major is a newer release
+line, Minor a release in the line in use, Security the advisories affecting it. `latest.txt` adds
+the end of life of every line in use, marked when within six months or past, and the hand-checked
+list.
+
+What counts as new: a release newer than the running one, an advisory affecting the running version
+(all of an item's advisories together, news again when a newer one is published), a line within
+six months of its end of life, and a hand check that is due.
+
+**Each finding is triaged once, as the [Discovery](/docs/policies/lifecycle-management/discovery/)
+policy defines it.** The banner counts the findings not yet triaged. The outcome is recorded on the
+Builder in `/srv/updates/triage.json`; a finding triaged `nothing` is not shown again.
+
+```bash
+make update-watch-triage                                   # list what is left to triage
+make update-watch-triage ITEM='OpenBao' VERSION=2.6.6 OUTCOME=patch NOTE='next cycle'
+make update-watch-triage ITEM='OpenBao' VERSION=advisories OUTCOME=advisory NOTE='fixed by 2.6.6'
+```
+
+| Outcome | Goes to |
+|---|---|
+| `patch` | A patch within the line: the patch cycle, or a change of its own if urgent |
+| `new-line` | Evaluation, then an upgrade change |
+| `end-of-life` | Plan the upgrade or retirement, with a date |
+| `archived` | A risk entry and a replacement decision |
+| `advisory` | Vulnerability Management assesses and records it |
+| `nothing` | Noted as seen |
+
+**What has no feed is checked by hand**: the access switch's firmware, and the Dell and AOOSTAR
+BIOSes. After looking, set the entry's `latest` and `checked` in the inventory's
+`mobile/group_vars/update_watchers.yml` (`update_watch_hand_checked`) and run `make update-watch`.
+The watcher reports a newer `latest` against what discovery saw, and says when a check is more than
+30 days old.
+
 **Claude reads the same report through read-only tools**, and answers "what needs patching?" most
 urgent first: [Patch Tools for Claude](/docs/runbook/substrate/lifecycle/patch-tools-for-claude/).
 
@@ -81,6 +125,7 @@ make update-watch-show      # print the scoreboard from the last run
 make update-watch-ack       # the news is read: the banner stays, saying nothing new
 make update-watch-now       # run it now, instead of waiting for the timer
 make update-watch-dry-run   # print what it would write, writing nothing
+make update-watch-triage    # record how an upstream finding was triaged (above)
 ```
 
 ---

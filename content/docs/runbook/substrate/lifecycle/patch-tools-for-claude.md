@@ -43,10 +43,11 @@ an update published within the last hours may not show until then.
 
 | Tool | Answers |
 |---|---|
-| `patch_status` | per system: its OS release and days to end of life, and counts of waiting updates (major, minor, security, Critical, Important); newer releases for the core router and network devices; systems that did not answer; news not yet acknowledged |
+| `patch_status` | per system: its OS release and days to end of life, and counts of waiting updates (major, minor, security, Critical, Important); newer releases for the core router and network devices; a summary of upstream findings (behind, with advisories, to triage, end of life soon or past, hand checks due); systems that did not answer; news not yet acknowledged |
 | `host_updates(host, only)` | one host's packages, installed and new version, class, and advisories with severity; `only` is `all`, `major`, `security` or `critical` |
 | `security_advisories(min_severity)` | each advisory at or above a severity, Critical first, with the hosts waiting on it. The hypervisors' Debian security updates carry no advisory id or severity, and are listed as unrated |
 | `os_releases` | each host's release and end-of-life date, flagged within 90 days or past it |
+| `upstream_releases(only)` | what can't report its own updates, watched at the source: each item's newer release or the GitHub advisories affecting it, with the release that fixes them all, and how it was triaged; the end of life of every line in use; the hand-checked list and checks due. `only` is `all`, `to_triage`, `advisories` or `eol` |
 | `health_status` | the health watcher's last run and what it has raised |
 | `discovery_report` | the newest discovery report: versions on every system, including the core router, switch and AP |
 | `refresh_updates` | runs the update watcher now, then answers as `patch_status` does from the new report, with the previous `checked_at` |

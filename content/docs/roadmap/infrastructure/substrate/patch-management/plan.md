@@ -9,9 +9,9 @@ aliases:
   - /docs/roadmap/infrastructure/substrate/software-discovery/plan/
   - /docs/roadmap/infrastructure/substrate/patch-awareness/plan/
 weight: 9
-tasks_completed: 18
-tasks_in_progress: 0
-tasks_planned: 17
+tasks_completed: 19
+tasks_in_progress: 4
+tasks_planned: 13
 ---
 
 # Patch Management: Project Plan
@@ -178,15 +178,47 @@ the access switch's firmware, and Deevnet's own pinned releases. The same report
 
 **Done when:**
 
-- ⏳ Each catalog item's **release source** and **advisory source** are recorded, as two new
-  catalog columns. For OPNsense, one entry covers its bundled services too. {{< added "2026-11-22" >}}
-- ⏳ The daily run checks every source (feeds where they exist, a checked list where they don't),
-  with each source's last-seen release. {{< added "2026-11-23" >}}
-- ⏳ A release newer than the running version is reported once, as in v2. {{< added "2026-11-23" >}}
-- ⏳ Each new release is triaged as [Discovery](/docs/policies/lifecycle-management/discovery/)
+- ✅ Each catalog item's **release source** and **advisory source** are recorded, as two new
+  catalog columns. For OPNsense, one entry covers its bundled services too. The substrate's tables
+  carry them; the Pi, take-home and tooling tables are listed as gaps. {{< added "2026-11-22" >}}
+- 🔄 The daily run checks every source (feeds where they exist, a checked list where they don't),
+  with each source's last-seen release. Releases come from git tags, Docker Hub and endoflife.date,
+  advisories from GitHub; the switch firmware and the BIOSes are a hand-checked list in the
+  inventory. Built; deployed by CHG-0103. {{< added "2026-11-23" >}}
+- 🔄 A release newer than the running version is reported once, as in v2. The running version is
+  what the newest discovery report saw, not the pin. {{< added "2026-11-23" >}}
+- 🔄 Each new release is triaged as [Discovery](/docs/policies/lifecycle-management/discovery/)
   defines it (patch, new line, end of life, archived, advisory, or nothing relevant), and the outcome
-  recorded, so nothing is triaged twice. {{< added "2026-11-22" >}}
-- ⏳ End-of-life dates are recorded for the lines in use, and any within six months reported. {{< added "2026-11-22" >}}
+  recorded, so nothing is triaged twice: `make update-watch-triage`, kept on the Builder in
+  `/srv/updates/triage.json`. {{< added "2026-11-22" >}}
+- 🔄 End-of-life dates are recorded for the lines in use, and any within six months reported. {{< added "2026-11-22" >}}
+- ⏳ It is deployed by [CHG-0103](/docs/changes/2026/0103-upstream-watch/), complete after the
+  timer's first run on its own, and the first run's findings triaged. {{< added "2026-11-28" >}}
+
+**The choices, the owner's, 2026-11-28.** Triage outcomes stay on the Builder with the reports,
+not in this public repository, and the patch tools read them. The sources are listed in the update
+watcher's role (`update_watch_upstreams`), keyed by the catalog item's name; the catalog's columns
+say the same in prose. What has no feed (the access switch's firmware, the Dell and AOOSTAR BIOSes)
+is a hand-checked list in the inventory: the latest version found and the day it was looked, with a
+reminder when a look is more than 30 days old. Releases are read with `git ls-remote`, which no
+rate limit counts; GitHub's API, 60 unauthenticated requests an hour, is kept for advisories, one
+request a repository. All of a component's advisories are triaged together, and are news again
+only when a newer one is published.
+
+**What building v3 found, 2026-11-28.** A trial run against the newest discovery report: OpenBao
+2.6.2 has 20 GitHub advisories (1 critical, 8 high), all fixed in 2.6.6, and its 2.6 line reached
+end of life on 2026-10-01; nginx's 1.29 line, which the proxies and tenant downloads run, ended
+2026-05-13; Grafana 13.2 ends 2027-05-18; PowerDNS 4.9 ends when 5.2 ships, which is in alpha. The
+Omada controller runs 6.3.0.45 with 6.3.0.112 out. Eleven items in all had newer releases. The trial
+also showed the Deevnet API behind, against a day-old discovery report: it had been upgraded since,
+by [CHG-0101](/docs/changes/2026/0101-vm-profile-verified-and-watched/), without its catalog row.
+Triaging them is CHG-0103's last step; patching them is v4's cycle, or a change of its own where an
+advisory is judged urgent.
+
+**GitHub's unauthenticated allowance is shared with the site's public address.** On CHG-0103's
+first run it was spent by other clients within a minute of its reset, and every advisory source
+went unchecked. The watcher takes an optional token of its own (`update_watch_github_token`, a
+fine-grained token with no permissions), which gives it its own allowance.
 
 **Not in v3:** response times by severity (v4 sets the cycle they are measured against).
 

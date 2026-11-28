@@ -26,8 +26,9 @@ rebuilt by hand. Some entries were never written down at all.
   correcting the catalog, or by a change that brings the system back to its pin.
 - The scan runs after any change that upgrades something, and as part of site verification.
 
-**Today:** versions are gathered by hand from inventory, roles and change records. The scan is the
-[Patch Management](/docs/roadmap/infrastructure/substrate/patch-management/) roadmap project.
+**Today:** `make discover` reads what every substrate system runs and compares it with the
+catalog, in a dated report on the Builder
+([Patch Management](/docs/roadmap/infrastructure/substrate/patch-management/) v1).
 
 ---
 
@@ -61,6 +62,12 @@ Deevnet has to hear about both from the place that publishes them, not by chance
 | Security advisories | Project security pages, GitHub security advisories, distribution errata |
 | Registry tags | Container image tags, the Terraform Registry, Ansible Galaxy |
 
-**Today:** release notes are read when an upgrade is planned, and a few upstreams are followed by
-habit. Nothing is watched systematically. The sources and the watching are on the
-[Patch Management](/docs/roadmap/infrastructure/substrate/patch-management/) roadmap.
+**Today:** each substrate item's release and advisory sources are recorded in the
+[Software Catalog](/docs/platforms/software-catalog/), and the update watcher on the Builder reads
+them every day, against the version discovery last saw. It reports a newer release, an advisory
+affecting what runs, and a line within six months of its end of life, each once, and records how
+each was triaged into the table above, so nothing is triaged twice
+([Patching](/docs/runbook/substrate/lifecycle/patching/)). What publishes no feed (switch
+firmware, BIOS) is checked by hand, and the watcher says when a check is due. Sources with no feed
+it can read (PowerDNS's, nginx's and PostgreSQL's advisory pages, TP-Link's) are read when a release is
+triaged. The Pi, take-home and tooling items have no sources recorded yet.
