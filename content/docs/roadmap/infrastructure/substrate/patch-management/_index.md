@@ -25,7 +25,8 @@ waypoints:
   - title: "Patch management v2 done: the operator is told at login on the Builder when any substrate system has an update waiting, such as a new OPNsense patch"
     added: "2026-11-23"
     milestone: true
-    status: planned
+    status: done
+    date: "2026-11-28"
   - title: "Patch management v3 done: new releases, advisories and end of life for software that can't report its own updates are reported too"
     added: "2026-11-23"
     milestone: true
