@@ -7,7 +7,7 @@ weight: -47
 
 |  |  |
 |--|--|
-| **Status** | Proposed (2026-11-28) |
+| **Status** | Accepted (2026-11-28): built by [CHG-0102](/docs/changes/2026/0102-home-site-link/) |
 | **Date** | 2026-11-28 |
 | **Scope** | Traffic from the mobile site to the home site: which mobile zones may start it, which home networks it may reach, how it is routed, and how the hosts and clients that need it are told. Not home's own policy for what it accepts from mobile, which is home's to declare once home is built; not traffic from home to mobile, which this record does not allow |
 | **Related** | [Naming and Addressing → WAN Operation](/docs/architecture/naming-and-addressing/#wan-operation) (*"Linking the sites is a decision … made as a declared site link with its own policy"*), [Network Segmentation standard → Site Independence](/docs/standards/network-segmentation/#site-independence), [CHG-0023](/docs/changes/2026/0023-internet-means-internet/) (the wide internet rule trusted and management kept), [Declarative Reconciliation plan](/docs/roadmap/infrastructure/substrate/reconciliation/plan/#settings-that-exist-only-in-the-running-config-) (the trusted subnet's classless route), [Home Site](/docs/roadmap/site-work/home-site/) and [CHG-0057](/docs/changes/2026/0057-build-the-home-site/) (the Builder builds home from mobile, over this link) |
@@ -138,11 +138,11 @@ edge router's admin. That becomes an explicit, named pass, and the two zones joi
 
 - [x] The scope agreed: management and trusted to `10.10.0.0/16` and `192.168.2.0/24`, one way, over the upstream (2026-11-28, the owner)
 - [x] Open questions 1–3 answered, each as recommended (2026-11-28, the owner)
-- [ ] `deevnet_home` declared in mobile's inventory, held as an alias by `opnsense_firewall`, with a pass rule for management and for trusted, applied by change record
-- [ ] Option 121 declared on trusted in `deevnet_vlans`, with the default entry, and converged by `opnsense_dhcp`; the hand-set `10.0.0.0/8` value replaced
-- [ ] The Builder's home route rendered from the list
-- [ ] Trusted and management moved to `!deevnet_private` with an explicit pass for the upstream equipment they administer, and checked from a seat parked at home: `192.168.2.0/24` answers from trusted and management, and not from guest
-- [ ] Naming and Addressing and the Network Segmentation pages updated
+- [x] `deevnet_home` declared in mobile's inventory, held as an alias by `opnsense_firewall`, with a pass rule for management and for trusted, applied by change record (CHG-0102)
+- [x] Option 121 declared on trusted in `deevnet_vlans`, with the default entry, and converged by `opnsense_dhcp`; the hand-set `10.0.0.0/8` value replaced
+- [x] The Builder's home route rendered from the list
+- [x] Trusted and management moved to `!deevnet_private` with an explicit pass for the upstream equipment they administer, and checked from a seat parked at home: `192.168.2.0/24` answers from trusted and management, and not from guest
+- [x] Naming and Addressing and the Network Segmentation pages updated
 
 ## Open questions
 

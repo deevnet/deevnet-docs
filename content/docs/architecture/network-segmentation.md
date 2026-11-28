@@ -276,6 +276,9 @@ Network segmentation is substrate-scoped:
 
 - Each site implements segmentation independently
 - No cross-site segment dependencies
+- A site reaches another only by a declared site link: the other site's networks named once, a rule
+  from each source zone, one way, over the upstream ([ADR-0047](/docs/architecture/decisions/substrate/0047-mobile-to-home-site-link/), mobile's management and trusted
+  to home)
 - The same segment model applies to all sites
 - Implementation details (VLAN IDs, IP ranges) vary per site
 

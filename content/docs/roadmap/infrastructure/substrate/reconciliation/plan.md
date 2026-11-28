@@ -5,9 +5,9 @@ aliases:
   - /docs/projects/reconciliation/
   - /projects/reconciliation/
 weight: 4
-tasks_completed: 3
+tasks_completed: 4
 tasks_in_progress: 0
-tasks_planned: 9
+tasks_planned: 8
 ---
 
 # Declarative Reconciliation: Project Plan
@@ -86,7 +86,7 @@ The mirror image of an orphan: state the substrate depends on that **no declarat
 
   Managed since 2026-11-25 (`deevnet.net` 007b3a1): the host whose interface carries the `pxe` CNAME sets `next_server` on the subnet its address is in, so moving `pxe` for a repave moves network boot with it. The other subnets have no network-boot server and are given none, by design. The hand-set value had outlived the repave it was set for: on 2026-11-28 the management subnet still held `10.20.99.97`, the standby builder, while inventory put `pxe` on the Builder at `.95`. Every run now reports and repairs that; the first run with [deevnet.net#60](https://github.com/deevnet/ansible-collection-deevnet.net/pull/60) moved it back to `.95`.
 - ✅ Give `configure_subnets.yml` an update path, so subnet settings converge instead of only being seeded at creation. {{< added "2026-09-04" >}} Each subnet's declared settings (`pools`, `description`, `option_data.routers`, `domain_name_servers`, `domain_name`, and `next_server` where a `pxe` host is) are written down once; a missing subnet is created with them, and an existing one is sent only the fields that differ, then read back to prove nothing it was not sent moved. The comparison is the `kea_diff` filter, which unwraps OPNsense's option-list form, with unit tests; reservations use it too, so `make dhcp` no longer rewrites every reservation on every run. Pools had converged since CHG-0044; the rest had not ([deevnet.net#60](https://github.com/deevnet/ansible-collection-deevnet.net/pull/60)).
-- ⏳ **The trusted subnet carries a hand-set classless static route.** `option_data.classless_static_route` on 10.20.10.0/24 is `10.0.0.0/8 - 10.20.10.1`, and nothing in inventory or `opnsense_dhcp` describes it, so a rebuilt router would not have it. It is most likely part of the contractor-van path, where the operator at a mobile seat reaches the home site: it keeps Deevnet traffic on `DVNTM` for a laptop that is also on the home network. It carries no default entry, so an RFC 3442 client may drop its default route. Waits on ADR-0047, the mobile-to-home site link ([proposed](https://github.com/deevnet/deevnet-docs/pull/538)), which declares option 121 on trusted, with a default entry, for `opnsense_dhcp` to converge. {{< added "2026-11-28" >}}
+- ✅ **The trusted subnet carries a hand-set classless static route.** `option_data.classless_static_route` on 10.20.10.0/24 was `10.0.0.0/8 - 10.20.10.1`, and nothing in inventory or `opnsense_dhcp` described it, so a rebuilt router would not have had it. It was part of the contractor-van path, the operator at a mobile seat reaching the home site, and it carried no default entry. [ADR-0047](/docs/architecture/decisions/substrate/0047-mobile-to-home-site-link/) declared that path, and [CHG-0102](/docs/changes/2026/0102-home-site-link/) replaced the value on 2026-11-28 with `dhcp_classless_routes` on the VLAN: this site, the home site and a default entry, converged by `opnsense_dhcp`. {{< added "2026-11-28" >}}
 
 ## Drift Visibility ⏳
 
