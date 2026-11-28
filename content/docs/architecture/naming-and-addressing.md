@@ -97,10 +97,14 @@ whatever upstream is available (home, a hotel, a tethered phone). The edge route
 address from the upstream and NATs all of the site's traffic, so the site's addressing never has to
 change to fit a location.
 
-There is no connectivity between sites. Wherever mobile is set up, it is just another client of that
-location's upstream, and no site routes to another. Linking the sites is a decision for when there is a
-reason to, and would be made as a declared site link with its own policy, not by renumbering or by
-turning NAT off.
+**Sites are linked only by a declared site link, and the one that exists runs from mobile to home.**
+Wherever mobile is set up, it is just another client of that location's upstream. Its operator's
+seats, management and trusted, reach the home site's networks: the block reserved here and the home
+network as it is today. That traffic goes one way and over the upstream, NATed like everything else,
+so home sees the van as one client of its network
+([ADR-0047](/docs/architecture/decisions/substrate/0047-mobile-to-home-site-link/)). The other site's networks are named once, and a policy rule passes each source
+zone to them. Nothing renumbers and nothing turns NAT off. Any other link would be a decision of its
+own, made the same way.
 
 ---
 

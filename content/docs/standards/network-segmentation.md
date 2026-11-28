@@ -217,6 +217,7 @@ The following inter-segment flows are permitted when explicitly configured:
 | Management | Any | Always allowed (for administration) |
 | Trusted | Most segments | Allowed except guest (for user administration) |
 | Trusted | Storage | Required for user data access |
+| Management, Trusted | Another site's networks | Only by a declared site link ([ADR-0047](/docs/architecture/decisions/substrate/0047-mobile-to-home-site-link/)) |
 | Compute hosts | Storage | Required for storage access |
 | Tenant | Shared services | Explicit per-service rules |
 | Platform | Internet | Outbound for updates and external APIs |
@@ -276,6 +277,8 @@ The following flows MUST NOT be permitted:
 - Segment implementation (VLAN IDs, IP ranges) MAY differ between sites
 - No implicit dependencies between site segments
 - Cross-site communication MUST traverse external routing
+- Cross-site communication MUST be a declared site link: the other site's networks named once, and
+  an explicit rule from each source zone, separate from the internet rule, in one direction
 
 ---
 

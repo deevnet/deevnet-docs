@@ -8,6 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0102 | 2026-11-28 | [The Site Link to Home](0102-home-site-link/) | Configuration | mobile | Complete |
 | CHG-0101 | 2026-11-27 | [The VM Hardware Profile Verified at Build and Watched](0101-vm-profile-verified-and-watched/) | Configuration | mobile | Complete |
 | CHG-0100 | 2026-11-27 | [The Tenant Workloads on the VM Hardware Profile](0100-tenant-vms-vm-profile/) | Configuration | mobile | Complete |
 | CHG-0099 | 2026-11-27 | [The Site's SSH Host Keys Recorded in Git](0099-host-keys-in-git/) | Configuration | mobile | Complete |
