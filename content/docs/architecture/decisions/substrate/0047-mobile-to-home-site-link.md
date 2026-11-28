@@ -37,7 +37,7 @@ home site from mobile.
 | Firewall | trusted's and management's internet rules pass to `!10.20.0.0/16` (CHG-0023 kept them wide, for the edge router's admin) | Lets both home networks through, because they are outside mobile's block. Nothing says they may be reached; narrowing the internet rule, as CHG-0023 did for every other zone, would cut the van off without anyone deciding to |
 | Routing | none on the core router; traffic leaves by the default route, NATed to the WAN address | Reaches `192.168.2.0/24` when the van's upstream is the home network. Reaches `10.10.0.0/16` only if the upstream routes it, and nothing declares that it does |
 | Builder | `10.10.0.0/16 via 10.20.99.1` on `dv00bld001p01` (`mobile/host_vars/dv00bld001p01.yml`) | Keeps the Builder's home traffic on the management NIC rather than its transit NIC's default route. Declared, but on one host and with no decision behind it |
-| Operator clients | `option_data.classless_static_route` `10.0.0.0/8 - 10.20.10.1` on the trusted subnet, set by hand and in no declaration | Option 121 for laptops on `DVNTM`: Deevnet space through the mobile router, even for a laptop that is also on another network. Its likely origin is a laptop on both `DVNTM` and the home network sending home traffic out the wrong way. It carries no default entry, and RFC 3442 tells a client that receives option 121 to ignore option 3 (the router), so a strict client may be left with no default route |
+| Operator clients | `option_data.classless_static_route` `10.0.0.0/8 - 10.20.10.1` on the trusted subnet, set by hand and in no declaration | Option 121 for laptops on `DVNTM`: Deevnet space through the mobile router, even for a laptop that is also on another network. Its likely origin is a laptop on both `DVNTM` and the home network sending home traffic out the wrong way. It carries no default entry, and RFC 3442 tells a client that receives option 121 to ignore option 3 (the router), so a strict client may be left with no default route. A Mac on `DVNTM` (2026-11-28) has both, the default and `10.0.0.0/8`, via `10.20.10.1`. macOS is not that strict, so this does not show what a Linux or Android client gets |
 
 **Each site must stand on its own.** The Network Segmentation standard says cross-site
 communication *"MUST traverse external routing"* and allows *"No implicit dependencies between
@@ -139,7 +139,7 @@ edge router's admin. That becomes an explicit, named pass, and the two zones joi
 - [x] The scope agreed: management and trusted to `10.10.0.0/16` and `192.168.2.0/24`, one way, over the upstream (2026-11-28, the owner)
 - [x] Open questions 1–3 answered, each as recommended (2026-11-28, the owner)
 - [ ] `deevnet_home` declared in mobile's inventory, held as an alias by `opnsense_firewall`, with a pass rule for management and for trusted, applied by change record
-- [ ] What clients on `DVNTM` get today checked (`ip route`, `netstat -rn -f inet`), then option 121 declared on trusted in `deevnet_vlans`, with the default entry, and converged by `opnsense_dhcp`; the hand-set `10.0.0.0/8` value replaced
+- [ ] Option 121 declared on trusted in `deevnet_vlans`, with the default entry, and converged by `opnsense_dhcp`; the hand-set `10.0.0.0/8` value replaced
 - [ ] The Builder's home route rendered from the list
 - [ ] Trusted and management moved to `!deevnet_private` with an explicit pass for the upstream equipment they administer, and checked from a seat parked at home: `192.168.2.0/24` answers from trusted and management, and not from guest
 - [ ] Naming and Addressing and the Network Segmentation pages updated
@@ -150,7 +150,8 @@ All three were answered on 2026-11-28 as recommended, and the answers are in the
 
 1. **How `10.10.0.0/16` reaches home's core router:** by a declared static route on mobile's core
    router, unmonitored and never the default, added when home is built (§4).
-2. **Whether option 121 carries a default entry:** it does (§5). What clients on `DVNTM` get today
-   is checked first.
+2. **Whether option 121 carries a default entry:** it does (§5). A Mac on `DVNTM` already has its
+   default route next to the `10.0.0.0/8` one (2026-11-28). That does not show what a strict
+   RFC 3442 client gets, and the declared default entry makes the answer the same for every client.
 3. **Whether the link works only at home:** no rule limits it. `192.168.2.0/24` leaves the list once
    home is built (§1), and until then the exposure is the same as the wide rule's today.
