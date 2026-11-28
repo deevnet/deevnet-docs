@@ -10,7 +10,7 @@ weight: -103
 | **Date** | 2026-11-28 |
 | **Change type** | Deployment |
 | **Classification** | Structural |
-| **Status** | **In Progress.** Steps 1 to 5 done 2026-11-28; the advisory sources wait on GitHub's allowance or a token, and the triage and hand checks on the operator |
+| **Status** | **In Progress.** Steps 1 to 5 done 2026-11-28, every source answering with the watcher's own GitHub token, and the first run's findings triaged. Waiting on the four hand checks and the timer's run on its own |
 | **Window** | No outage. Half an hour, operator at the Builder, then the triage |
 | **Site** | mobile |
 | **Systems** | `dv00bld001p01` (the update watcher, and the patch tools for Claude) |
@@ -140,7 +140,7 @@ watcher ignores the new configuration. Remove `/srv/updates/triage.json` and
 - [x] Step 3: the patch tools deployed, `upstream_releases` passing its self-test
 - [x] Step 4: a dry run with every upstream source answering
 - [x] Step 5: the first run's findings reported once; a second run finds nothing new
-- [ ] A run with every advisory source answering: a GitHub token for the watcher, or an allowance not spent by others
+- [x] A run with every advisory source answering: a GitHub token for the watcher, or an allowance not spent by others
 - [ ] Step 6: every finding of the first run triaged, and the four hand checks done
 - [ ] Verification: the timer's first run on its own, nothing new and nothing to triage
 - [ ] Patch Management v3's tasks marked done, and its milestone waypoint dated
@@ -160,6 +160,9 @@ minute from the session, except Step 5's, which are the watcher's journal.
 | 14:09 | Step 4 | The dry run: every source answered, advisories included. The scoreboard's `Upstream` group listed 12 items behind |
 | 14:10 | Step 5 | The first run: `34 new; 34 pending in the notice; 18 to triage`. Every advisory request was refused, `403: rate limit exceeded`: the unauthenticated allowance, reset two minutes before, was spent again. Nothing on the Builder but the watcher asks GitHub's API; `code_search`, which the watcher never calls, was spent too |
 | 14:11 | Step 5 | The second run: `0 new; 34 pending in the notice; 18 to triage` |
+| 15:20 | | The watcher's own GitHub token in the vault; `make update-watch`, `make update-watch-now`: every source answered, and the advisories arrived: OpenBao 20 (1 critical, 8 high, all fixed in 2.6.6), vmauth 3 (medium, fixed in 1.154.0), Grafana 2. 21 to triage |
+| 15:35 | Step 6 | All 21 triaged by the operator's decision: 15 `patch`, 3 `end-of-life` (OpenBao 2.6, nginx 1.29, PowerDNS 4.9), 3 `new-line` (nginx, Grafana 13.3, PostgreSQL 19), 2 `advisory` (OpenBao, vmauth) and 1 `nothing`: Grafana's two advisories date from 2022 and 2023 and record no fixed version, so their open ranges match every later release. The triage list still showed them until the next run; it now reads `triage.json` too |
+| 15:42 | | A run: `0 new; 37 pending in the notice; 0 to triage` |
 
 What the first run reported: the AP's firmware 1.3.13 (as v2 found); newer releases for eleven
 upstream items, five of them in a newer line; OpenBao 2.6 and nginx 1.29 past end of life, and
@@ -172,6 +175,8 @@ Grafana 13.2 within six months of it; the four hand checks due, never done.
   unauthenticated allowance cannot be counted on. `update_watch_github_token`
   (`vault_update_watch_github_token`), a fine-grained token with no permissions for the watcher
   alone, gives it its own; without one the watcher asks unauthenticated, as before.
+- **OpenBao's advisories are urgent.** One critical (remote code execution) and eight high are fixed
+  in 2.6.6, and the 2.6 line is past end of life: a change of its own, not the monthly cycle.
 - **The hand checks could not be done from the session.** Dell's and TP-Link's download pages need a
   browser, and AOOSTAR's refused the request; the operator looks them up.
 
