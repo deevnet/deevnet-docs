@@ -9,8 +9,8 @@ aliases:
   - /docs/roadmap/infrastructure/substrate/software-discovery/plan/
   - /docs/roadmap/infrastructure/substrate/patch-awareness/plan/
 weight: 9
-tasks_completed: 17
-tasks_in_progress: 1
+tasks_completed: 18
+tasks_in_progress: 0
 tasks_planned: 17
 ---
 
@@ -125,7 +125,7 @@ which v4's cycle evens out.
 **Not in v1:** waiting updates (v2); release and advisory sources (v3); applying anything. Discovery
 reports; changes go through change management.
 
-### v2, told when an update is waiting (current)
+### v2, told when an update is waiting (done 2026-11-28)
 
 Most of the substrate can say for itself that an update is waiting, so the operator is told at
 login on the Builder rather than finding out. A watcher on the Builder asks every host once a day,
@@ -140,8 +140,8 @@ with credentials that can read and nothing else.
 - ✅ The watcher runs daily on the Builder as its own account. It asks every host, and compares
   OPNsense's published releases with the version the newest discovery report saw on the core
   router. {{< added "2026-11-23" >}}
-- 🔄 It asks the Omada controller, with a view-only client, for the AP's latest firmware. Waits for
-  the owner to make the client. {{< added "2026-11-24" >}}
+- ✅ It asks the Omada controller, with a view-only client (`dvntm-watch`, role Viewer, made by the
+  owner 2026-11-28), for the AP's latest firmware. {{< added "2026-11-24" >}}
 - ✅ It writes its report on the Builder, in `/srv/updates`: everything waiting now, and a dated
   file of what was new. A banner in every interactive login shell shows what is new until the
   operator acknowledges it (`make update-watch-ack`). {{< added "2026-11-23" >}}
@@ -163,11 +163,14 @@ them. **The report replaced mail the same day:** deploying CHG-0082 found the si
 blocking outbound mail, and a mobile site's network changes under it, so the operator chose a
 report on the Builder that needs no network at all.
 
+**What closing v2 found, 2026-11-28.** The view-only client's first run found the AP behind:
+EAP650-Outdoor firmware 1.3.13 is out, and it runs 1.3.11. Applying it is the monthly cycle's (v4).
+
 **Not in v2:** the access switch, which the Omada controller does not manage and whose CLI cannot
 say what is newer, and the Omada controller itself (both v3); a phone or ntfy alert, which waits
 for operator alerting on the Observability item.
 
-### v3, told when upstream moves on
+### v3, told when upstream moves on (current)
 
 What can't report its own updates is watched at the source: the container images (OpenBao,
 VerneMQ, silo, Grafana, the VictoriaMetrics services, Alertmanager, ntfy), the Omada controller,
