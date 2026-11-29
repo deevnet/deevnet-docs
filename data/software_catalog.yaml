@@ -3,6 +3,9 @@
 # markdown, as they read on the page; a cell left out is drawn empty. A report
 # compares against `version` and `source` by the component, plugin or
 # repository's name. When a change upgrades something, it edits the row here.
+# Release source and Advisory source (Patch Management v3) say in prose where
+# the update watcher (deevnet.builder update_watch) looks: its
+# update_watch_upstreams entries and the inventory's hand-checked list.
 tables:
   core-router:
     columns:
@@ -16,17 +19,25 @@ tables:
       title: Support
     - key: source
       title: Version source
+    - key: release_source
+      title: Release source
+    - key: advisory_source
+      title: Advisory source
     rows:
     - component: '**OPNsense**'
       version: '**26.7.10**'
       license: BSD-2-Clause
       support: Community, commercial available (Deciso)
       source: Discovery, 2026-11-27 ([CHG-0096](/docs/changes/2026/0096-core-router-26-7-10/))
+      release_source: 'Watched daily: OPNsense''s release tags (`opnsense/core`), against discovery. One entry covers its bundled services and plugins. End of life from endoflife.date'
+      advisory_source: OPNsense's release notes, read when triaging
     - component: FreeBSD base
       version: '15'
       license: BSD-2-Clause
       support: Bundled
       source: Bundled with OPNsense; discovery, 2026-11-23, from its package mirror's ABI
+      release_source: 'Bundled: follows OPNsense'
+      advisory_source: 'Bundled: OPNsense''s release notes'
   core-router-services:
     columns:
     - key: service
@@ -99,6 +110,10 @@ tables:
       title: Support
     - key: source
       title: Version source
+    - key: release_source
+      title: Release source
+    - key: advisory_source
+      title: Advisory source
     rows:
     - component: '**TP-Link SG2218 firmware**'
       where: Access switch `dv02acc001p01` (hardware 1.20)
@@ -106,30 +121,40 @@ tables:
       license: Proprietary
       support: Vendor, no contract
       source: Observed 2026-09-16 ([CHG-0006](/docs/changes/2026/0006-access-switch-firmware-upgrade/))
+      release_source: 'Checked by hand: TP-Link''s SG2218 download page. The watcher says when a check is more than 30 days old'
+      advisory_source: TP-Link's security advisories page, read when triaging
     - component: '**TP-Link EAP650-Outdoor firmware**'
       where: AP `dv02wap001p01` (v1.0)
       version: '**1.3.11** Build 20260703'
       license: Proprietary
       support: Vendor, no contract
       source: Observed 2026-09-15 ([CHG-0005](/docs/changes/2026/0005-wireless-ap-firmware-and-adoption/))
+      release_source: 'Watched daily: the Omada controller''s latest firmware for the device, with a view-only client'
+      advisory_source: TP-Link's security advisories page, read when triaging
     - component: '**Omada Software Controller**'
       where: Container on `dv02nms001v01`; cold spare on the Builder
       version: '**6.3.0.45**'
       license: Proprietary, free of charge
       support: Vendor, no contract
       source: Pin (`omada_image_tag`); observed 2026-09-15 ([CHG-0008](/docs/changes/2026/0008-domain-vms-build-out/))
+      release_source: 'Watched daily: tags of `mbentley/omada-controller` on Docker Hub, which follow TP-Link''s releases'
+      advisory_source: TP-Link's security advisories page, read when triaging
     - component: Omada container image
       where: As above
       version: '`mbentley/omada-controller:6.3.0.45`'
       license: Community packaging of the vendor's software
       support: Community
       source: Pin. Fallbacks 6.2.14.11 and 6.1 are mirrored
+      release_source: 'Watched daily: tags of `mbentley/omada-controller` on Docker Hub'
+      advisory_source: Not watched
     - component: '**GL.iNet firmware**'
       where: Travel router `dv02edg001p01` (GL-AXT1800)
       version: not recorded
       license: OpenWrt base GPL-2.0; GL.iNet additions proprietary
       support: Vendor, no contract
       source: Not recorded. Not managed by automation
+      release_source: 'Not watched: automation does not manage the travel router'
+      advisory_source: Not watched
   management-hypervisor:
     columns:
     - key: component
@@ -142,27 +167,39 @@ tables:
       title: Support
     - key: source
       title: Version source
+    - key: release_source
+      title: Release source
+    - key: advisory_source
+      title: Advisory source
     rows:
     - component: '**Proxmox VE**'
       version: '**9.3.1**'
       license: AGPL-3.0
       support: Community, commercial available. No-subscription repository
       source: Observed 2026-11-27 ([CHG-0095](/docs/changes/2026/0095-hypervisors-proxmox-9-3/))
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check. End of life from endoflife.date'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Debian
       version: 13 (Trixie)
       license: Free software, per package
       support: Community
       source: Bundled with Proxmox VE 9
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check. End of life from endoflife.date'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Linux kernel
       version: 7.0.14
       license: GPL-2.0
       support: Bundled
       source: Observed 2026-11-21 ([CHG-0066](/docs/changes/2026/0066-hyp001-proxmox-9/))
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Dell BIOS ([OptiPlex 7050 Micro](/docs/platforms/hardware/compute/dell-optiplex-7050-mff/))
       version: 1.27.0 (2023-09-18)
       license: Proprietary
       support: Vendor, no contract
       source: Observed 2026-09-26 (`dmidecode`)
+      release_source: 'Checked by hand: Dell''s support site, OptiPlex 7050 Micro. The watcher says when a check is more than 30 days old'
+      advisory_source: Dell's security advisories, read when triaging
   service-vms:
     columns:
     - key: component
@@ -177,6 +214,10 @@ tables:
       title: Support
     - key: source
       title: Version source
+    - key: release_source
+      title: Release source
+    - key: advisory_source
+      title: Advisory source
     rows:
     - component: '**Fedora Server**'
       vm: all
@@ -184,124 +225,166 @@ tables:
       license: Free software, per package (Fedora Project)
       support: Community
       source: Pin (`deevnet_fedora_current`); observed 2026-11-27, after [CHG-0094](/docs/changes/2026/0094-patch-builder-service-vms/)
+      release_source: 'Watched daily: dnf, through the update watcher''s `updates` check. End of life from endoflife.date'
+      advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: Podman
       vm: all
       version: 5.8.9 (the Fedora 44 package)
       license: Apache-2.0
       support: Community
       source: Not pinned; observed 2026-11-27
+      release_source: 'Watched daily: dnf, through the update watcher''s `updates` check'
+      advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: '**OpenBao**'
       vm: '`dv02idn001v01`'
       version: '**2.6.2**'
       license: MPL-2.0
       support: Community (Linux Foundation project)
       source: Pin; staged 2026-09-17 ([CHG-0010](/docs/changes/2026/0010-tenant-api-cutover/))
+      release_source: 'Watched daily: tags of `openbao/openbao`. End of life from endoflife.date'
+      advisory_source: 'Watched daily: GitHub security advisories of `openbao/openbao`'
     - component: '**PowerDNS Authoritative**'
       vm: '`dv02idn001v01`'
       version: '**4.9.17**'
       license: GPL-2.0
       support: Community, commercial available (PowerDNS)
       source: Pin
+      release_source: 'Watched daily: tags of `PowerDNS/pdns` (`auth-*`). End of life from PowerDNS''s own end-of-life statements'
+      advisory_source: 'PowerDNS''s security advisories (doc.powerdns.com), read when triaging: not on GitHub'
     - component: '**Deevnet API**'
       vm: '`dv02prv001v01`'
-      version: '**v0.28.1**'
+      version: '**v0.30.0**'
       license: Apache-2.0
       support: In-house
-      source: Pin; deployed 2026-11-23 ([CHG-0084](/docs/changes/2026/0084-api-egress-without-openbao/))
+      source: Pin; deployed 2026-11-27 ([CHG-0101](/docs/changes/2026/0101-vm-profile-verified-and-watched/)); discovery, 2026-11-28
+      release_source: 'Watched daily: tags of `deevnet/deevnet-provisioning-api`'
+      advisory_source: 'In-house: none published'
     - component: '**PostgreSQL**'
       vm: '`dv02prv001v01` (the API), `dv02msg001v01` (VerneMQ auth)'
       version: '**17.11**'
       license: PostgreSQL License
       support: Community
       source: Pin
+      release_source: 'Watched daily: endoflife.date''s latest release of each line, with its end of life'
+      advisory_source: postgresql.org's security page, read when triaging
     - component: '**Silo**'
       vm: '`dv02obj001v01` (the state store and the tenant bucket store)'
       version: '**RELEASE.2026-11-12T00-00-00Z**, built from source with mc'
       license: AGPL-3.0
       support: Community, one maintainer; a release every one to two months
       source: Pin, built by `deevnet-container-image-factory` ([ADR-0026](/docs/architecture/decisions/platform-services/0026-object-storage/), [CHG-0068](/docs/changes/2026/0068-object-store-vm/))
+      release_source: 'Watched daily: tags of `pgsty/silo`'
+      advisory_source: 'Watched daily: GitHub security advisories of `pgsty/silo`'
     - component: '**Omada Software Controller**'
       vm: '`dv02nms001v01`'
       version: 6.3.0.45
       license: See [Network](#switching-wireless-and-edge)
+      release_source: 'Watched daily: tags of `mbentley/omada-controller` on Docker Hub, which follow TP-Link''s releases'
+      advisory_source: TP-Link's security advisories page, read when triaging
     - component: '**VerneMQ**'
       vm: '`dv02msg001v01`'
       version: '**2.2.0**, built from source'
       license: Apache-2.0 (source). Upstream binaries carry an EULA, which is why it is built here
       support: Community, commercial available (Octavo Labs)
       source: Pin; observed 2026-09-20 ([CHG-0015](/docs/changes/2026/0015-vernemq-broker/))
+      release_source: 'Watched daily: tags of `vernemq/vernemq`'
+      advisory_source: 'Watched daily: GitHub security advisories of `vernemq/vernemq`'
     - component: '**MQTT log bridge**'
       vm: '`dv02msg001v01`'
       version: '**v0.1.1**'
       license: Apache-2.0
       support: In-house
       source: Pin; deployed 2026-09-22 ([CHG-0021](/docs/changes/2026/0021-mqtt-log-bridge/))
+      release_source: 'Watched daily: tags of `deevnet/deevnet-log-bridge`'
+      advisory_source: 'In-house: none published'
     - component: '**VictoriaLogs**'
       vm: '`dv02obs001v01`'
       version: '**v1.52.0**'
       license: Apache-2.0
       support: Community, commercial available (VictoriaMetrics)
       source: Pin; observed 2026-09-21 ([CHG-0018](/docs/changes/2026/0018-central-log-store/))
+      release_source: 'Watched daily: tags of `VictoriaMetrics/VictoriaLogs`'
+      advisory_source: 'Watched daily: GitHub security advisories of `VictoriaMetrics/VictoriaLogs`'
     - component: '**vmauth**'
       vm: '`dv02obs001v01`'
       version: '**v1.152.0**'
       license: Apache-2.0
       support: Community, commercial available (VictoriaMetrics)
       source: Pin; observed 2026-09-21
+      release_source: 'Watched daily: tags of `VictoriaMetrics/VictoriaMetrics`'
+      advisory_source: 'Watched daily: GitHub security advisories of `VictoriaMetrics/VictoriaMetrics`'
     - component: '**VictoriaMetrics cluster** (vmstorage, vminsert, vmselect)'
       vm: '`dv02obs001v01`'
       version: '**v1.156.0-cluster**'
       license: Apache-2.0
       support: Community, commercial available (VictoriaMetrics)
       source: Pin; deployed 2026-11-14 ([CHG-0070](/docs/changes/2026/0070-tenant-metrics-store/))
+      release_source: 'Watched daily: tags of `VictoriaMetrics/VictoriaMetrics`'
+      advisory_source: 'Watched daily: GitHub security advisories of `VictoriaMetrics/VictoriaMetrics`'
     - component: '**vmalert**, one per tenant with rules'
       vm: '`dv02obs001v01`'
       version: '**v1.156.0**, the binary from the vmutils image'
       license: Apache-2.0
       support: Community, commercial available (VictoriaMetrics)
       source: Pin; deployed 2026-11-15 ([CHG-0071](/docs/changes/2026/0071-tenant-alerting/))
+      release_source: 'Not watched: discovery does not see it. It is the vmauth release'
+      advisory_source: As vmauth
     - component: '**Alertmanager**'
       vm: '`dv02obs001v01`'
       version: '**v0.35.0**'
       license: Apache-2.0
       support: Community
       source: Pin; deployed 2026-11-15 ([CHG-0071](/docs/changes/2026/0071-tenant-alerting/))
+      release_source: 'Watched daily: tags of `prometheus/alertmanager`'
+      advisory_source: 'Watched daily: GitHub security advisories of `prometheus/alertmanager`'
     - component: '**ntfy**'
       vm: '`dv02obs001v01`'
       version: '**v2.38.0**'
       license: Apache-2.0, GPL-2.0 (dual)
       support: Community
       source: Pin; deployed 2026-11-15 ([CHG-0071](/docs/changes/2026/0071-tenant-alerting/))
+      release_source: 'Watched daily: tags of `binwiederhier/ntfy`'
+      advisory_source: 'Watched daily: GitHub security advisories of `binwiederhier/ntfy`'
     - component: '**Grafana OSS**'
       vm: '`dv02obs001v01`'
       version: '**13.2.2**'
       license: AGPL-3.0
       support: Community, commercial available (Grafana Labs)
       source: Pin; deployed 2026-09-24 ([CHG-0024](/docs/changes/2026/0024-tenant-dashboards/))
+      release_source: 'Watched daily: tags of `grafana/grafana`. End of life from endoflife.date'
+      advisory_source: 'Watched daily: GitHub security advisories of `grafana/grafana`'
     - component: victoriametrics-logs-datasource plugin
       vm: '`dv02obs001v01`'
       version: '**0.32.0**'
       license: not checked
       support: Community, commercial available (VictoriaMetrics)
       source: Pin; observed 2026-09-24
+      release_source: 'Not watched: discovery does not see it'
+      advisory_source: Not watched
     - component: '**nginx** (tenant downloads, service proxy)'
       vm: '`dv02obs001v01`, `dv02prv001v01`'
       version: '**1.29.1-alpine**'
       license: BSD-2-Clause
       support: Community, commercial available (F5)
       source: Pin; deployed 2026-09-24 ([CHG-0025](/docs/changes/2026/0025-tenant-downloads/))
+      release_source: 'Watched daily: tags of `nginx/nginx` (`release-*`). End of life from endoflife.date'
+      advisory_source: 'nginx.org''s security advisories, read when triaging: not on GitHub'
     - component: '`deevnet-log-user`'
       vm: '`dv02obs001v01`'
       version: '**v0.25.0**, staged from the API repository'
       license: Apache-2.0
       support: In-house
       source: Pin (`victorialogs_writer_binary`); deployed 2026-11-15 ([CHG-0071](/docs/changes/2026/0071-tenant-alerting/))
+      release_source: 'Not watched: discovery does not see it. It is a Deevnet API release'
+      advisory_source: 'In-house: none published'
     - component: '`deevnet-broker-account`'
       vm: '`dv02msg001v01`'
       version: '**v0.5.1**, staged from the API repository (behind its v0.15.0 tag)'
       license: Apache-2.0
       support: In-house
       source: Pin (`vernemq_writer_binary`)
+      release_source: 'Not watched: discovery does not see it. It is a Deevnet API release'
+      advisory_source: 'In-house: none published'
     - component: (collector)
       vm: '`dv02col001v01`'
       version: Built empty. vmagent is proposed in [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/)
@@ -317,42 +400,60 @@ tables:
       title: Support
     - key: source
       title: Version source
+    - key: release_source
+      title: Release source
+    - key: advisory_source
+      title: Advisory source
     rows:
     - component: Fedora Workstation (Builder)
       version: 44, network-installed from `builder-node-44.ks` ([CHG-0092](/docs/changes/2026/0092-builder-repave-f44/)), the same `@core` install as the temporary builder. Kernel 7.3.6, systemd 259
       license: Free software, per package
       support: Community
       source: Observed 2026-11-27
+      release_source: 'Watched daily: dnf, through the update watcher''s `updates` check. End of life from endoflife.date'
+      advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: Fedora Server (standby builder, `dv02bld001v01`)
       version: 44, network-installed from `builder-node-44.ks` ([CHG-0091](/docs/changes/2026/0091-temporary-builder-f44/)). Kernel 7.3.6, systemd 259
       license: Free software, per package
       support: Community
       source: Observed 2026-11-27
+      release_source: 'Watched daily: dnf, through the update watcher''s `updates` check. End of life from endoflife.date'
+      advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: Podman
       version: 5.8.9 (the Fedora package, on both builders)
       license: Apache-2.0
       support: Community
       source: Not pinned
+      release_source: 'Watched daily: dnf, through the update watcher''s `updates` check'
+      advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: nginx (artifact server)
       version: Fedora package
       license: BSD-2-Clause
       support: Community
       source: Not pinned
+      release_source: 'Watched daily: dnf, through the update watcher''s `updates` check'
+      advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: tftp-server, syslinux, grub2 (PXE)
       version: Fedora packages
       license: BSD / GPL-2.0 / GPL-3.0
       support: Community
       source: Not pinned
+      release_source: 'Watched daily: dnf, through the update watcher''s `updates` check'
+      advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: dnsmasq
       version: Fedora package; installed but disabled
       license: GPL-2.0
       support: Community
       source: Not pinned
+      release_source: 'Watched daily: dnf, through the update watcher''s `updates` check'
+      advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: AOOSTAR BIOS ([N1 PRO](/docs/platforms/hardware/compute/aoostar-n1-pro/))
       version: HCN150_MI3_0.10 (2025-04-18)
       license: Proprietary
       support: Vendor, no contract
       source: Observed 2026-09-26 (`dmidecode`)
+      release_source: 'Checked by hand: AOOSTAR''s N1 PRO downloads. The watcher says when a check is more than 30 days old'
+      advisory_source: 'Not watched: none known'
   tenant-hypervisor:
     columns:
     - key: component
@@ -365,42 +466,60 @@ tables:
       title: Support
     - key: source
       title: Version source
+    - key: release_source
+      title: Release source
+    - key: advisory_source
+      title: Advisory source
     rows:
     - component: '**Proxmox VE**'
       version: '**9.3.1**'
       license: AGPL-3.0
       support: Community, commercial available. No-subscription repository
       source: Observed 2026-11-27 ([CHG-0095](/docs/changes/2026/0095-hypervisors-proxmox-9-3/))
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check. End of life from endoflife.date'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Debian
       version: 13 (Trixie)
       license: Free software, per package
       support: Community
       source: Bundled with Proxmox VE 9
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check. End of life from endoflife.date'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Linux kernel
       version: 7.0.14
       license: GPL-2.0
       support: Bundled
       source: Discovery, 2026-11-23 (7.0.14-30-pve, since [CHG-0080](/docs/changes/2026/0080-hyp002-proxmox-9-2-32/))
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Proxmox SDN (`libpve-network-perl`)
       version: 1.6.15
       license: AGPL-3.0
       support: Bundled
       source: Observed 2026-11-27 ([CHG-0095](/docs/changes/2026/0095-hypervisors-proxmox-9-3/))
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Dell BIOS ([OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/))
       version: 1.32.0 (2024-09-03)
       license: Proprietary
       support: Vendor, no contract
       source: Observed 2026-09-26 (`dmidecode`)
+      release_source: 'Checked by hand: Dell''s support site, OptiPlex 7060 Micro. The watcher says when a check is more than 30 days old'
+      advisory_source: Dell's security advisories, read when triaging
     - component: '**FRR** (EVPN, OpenFabric underlay)'
       version: 10.6.1-1+pve3
       license: GPL-2.0-or-later
       support: Community
       source: Discovery, 2026-11-23
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Tenant egress agent
       version: follows `deevnet.net` 1.0.0
       license: Apache-2.0 (collection `LICENSE`)
       support: In-house
       source: Not versioned
+      release_source: Follows `deevnet.net`
+      advisory_source: 'Not watched: in-house'
   raspberry-pi:
     columns:
     - key: component
@@ -654,7 +773,7 @@ tables:
       title: What it builds
     rows:
     - repository: '`deevnet-provisioning-api`'
-      version: tag **v0.28.1**, deployed **v0.28.1** ([CHG-0084](/docs/changes/2026/0084-api-egress-without-openbao/))
+      version: tag **v0.30.0**, deployed **v0.30.0** ([CHG-0101](/docs/changes/2026/0101-vm-profile-verified-and-watched/))
       license: Apache-2.0
       what_it_builds: The API, `deevnet-broker-account`, `deevnet-log-user`, `tenant2backend` (all share its tag)
     - repository: '`terraform-provider-deevnet`'

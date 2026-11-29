@@ -36,6 +36,16 @@ scanning the site instead.
 | **Bundled** | Ships inside another item's release and follows it. Its own version is not tracked separately. |
 | **Not recorded** | Nothing in the repositories or the records says. Listed under [Gaps](#gaps). |
 
+**Release source** and **Advisory source** say where a new release, and a security advisory for
+the version in use, are published, and whether the update watcher on the Builder reads them.
+"Watched daily" means it does: each morning it compares that source with the version the newest
+discovery report saw, reports anything newer once, and keeps a record of how each finding was
+triaged ([Patching](/docs/runbook/substrate/lifecycle/patching/)). "Checked by hand" means no feed
+exists; the operator looks, and the watcher says when a look is due. "Read when triaging" means the
+source has no feed the watcher can read, so the operator checks it when a release is triaged. The
+substrate's tables carry them; the Pi, take-home and tooling tables do not yet (see
+[Gaps](#gaps)).
+
 **Support** uses five terms:
 
 | Support | Meaning |
@@ -143,6 +153,10 @@ What this catalog could not settle, and what it found out of step. Each is a sma
   `make discover` reads but this catalog's services table has no column for; the
   GL.iNet firmware; the [ZimaBoard](/docs/platforms/hardware/network/zimaboard-832/)'s BIOS; the Pi bootloader EEPROMs; the `frr` package on `dv02hyp002p02`; Podman on the VMs and Builder; the Builder's
   Fedora release; the OS on `dv02rpi001p01` to `…003p01`.
+
+**No release or advisory source yet:** the Raspberry Pi and Pi backend tables (the take-home
+image, [Patch Management](/docs/roadmap/infrastructure/substrate/patch-management/) v6), build and
+automation tooling, tenant-facing tools and Deevnet's own repositories. None of them is watched.
 
 **Unpinned:** ansible-core, Terraform and Packer on the Builder; `packer-builder-arm:latest`;
 `tfplugindocs@latest`.
