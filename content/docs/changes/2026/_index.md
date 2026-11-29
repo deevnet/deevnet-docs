@@ -8,7 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
-| CHG-0104 | 2026-11-29 | [OpenBao Upgraded to 2.7.3](0104-openbao-2-7-3/) | Upgrade | mobile | In Progress |
+| CHG-0104 | 2026-11-29 | [OpenBao Upgraded to 2.7.3](0104-openbao-2-7-3/) | Upgrade | mobile | Complete |
 | CHG-0103 | 2026-11-28 | [The Upstream Watch](0103-upstream-watch/) | Deployment | mobile | In Progress |
 | CHG-0102 | 2026-11-28 | [The Site Link to Home](0102-home-site-link/) | Configuration | mobile | Complete |
 | CHG-0101 | 2026-11-27 | [The VM Hardware Profile Verified at Build and Watched](0101-vm-profile-verified-and-watched/) | Configuration | mobile | Complete |
