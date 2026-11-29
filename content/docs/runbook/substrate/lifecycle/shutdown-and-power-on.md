@@ -23,10 +23,10 @@ core router, then cut the power.** Each step waits for the one before to be down
 1. **The playbook**, from `ansible-collection-deevnet.mgmt` on the Builder:
 
    ```bash
-   ansible-playbook playbooks/shutdown.yml -e confirm_shutdown=yes
+   ansible-playbook playbooks/shutdown.yml
    ```
 
-   Without `confirm_shutdown=yes` it stops at its first task and changes nothing. It ends by
+   It asks for no confirmation: running it starts the shutdown. It ends by
    printing what is left to do by hand.
 
    | Stage | What | How |
@@ -37,7 +37,7 @@ core router, then cut the power.** Each step waits for the one before to be down
 2. **The Pi lab**, if it is on, by its own playbook:
 
    ```bash
-   ansible-playbook playbooks/shutdown-pis.yml -e confirm_shutdown=yes
+   ansible-playbook playbooks/shutdown-pis.yml
    ```
 
    Each Pi in the `pis` group is powered off and waited for until it stops answering; one already
