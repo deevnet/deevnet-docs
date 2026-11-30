@@ -26,7 +26,7 @@ New records start from the [change record template](/docs/runbook/substrate/chan
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
-| CHG-0105 | 2026-11-30 | [Log Store Upgraded, VictoriaLogs v1.55.0 and vmauth v1.156.0](2026/0105-log-store-upgrade/) | Upgrade | mobile | Planned |
+| CHG-0105 | 2026-11-30 | [Log Store Upgraded, VictoriaLogs v1.55.0 and vmauth v1.156.0](2026/0105-log-store-upgrade/) | Upgrade | mobile | In Progress |
 | CHG-0104 | 2026-11-29 | [OpenBao Upgraded to 2.7.3](2026/0104-openbao-2-7-3/) | Upgrade | mobile | Complete |
 | CHG-0103 | 2026-11-28 | [The Upstream Watch](2026/0103-upstream-watch/) | Deployment | mobile | In Progress |
 | CHG-0102 | 2026-11-28 | [The Site Link to Home](2026/0102-home-site-link/) | Configuration | mobile | Complete |

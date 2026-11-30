@@ -10,8 +10,8 @@ weight: -105
 | **Date** | 2026-11-30 |
 | **Change type** | Upgrade |
 | **Classification** | Disruptive, briefly |
-| **Status** | **Planned** |
-| **Window** | About half an hour, operator at the Builder. Ingest and queries are refused for about a minute while the data is copied (step 2), then for seconds at each container's restart (steps 3 and 4) |
+| **Status** | **In Progress.** 2026-11-30: VictoriaLogs on v1.55.0 and vmauth on v1.156.0, verified; the pre-upgrade copy kept until the owner deletes it |
+| **Window** | About half an hour, operator at the Builder. Ingest and queries are refused for about a minute while the data is copied (step 2), then for seconds at each container's restart (steps 3 and 4). Ran 2026-11-30 13:49–13:57 UTC, with no tenant activity |
 | **Site** | mobile |
 | **Systems** | `dv02obs001v01` (the observability store: VictoriaLogs, vmauth); `dv00bld001p01` and `dv02bld001v01` (the artifact servers) |
 | **Automation** | `deevnet.builder`: `playbooks/site.yml --tags container-images`. `deevnet.mgmt`: `playbooks/site.yml --tags log-store`, `make discover`. Inventory: `artifacts_podman_images` in `mobile/group_vars/artifact_servers.yml` |
@@ -108,9 +108,9 @@ touches anything this site uses.** Sources: the
 
 ## Prerequisites
 
-- [ ] The inventory's and the collection's branches merged: the new tags in the role defaults and the artifact list
-- [ ] Vault decrypted, collections built (`make install-dev` in `deevnet.builder` and `deevnet.mgmt`)
-- [ ] Free space on `/srv` on the observability store for a second copy of the data: `ssh dv02obs001v01 'sudo du -sh /srv/victorialogs/data; df -h /srv'`. If it does not fit, the undo for VictoriaLogs is forward only, and this record says so before step 3
+- [x] The inventory's and the collection's branches merged: the new tags in the role defaults and the artifact list
+- [x] Vault decrypted, collections built (`make install-dev` in `deevnet.builder` and `deevnet.mgmt`)
+- [x] Free space on `/srv` on the observability store for a second copy of the data: `ssh dv02obs001v01 'sudo du -sh /srv/victorialogs/data; df -h /srv'`. If it does not fit, the undo for VictoriaLogs is forward only, and this record says so before step 3
 
 ## Procedure
 
@@ -266,14 +266,50 @@ Restore the inventory's two artifact entries. The new tarballs can stay.
 
 **This change closes when every item below is done.**
 
-- [ ] Step 1: both tarballs on the artifact servers
-- [ ] Step 2: the store copied, the copy the same size
-- [ ] Step 3: VictoriaLogs v1.55.0, the history from before step 2 readable
-- [ ] Step 4: vmauth v1.156.0; bridge, Grafana and vmalert working
-- [ ] Step 5: `make discover` run, and the Software Catalog updated from its report
-- [ ] The update watcher clear of vmauth advisories
+- [x] Step 1: both tarballs on the artifact servers
+- [x] Step 2: the store copied, the copy the same size
+- [x] Step 3: VictoriaLogs v1.55.0, the history from before step 2 readable
+- [x] Step 4: vmauth v1.156.0; bridge, Grafana and vmalert working
+- [x] Step 5: `make discover` run, and the Software Catalog updated from its report
+- [x] The update watcher clear of vmauth advisories
 - [ ] The copy `/srv/victorialogs/data-v1.52.0` deleted
 
 ## Outcome
 
-To be written when the change is run.
+**VictoriaLogs runs v1.55.0 and vmauth runs v1.156.0 on `dv02obs001v01`.** All 713 rows from
+before the upgrade read back through vmauth, per partition, exactly as before it. The update
+watcher no longer lists a vmauth advisory. The change was run with no tenant activity, so there
+were no tenant writes to lose in either outage.
+
+| When (2026-11-30, UTC) | Steps | What happened |
+|---|---|---|
+| 13:49 | 1 | `victoria-logs-v1.55.0.tar` and `vmauth-v1.156.0.tar` put on both artifact servers (`dv00bld001p01`, `dv02bld001v01`). The old tarballs were kept, and the `-latest` links moved to the new ones |
+| 13:50 | 2 | `/srv/victorialogs/data` (7.3 MB on disk, 138,891 bytes of files) copied to `/srv/victorialogs/data-v1.52.0` with VictoriaLogs stopped for about a second. `du -sb` gave the same size for both. A baseline was taken on the store's loopback listener: the count, oldest and newest entry of each of the seven tenant partitions (2:0 80 rows, 2:2 357, 3:0 1, 3:2 275, 5:0–5:2 none) |
+| 13:52 | 3 | The first run stopped before changing anything (`changed=0`): the writer's binary was missing from the Builder's store. See [Departures](#departures-from-the-plan) |
+| 13:53 | 3 | The play ran with vmauth held at v1.152.0: `changed=8`, all of them VictoriaLogs' container. The writer binary was left as it was. VictoriaLogs v1.55.0 logged *successfully opened storage in 0.200 seconds … smallPartRows: 713* and no errors. The per-partition baseline matched exactly |
+| 13:54 | 4 | The play ran again: `changed=8`, all of them vmauth's container. vmauth v1.156.0 *loaded information about 20 users*, and `/health` returned 200. Every partition read through `logs.mobile.deevnet.net` with the operator token matched the baseline exactly. Metrics queries through `metrics.mobile.deevnet.net` returned 200. A request with no token got 401 at once. One with a wrong token got 401 after 2.5 s, which is the GHSA-rpfx-hrcp-f73x slowdown at work. Since 13:49 there were no errors from `vmalert@tdemo`, Grafana or the log bridge, and no 5xx from the service proxy |
+| 13:56 | 5 | `make discover` and the update watcher run. The watcher lists vmauth v1.156.0 with no advisory, and VictoriaLogs v1.55.0 as the latest release. The Software Catalog was updated |
+
+**The copy `/srv/victorialogs/data-v1.52.0` is kept** until the owner says to delete it, as with
+CHG-0104. That is the only item left before this change closes.
+
+### Departures from the plan
+
+- **The writer's binary was staged again before step 3.** The role pushes `deevnet-log-user`
+  from the Builder's `/srv/deevnet-http/binaries/deevnet-log-user/`. That directory, and
+  `binaries/` itself, was missing on both artifact servers, so the first run of step 3 stopped
+  at the push, having changed nothing. The binary installed on the store was v0.25.0, the pinned
+  version: `go version -m` showed commit `5cd5500` (the `v0.25.0` tag) with a clean tree. **That
+  same file (sha256 `e81a8abf…f864ef`) was copied back and staged** under the name and mode
+  `make stage-log-writer` uses, so nothing on the store changed. A rebuild from the tag would have
+  differed, because the build stamps the time. How `binaries/` came to be missing is not known;
+  see Follow-ups.
+- **Step 4's check of the log bridge** was its service and journal, not fresh entries in its
+  partition. There was no tenant traffic for it to carry. Its route in `auth.yml` was not changed.
+
+## Follow-ups
+
+- [ ] Find out why `/srv/deevnet-http/binaries/` was missing on both artifact servers. Check what
+  else is staged there: `deevnet-broker-account`, and the `stage-pi` binaries. A rebuild of any VM
+  that pulls a writer from there fails at the push until they are staged again
+- [ ] vmauth v1.157.0 and the cluster's v1.157.0: with the metrics store's next upgrade
