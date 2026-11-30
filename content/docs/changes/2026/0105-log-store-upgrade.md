@@ -10,7 +10,7 @@ weight: -105
 | **Date** | 2026-11-30 |
 | **Change type** | Upgrade |
 | **Classification** | Disruptive, briefly |
-| **Status** | **In Progress.** 2026-11-30: VictoriaLogs on v1.55.0 and vmauth on v1.156.0, verified; the pre-upgrade copy kept until the owner deletes it |
+| **Status** | **Complete.** 2026-11-30: VictoriaLogs on v1.55.0 and vmauth on v1.156.0, verified; the pre-upgrade copy deleted |
 | **Window** | About half an hour, operator at the Builder. Ingest and queries are refused for about a minute while the data is copied (step 2), then for seconds at each container's restart (steps 3 and 4). Ran 2026-11-30 13:49–13:57 UTC, with no tenant activity |
 | **Site** | mobile |
 | **Systems** | `dv02obs001v01` (the observability store: VictoriaLogs, vmauth); `dv00bld001p01` and `dv02bld001v01` (the artifact servers) |
@@ -272,7 +272,7 @@ Restore the inventory's two artifact entries. The new tarballs can stay.
 - [x] Step 4: vmauth v1.156.0; bridge, Grafana and vmalert working
 - [x] Step 5: `make discover` run, and the Software Catalog updated from its report
 - [x] The update watcher clear of vmauth advisories
-- [ ] The copy `/srv/victorialogs/data-v1.52.0` deleted
+- [x] The copy `/srv/victorialogs/data-v1.52.0` deleted
 
 ## Outcome
 
@@ -290,8 +290,8 @@ were no tenant writes to lose in either outage.
 | 13:54 | 4 | The play ran again: `changed=8`, all of them vmauth's container. vmauth v1.156.0 *loaded information about 20 users*, and `/health` returned 200. Every partition read through `logs.mobile.deevnet.net` with the operator token matched the baseline exactly. Metrics queries through `metrics.mobile.deevnet.net` returned 200. A request with no token got 401 at once. One with a wrong token got 401 after 2.5 s, which is the GHSA-rpfx-hrcp-f73x slowdown at work. Since 13:49 there were no errors from `vmalert@tdemo`, Grafana or the log bridge, and no 5xx from the service proxy |
 | 13:56 | 5 | `make discover` and the update watcher run. The watcher lists vmauth v1.156.0 with no advisory, and VictoriaLogs v1.55.0 as the latest release. The Software Catalog was updated |
 
-**The copy `/srv/victorialogs/data-v1.52.0` is kept** until the owner says to delete it, as with
-CHG-0104. That is the only item left before this change closes.
+**The copy `/srv/victorialogs/data-v1.52.0` was deleted the same day at 14:04 UTC**, on the
+owner's instruction, which closed the change. From now on, the way back from v1.55.0 is forward.
 
 ### Departures from the plan
 
