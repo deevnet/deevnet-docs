@@ -204,6 +204,9 @@ Grouped by topic, newest first within each. Numbers are assigned in the order re
 
 ### [Platform Services](platform-services/)
 
+- [ADR-0053: nginx as the Service Proxy](/docs/architecture/decisions/platform-services/0053-nginx-service-proxy/) —
+  *Accepted (2026-12-01), recorded after the fact; built by CHG-0046.* The service proxy ADR-0036
+  decided on is nginx, because it was already running beside the services for the tenant downloads.
 - [ADR-0036: A Service Proxy on Each Service VM](/docs/architecture/decisions/platform-services/0036-service-proxy/) —
   Tenant-facing HTTPS services answer on 443 at a service name, with no port to remember.
   Each service VM that serves tenants runs one proxy, which terminates TLS, routes by the name the
@@ -357,6 +360,33 @@ Grouped by topic, newest first within each. Numbers are assigned in the order re
 
 ### [Substrate](substrate/)
 
+- [ADR-0054: Backup to an Attached Drive](/docs/architecture/decisions/substrate/0054-backup-to-a-usb-drive/) —
+  *Accepted (2026-12-01), recorded after the fact; built by CHG-0039.* The site backs up only the
+  Deevnet API's database and the tenant state bucket, encrypted with age to a public key, to a USB
+  drive that travels with the kit: offline, small and simple. Everything else rebuilds from code.
+- [ADR-0052: Ansible Configures the Substrate](/docs/architecture/decisions/substrate/0052-ansible-configures-the-substrate/) —
+  *Accepted (2026-12-01), recorded after the fact.* The substrate is configured by Ansible, not
+  Terraform: its hardware is already there and is configured, never created, and the substrate keeps
+  no state outside its code. Terraform is the tenant contract; the tenant fabric's base is the one
+  part of the substrate in Terraform.
+- [ADR-0051: Fedora as the Substrate OS](/docs/architecture/decisions/substrate/0051-fedora-substrate-os/) —
+  *Accepted (2026-12-01), recorded after the fact.* The Builder and every service VM run Fedora, for
+  kickstart and image builds and the Red Hat family, accepting a release move about once a year.
+- [ADR-0050: TP-Link Omada for Switching and Wireless](/docs/architecture/decisions/substrate/0050-omada-network-devices/) —
+  *Accepted (2026-12-01), recorded after the fact.* The switch, AP and controller are Omada: managed
+  through an API, PPSK and a VLAN per SSID, sized and priced for a mobile kit, and a self-hosted
+  controller that works offline.
+- [ADR-0049: OPNsense on the Core Router](/docs/architecture/decisions/substrate/0049-opnsense-core-router/) —
+  *Accepted (2026-12-01), recorded after the fact.* The core router runs OPNsense: free, FreeBSD and
+  pf, mature automation through its API, chosen over pfSense for its licensing and openness and kept
+  over VyOS, with a manual install accepted.
+- [ADR-0048: Proxmox VE as the Hypervisor](/docs/architecture/decisions/substrate/0048-proxmox-ve-hypervisor/) —
+  *Accepted (2026-12-01), recorded after the fact.* Both hypervisors run Proxmox VE, each a single
+  node: free with no license gate, and a fit for small machines that are carried and powered off.
+- [ADR-0047: Mobile-to-Home Site Link](/docs/architecture/decisions/substrate/0047-mobile-to-home-site-link/) —
+  *Accepted (2026-11-28); built by CHG-0102.* The mobile site reaches the home site's block from the
+  operator's seats only, by a declared one-way link with its own policy; home's own policy for what it
+  accepts is home's to declare once it is built.
 - [ADR-0046: One Hardware Profile for Every VM](/docs/architecture/decisions/substrate/0046-vm-hardware-profile/) —
   *Accepted (2026-11-27); built by CHG-0098 and CHG-0101.* Every VM Deevnet builds, service VM or tenant workload, has one declared
   virtual hardware profile: `virtio-scsi-single` with IO Thread and Discard, VirtIO network, host CPU,
