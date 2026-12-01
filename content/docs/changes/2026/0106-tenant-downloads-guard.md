@@ -10,7 +10,7 @@ weight: -106
 | **Date** | 2026-12-01 |
 | **Change type** | Configuration |
 | **Classification** | Routine |
-| **Status** | **In progress.** 2026-12-01: the Builder's tree restaged and identical to the served one, the guard proven and run, the served tree unchanged. Closes when the role change ([deevnet.mgmt#153](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/153)) merges |
+| **Status** | **Complete.** 2026-12-01: the Builder's tree restaged and identical to the served one, the guard proven, run and merged ([deevnet.mgmt#153](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/153)), the served tree unchanged |
 | **Window** | Under an hour, operator at the Builder. Nothing is unavailable: the served tree is only read until step 4, which changes nothing in it |
 | **Site** | mobile |
 | **Systems** | `dv00bld001p01` (the Builder: `/srv/deevnet-http/tenant/`, the tree the downloads are pushed from); `dv02obs001v01` (the tenant downloads, `/srv/tenant-downloads/content`) |
@@ -144,7 +144,7 @@ run without the guard**, which would then delete them from the site.
 - [x] Step 1: the served tree copied to the Builder
 - [x] Step 2: the two trees identical
 - [x] Step 3: the guard written, and proven both ways
-- [ ] Step 3: the guard merged ([deevnet.mgmt#153](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/153))
+- [x] Step 3: the guard merged ([deevnet.mgmt#153](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/153))
 - [x] Step 4: the role run, the served tree unchanged
 
 ## Outcome

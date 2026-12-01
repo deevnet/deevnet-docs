@@ -8,7 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
-| CHG-0106 | 2026-12-01 | [Tenant Downloads Restaged on the Builder, and Guarded](0106-tenant-downloads-guard/) | Configuration | mobile | In Progress |
+| CHG-0106 | 2026-12-01 | [Tenant Downloads Restaged on the Builder, and Guarded](0106-tenant-downloads-guard/) | Configuration | mobile | Complete |
 | CHG-0105 | 2026-11-30 | [Log Store Upgraded, VictoriaLogs v1.55.0 and vmauth v1.156.0](0105-log-store-upgrade/) | Upgrade | mobile | Complete |
 | CHG-0104 | 2026-11-29 | [OpenBao Upgraded to 2.7.3](0104-openbao-2-7-3/) | Upgrade | mobile | Complete |
 | CHG-0103 | 2026-11-28 | [The Upstream Watch](0103-upstream-watch/) | Deployment | mobile | In Progress |
