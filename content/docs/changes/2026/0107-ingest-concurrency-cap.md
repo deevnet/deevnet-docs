@@ -91,7 +91,7 @@ ansible-playbook playbooks/site.yml --limit dv02obs001v01 --tags log-store --che
 ansible-playbook playbooks/site.yml --limit dv02obs001v01 --tags log-store
 ```
 
-**Verify:** the check-mode run changes only the writer, `base.json` and the render that follows them. After the real run, `/etc/vmauth/auth.yml` (or the role's rendered directory) has `max_concurrent_requests: 8` under each `ingest-` user.
+**Verify:** the check-mode run changes only the writer, `base.json` and the render that follows them. After the real run, `/srv/victorialogs/auth/auth.yml` has `max_concurrent_requests: 8` under each `ingest-` user.
 
 **Undo:** [Undo Step 2](#undo-step-2)
 
