@@ -66,7 +66,7 @@ any tenant request. No tenant is routed to `/delete/` on either store.
 ## How users are written
 
 **`auth.yml` has two inputs and is never templated by Ansible.** The role owns `base.json` (the
-backend, the operator's and the bridge's tokens, the metrics store's addresses); the writer owns one
+backend, the operator's and the bridge's tokens, the metrics store's addresses, the ingest cap); the writer owns one
 `users.d/<tenant>.json` per tenant. `deevnet-log-user` renders `auth.yml` from both, writes it under a
 temporary name and renames it, then asks vmauth to reload. vmauth also re-reads it every 30 seconds,
 in case a reload was missed.
@@ -81,6 +81,19 @@ container that bind-mounted the file itself would go on reading the old one.
 
 The writer is pinned in the inventory (`victorialogs_writer_binary`) and staged from the API
 repository; the [catalog](/docs/platforms/software-catalog/#substrate-service-vms) has its version.
+
+## Limits per tenant
+
+**Each tenant's ingest user may hold eight requests open at once** ([ADR-0022](/docs/architecture/decisions/platform-services/0022-central-logging/) §6,
+[CHG-0107](/docs/changes/2026/0107-ingest-concurrency-cap/)). The cap is vmauth's
+`max_concurrent_requests`, rendered by the writer from `ingest_max_concurrent_requests` in
+`base.json`, and set in the inventory (`victorialogs_vmauth_ingest_max_concurrent_requests`). It
+covers the tenant's log and metrics writes together. A request over it waits up to 10 seconds, then
+is answered `429`, so one tenant shipping hard is slowed and the others are not. Readers, the
+operator and the bridge keep vmauth's default of 100.
+
+**vmauth reads the first 32 KB of a request's body before it forwards it**, and drops a client too
+slow to send that, so a slow upload never holds one of the tenant's eight.
 
 ## Retention
 
@@ -100,10 +113,3 @@ data, so a full disk shortens history instead of stopping ingest.
 
 The operator's token is `vault_victorialogs_operator_read_token` in the observability store's vault;
 the bridge's is `vault_victorialogs_bridge_token` in the site-wide vault.
-
-## Not built yet
-
-**A cap on each tenant's concurrent ingest requests is decided but not built.** ADR-0022 §6 sets
-vmauth's `max_concurrent_requests` on each ingest user, so a noisy tenant gets `429` instead of
-slowing everyone; the writer does not render it yet. Until it does, one tenant can slow ingest for
-the others.
