@@ -107,8 +107,8 @@ reached and tried there by its site names, and takes its site-less names to the 
 to.
 
 **Some names are not a tenant's to take.** A tenant may not be named after a site, a site code, a
-retired zone, a global alias or a site broker (`home`, `mobile`, `mgmt`, `dvnt`, `dvntm`, `mqtt`,
-`artifacts`, …), and `device` is reserved for its devices' names. The provisioning API refuses them.
+retired zone, a global alias or a site broker, and `device` is reserved for its devices' names. The
+provisioning API refuses them; the list is on [Deevnet API](/docs/platforms/deevnet-software/deevnet-api/).
 
 ---
 

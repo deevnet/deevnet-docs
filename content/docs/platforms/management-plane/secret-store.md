@@ -53,8 +53,10 @@ imports the same keys, so what the old one signed still verifies and what it sea
 
 **The Tenant Service CA signs only what its CEL role allows.** A certificate names one tenant, only
 `<service>.<tenant>.[<site>.]deevnet.net` names, no IP or other names, a year's lifetime, server use
-only, and never a reserved label (`home`, `mobile`, `mgmt`, `dvnt`, `dvntm`, `device`, `mqtt`,
-`artifacts`). The [Certificates](/docs/standards/certificates/) standard sets those rules.
+only, and never a reserved label: the same list as the
+[Deevnet API's](/docs/platforms/deevnet-software/deevnet-api/), kept in the role as its own copy
+(`openbao_tenant_reserved_labels`). The [Certificates](/docs/standards/certificates/) standard sets
+those rules.
 
 **The API writes a tenant's secrets and can never read one.** Its policy has create and update on
 `tenants/<tenant>/secrets/data/*` and no read; it sees only metadata.

@@ -293,7 +293,7 @@ Segmentation behavior differs between authority modes:
 | Mode | Segmentation |
 |------|--------------|
 | Bootstrap-authoritative | Flat network (single segment) for initial provisioning |
-| Router-authoritative | Full segmentation with VLAN isolation |
+| Core-authoritative | Full segmentation with VLAN isolation |
 
 During bootstrap, the provisioner operates on a flat network to PXE boot and configure hosts. Once the core router is configured with VLAN interfaces and the switch is configured for trunking, the substrate transitions to full segmentation.
 

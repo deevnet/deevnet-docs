@@ -23,8 +23,8 @@ For the architectural model, see [Builder → Authority Transition](/docs/archit
 
 | Transition | From | To | When |
 |------------|------|----|------|
-| **Promote to production** | Builder-authoritative | Router-authoritative | After network infrastructure is configured and validated |
-| **Revert to bootstrap** | Router-authoritative | Builder-authoritative | Before substrate rebuild or recovery |
+| **Promote to production** | Bootstrap-authoritative | Core-authoritative | After network infrastructure is configured and validated |
+| **Revert to bootstrap** | Core-authoritative | Bootstrap-authoritative | Before substrate rebuild or recovery |
 
 Both transitions are automated via playbooks in `deevnet.builder` and `deevnet.net`. The IP swap is the final step in each playbook and drops the SSH connection — reconnect at the new IP to verify.
 
