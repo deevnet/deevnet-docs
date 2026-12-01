@@ -1,6 +1,6 @@
 ---
 title: "📈 Roadmap Progress"
-weight: 6
+weight: 90
 roadmap_view: true
 bookToC: false
 aliases:
