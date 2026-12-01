@@ -54,11 +54,11 @@ the registry holds no tenants, so an empty archive never becomes the newest.
 **The archive holds the store's current objects, not its versions.** A restore does not depend on the
 store being the same software or version; the dated archives are the history.
 
-**The restore restores the database and the bucket together, and refuses either if it is not
-empty.** Since the bucket moved to `dv02obj001v01`, losing only the provisioning VM leaves the bucket
-full, and the restore refuses
-([Backup and Restore → Restore](/docs/runbook/substrate/recovery/backup-and-restore/#restore)). A mode
-that restores the database alone is decided and not yet built.
+**The restore restores the database, the bucket or both, and refuses whichever it restores if it is
+not empty.** The two are on different VMs, so losing one leaves the other full and current, and
+`ONLY=database` or `ONLY=state` restores just the half that was lost
+([Backup and Restore → Restore](/docs/runbook/substrate/recovery/backup-and-restore/#restore),
+[CHG-0108](/docs/changes/2026/0108-restore-one-part/)). A state-only restore leaves the API running.
 
 **The job reads the state store with the store's root credential**, because a restore writes. It is
 held in a root-only file on the VM.

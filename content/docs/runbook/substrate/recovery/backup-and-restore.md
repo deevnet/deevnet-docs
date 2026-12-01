@@ -200,14 +200,20 @@ A second drive of the same model needs only steps 4 and 5. A different model cha
 rehearsal took four and a half minutes from destroying the old VM to every tenant reconciled. It was run
 before the state store left this VM.
 
-{{< hint warning >}}
-**`make backup-restore` refuses while the bucket still holds state, and since CHG-0068 it usually will.**
-The script restores the database and the bucket together and will not overwrite either. The bucket is
-now on `dv02obj001v01`, so losing the provisioning VM alone leaves every state file in place, and the
-restore stops at *"the bucket tf-state already holds N objects"*. The script has no way to restore the
-database alone yet. Until it has, restore the database by hand as in [Without the commands](#without-the-commands)
-and leave the bucket as it is; `make backup-restore` as written fits only when both VMs were lost.
-{{< /hint >}}
+**Restore only the half that was lost.** The database is on this VM and the state bucket on
+`dv02obj001v01` ([CHG-0068](/docs/changes/2026/0068-object-store-vm/)), so losing one leaves the
+other full and current. `ONLY=` restores one half and needs only that half empty
+([CHG-0108](/docs/changes/2026/0108-restore-one-part/)):
+
+| Lost | Restore, from the control node |
+|---|---|
+| The provisioning VM only | `make backup-restore CONFIRM=dv02prv001v01 ONLY=database` |
+| The object storage VM only, once its roles have rebuilt it | `make backup-restore CONFIRM=dv02prv001v01 ONLY=state` |
+| Both | `make backup-restore CONFIRM=dv02prv001v01` |
+
+`CONFIRM=` names the provisioning VM in every case: it holds the drive and runs the restore. A
+state-only restore does not stop the API and needs none of steps 1 to 3 below; the reconcile in step 5
+follows every restore.
 
 {{< hint danger >}}
 **Rebuilding this VM the ordinary way can take the core router down.** A new clone downloads a full
@@ -280,14 +286,14 @@ roles find each image already loaded and push nothing.
 
 ```bash
 ansible-playbook playbooks/site.yml --limit dv02prv001v01 --skip-tags vms
-make backup-restore CONFIRM=dv02prv001v01
+make backup-restore CONFIRM=dv02prv001v01 ONLY=database
 ```
 
-The roles leave an empty registry. The bucket is empty only if `dv02obj001v01` was rebuilt too; see the
-warning above. `make backup-restore` reads the newest archive
-on the drive, or the one named with `ARCHIVE=`, checks it against its manifest, stops the API, replaces
-the database, copies the state files into the bucket and starts the API. It refuses a host whose
-registry holds tenants or whose bucket holds objects, so it cannot overwrite a live one.
+The roles leave an empty registry; the bucket on `dv02obj001v01` is as it was. Leave out `ONLY=` only
+if that VM was rebuilt too. `make backup-restore` reads the newest archive on the drive, or the one
+named with `ARCHIVE=`, checks it against its manifest, stops the API, replaces the database, copies the
+state files into the bucket when it restores them, and starts the API. It refuses a registry that holds
+tenants or a bucket that holds objects, whichever it is restoring, so it cannot overwrite a live one.
 
 Until it has been restored, the rebuilt VM does not back itself up: the job skips a registry with no
 tenants, so an empty archive never becomes the newest.
