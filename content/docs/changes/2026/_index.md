@@ -8,6 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0108 | 2026-12-01 | [The Backup Restores the Database or the State Alone](0108-restore-one-part/) | Configuration | mobile | Complete |
 | CHG-0107 | 2026-12-01 | [A Concurrency Cap on Each Tenant's Ingest User](0107-ingest-concurrency-cap/) | Configuration | mobile | Complete |
 | CHG-0106 | 2026-12-01 | [Tenant Downloads Restaged on the Builder, and Guarded](0106-tenant-downloads-guard/) | Configuration | mobile | Complete |
 | CHG-0105 | 2026-11-30 | [Log Store Upgraded, VictoriaLogs v1.55.0 and vmauth v1.156.0](0105-log-store-upgrade/) | Upgrade | mobile | Complete |
