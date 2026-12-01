@@ -5,6 +5,8 @@ weight: 2
 
 # Tenant Fabric — Proxmox SDN Implementation
 
+Fills the [tenant fabric](/docs/architecture/tenant/networking/#the-tenant-fabric) role.
+
 The implementation of the tenant network model on the tenant hypervisor. The *why* and the
 options considered are recorded in
 [ADR-0001: Tenant Network Fabric](/docs/architecture/decisions/tenant-networking/0001-tenant-network-fabric/); this

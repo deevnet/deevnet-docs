@@ -7,6 +7,8 @@ aliases:
 
 # Workstation Role
 
+Part of the [Builder](/docs/architecture/builder/) role: the tools an operator uses on the Builder itself.
+
 ## Purpose
 
 The `workstation` role configures a host as a **developer/admin workstation** with users, development tools, and infrastructure automation tooling.

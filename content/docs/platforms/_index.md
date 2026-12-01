@@ -88,7 +88,7 @@ the services bundled inside OPNsense: see [Software Catalog](software-catalog/).
 | Ansible | Infrastructure provisioning |
 | Terraform | Tenant interface — tenants declare themselves through the `deevnet/deevnet` provider |
 | Packer | OS image builds |
-| Fedora/RHEL | Primary OS (dnf-based, SELinux) |
+| Fedora | Primary OS (dnf-based, SELinux) |
 | Proxmox VE | Virtualization platform |
 | OPNsense | Router platform |
 | VyOS | On hold (see [Evaluations](/docs/platforms/evaluations/)) |

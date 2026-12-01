@@ -126,9 +126,12 @@ Instead of ambiguous multi-A records, the builder is published **once per site z
 resolving to the address the builder has at that site:
 
 ```
-dv00bld001p01.home.deevnet.net    ->  10.10.99.95
-dv00bld001p01.mobile.deevnet.net  ->  10.20.99.95
+<builder>.<site A zone>  ->  the builder's address on site A's management segment
+<builder>.<site B zone>  ->  the builder's address on site B's management segment
 ```
+
+The mobile site's record is in the
+[Network Reference](/docs/runbook/substrate/network/network-reference/).
 
 The builder keeps one short name everywhere; the zone says which site's address you get. Each fully
 qualified name has exactly one address

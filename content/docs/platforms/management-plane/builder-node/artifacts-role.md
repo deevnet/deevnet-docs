@@ -68,15 +68,3 @@ The service name is the contract. The underlying host can change without affecti
 | **DHCP** | Provides PXE boot options; artifact URLs come from Kickstart |
 
 Per the [Correctness Standard](/docs/standards/correctness/#33-multihoming-service-co-location), co-located services share a failure domain. Document co-location in inventory.
-
----
-
-## Summary
-
-The artifacts server is the foundation of air-gapped substrate provisioning:
-
-1. **Scope to the substrate** — Don't try to air-gap everything
-2. **Serve via DNS name** — `artifacts.<site>.deevnet.net`
-3. **Verify integrity** — GPG signatures on everything installed
-4. **The release is mirrored; updates are not** — see [the candidate](/docs/platforms/evaluations/software/management-plane/package-mirror/)
-5. **Document co-location** — If sharing a host with PXE/DNS, track the blast radius

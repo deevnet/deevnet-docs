@@ -5,6 +5,8 @@ weight: 4
 
 # Tenant Egress Agent
 
+Part of the [perimeter handoff](/docs/architecture/tenant/networking/#perimeter-handoff) on the tenant fabric.
+
 Keeps a default route inside every tenant VRF on the fabric exit node, so each tenant's internet
 traffic leaves through the perimeter ([ADR-0015](/docs/architecture/decisions/tenant-model/0015-tenant-onboarding-through-api/) §7).
 Proxmox does not model that route, and the alternative was to give the API root on a hypervisor.
