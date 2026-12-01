@@ -7,6 +7,8 @@ aliases:
 
 # Network Controller Role
 
+Fills the [network management](/docs/architecture/substrate/management-plane/#network-management) role as the Builder's cold spare; the controller in service is [Network Controllers](/docs/platforms/network/network-controllers/).
+
 ## Purpose
 
 The network controller role deploys **centralized management software** for switches and access points as Podman containers managed by systemd.

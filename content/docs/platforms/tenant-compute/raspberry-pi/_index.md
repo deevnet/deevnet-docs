@@ -34,7 +34,7 @@ Lab Pis sit on the IoT segment. Their hostnames and switch ports are in the
 
 | Attribute | Value |
 |-----------|-------|
-| **OS** | Raspberry Pi OS (64-bit) or Fedora ARM |
+| **OS** | Raspberry Pi OS Lite (arm64) for image-factory builds; each host's OS is in the [Software Catalog](/docs/platforms/software-catalog/) |
 | **Provisioning** | SD card imaging via deevnet-image-factory |
 
 ---

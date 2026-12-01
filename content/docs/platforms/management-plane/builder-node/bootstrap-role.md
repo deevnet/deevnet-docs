@@ -169,12 +169,11 @@ Port: 69/udp
 │   └── grub.cfg-*                 # MAC-specific configs
 ├── pxelinux.0                     # BIOS bootloader (legacy)
 ├── pxelinux.cfg/default           # BIOS menu (legacy)
-├── fedora/43/
-│   ├── vmlinuz                    # Fedora kernel
-│   └── initrd.img                 # Fedora initramfs
-└── vyos/
-    ├── vmlinuz                    # VyOS kernel
-    └── initrd.img                 # VyOS initramfs
+└── fedora/
+    ├── 43/                        # The previous release, still served
+    └── 44/
+        ├── vmlinuz                # Fedora kernel
+        └── initrd.img             # Fedora initramfs
 ```
 
 ---
@@ -272,13 +271,3 @@ The PXE infrastructure is managed by the `bootstrap` role in `deevnet.builder`:
 | `bootstrap_grub_timeout` | 30 | Menu timeout (seconds) for default config |
 | `bootstrap_netboot_images` | [] | OS images for boot menu |
 | `bootstrap_grub_mac_configs` | [] | MAC-specific auto-boot entries |
-
----
-
-## Summary
-
-1. **DHCP** (Core Router Kea) provides next-server and boot-file-name
-2. **TFTP** (Builder) serves GRUB and boot files
-3. **MAC-specific configs** enable zero-touch automated installs
-4. **Subnet `next_server`** is required; per-host reservations do not replace it. It follows the
-   `pxe` CNAME

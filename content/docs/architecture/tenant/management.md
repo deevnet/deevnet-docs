@@ -61,24 +61,27 @@ A tenant's index is never reused while that tenant exists.
 Each tenant has its own partitions in the tenant log store, run by the control plane: workload logs,
 and device logs arriving over MQTT. It writes and reads them with tokens of its own, and no other
 tenant's token reaches them ([ADR-0027](/docs/architecture/decisions/platform-services/0027-tenant-log-store/)).
+What fills it is [Log Store](/docs/platforms/management-plane/log-store/).
 
 ### Dashboards
 
-Each tenant has a Grafana organization of its own, with its logs already wired in as data sources
-([ADR-0024](/docs/architecture/decisions/platform-services/0024-dashboards/)).
+Each tenant has a dashboards organization of its own, with its logs and metrics already wired in as
+data sources ([ADR-0024](/docs/architecture/decisions/platform-services/0024-dashboards/)).
+What fills it is [Dashboards](/docs/platforms/management-plane/dashboards/).
 
 ### Metrics and alerting
 
 Each tenant has partitions of its own in a Prometheus-compatible metrics store on the same host as
 the log store, written and read with the tenant's log tokens. The tenant's workloads push to it; the
-platform never scrapes a tenant workload. The tenant's Grafana organization reads it as a data
+platform never scrapes a tenant workload. The tenant's dashboards organization reads it as a data
 source.
 
 Each tenant's alert rules, over its metrics or its logs, run in an evaluator of the tenant's own,
 which reads with the tenant's read token and so sees only what the tenant can. One alert router
 sends each alert to a push topic named for the tenant, which only the tenant's login can read and
 only the router can publish to. The phone subscribes on site
-([ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/)).
+([ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/)). What fills
+these is [Metrics and Alerting](/docs/platforms/management-plane/metrics-and-alerting/).
 
 ---
 

@@ -118,8 +118,8 @@ tenant it must be substrate" framing could not do.
 
 ## Current state
 
-The model is decided and largely built. Wireless attachment is real: `DVNTM-IOT` is a PPSK network
-on the IoT segment, and a tenant issues its own key through the provisioning API without a substrate
+The model is decided and largely built. Wireless attachment is real: the IoT wireless network uses a key
+per tenant and trust class on the IoT segment, and a tenant issues its own key through the provisioning API without a substrate
 commit.
 
 The other side of attachment is built too. The broker is deployed and serving TLS
