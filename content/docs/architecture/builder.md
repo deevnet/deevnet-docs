@@ -73,8 +73,8 @@ substrate is the trusted foundation, so the air-gap effort goes there.
 
 The builder hosts all Infrastructure as Code and Configuration as Code used to set up the substrate. The build process follows a deliberate sequence:
 
-1. **Network boot** — Bare-metal and virtual hosts PXE boot from the builder, pulling OS images and kickstart configurations from its local artifact server
-2. **OS installation** — Hosts install from builder-hosted images and register against builder-hosted DHCP reservations, receiving deterministic IPs and hostnames
+1. **Install media from the builder** — Every host installs from what the builder holds, never from the internet: a machine that network-boots does so over PXE from the builder, with OS images and kickstart configurations from its artifact server; a hypervisor installs from an image the builder's factory made; a service VM is cloned from a template the factory built. Today the hypervisors and the core router are still installed by hand from their vendors' media ([Builder](/docs/roadmap/infrastructure/substrate/builder/) roadmap)
+2. **OS installation** — Hosts register against DHCP reservations or the static addresses their segment uses, receiving deterministic IPs and hostnames
 3. **Configuration** — The builder runs automation (from its local Git mirrors) against the newly installed hosts, applying CaC to configure networking, services, and security policy
 4. **Validation** — Each host is verified against its expected state before proceeding to the next
 

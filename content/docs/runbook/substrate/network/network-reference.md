@@ -29,9 +29,14 @@ Quick reference for VLAN assignments and network configuration across Deevnet si
 | Management | 99 | 10.20.99.0/24 | 10.20.99.1 | .200-.230 (temporary; infrastructure is static or reserved) |
 | Blackhole | 999 | — | — | None (unrouted) |
 
+**The Guest and Tenant Dev pools break the one rule a pool keeps.** They start at `.50`, over the
+`.50`–`.59` range [Naming and Addressing](/docs/architecture/naming-and-addressing/#host-addressing-ranges)
+reserves for tenants. Nothing is reserved there on either segment today, so nothing collides yet; the
+pools are to move up past `.59` (`group_vars/all/vlans.yml`).
+
 > Tenants are **not** VLANs. Under [ADR-0001](/docs/architecture/decisions/tenant-networking/0001-tenant-network-fabric/)
 > a tenant is an EVPN/VXLAN overlay owned by the tenant hypervisor's fabric, addressed from
-> `10.20.128.0/18` by fabric IPAM. The Tenant Transit and Tenant Underlay VLANs are the fabric's
+> `10.20.128.0/18`, each address derived from the tenant's index; no IPAM allocates them. The Tenant Transit and Tenant Underlay VLANs are the fabric's
 > *transport*: transit to the perimeter, and the VTEP underlay. Creating a tenant changes neither.
 > Tenant Dev is not part of the fabric: it is where a tenant's developer sits
 > ([CHG-0022](/docs/changes/2026/0022-tenant-dev-network/)).
