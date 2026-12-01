@@ -19,6 +19,9 @@ What the management plane is, and what belongs to it, is in
 | Management hypervisor | Dell OptiPlex 7050 Micro, Proxmox VE | [Management Hypervisor](management-hypervisor/) |
 | Management and control plane services | One VM per domain | [Substrate Service VMs](substrate-service-vms/) |
 | Tenant DNS | PowerDNS Authoritative | [Tenant DNS](tenant-dns/) |
+| Tenant log store | VictoriaLogs behind vmauth | [Log Store](log-store/) |
+| Tenant metrics and alerting | VictoriaMetrics cluster, vmalert, Alertmanager, ntfy | [Metrics and Alerting](metrics-and-alerting/) |
+| Tenant dashboards | Grafana OSS | [Dashboards](dashboards/) |
 
 The other domain services are listed, with versions, in the
 [Software Catalog](/docs/platforms/software-catalog/#substrate-service-vms).

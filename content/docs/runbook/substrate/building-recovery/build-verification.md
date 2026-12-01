@@ -92,6 +92,12 @@ The substrate service VMs, and one check each.
 | Tenant DNS (PowerDNS) | `dv02idn001v01`, 10.20.25.21 | `dig @10.20.25.21 tdemo.mobile.deevnet.net SOA` | an answer for each admitted tenant's zone |
 | MQTT broker (VerneMQ) | `dv02msg001v01`, 10.20.35.20 | `openssl s_client -connect mqtt.mobile.deevnet.net:8883 -CAfile $CA </dev/null` | `Verify return code: 0` (recorded: [CHG-0022](/docs/changes/2026/0022-tenant-dev-network/)) |
 | Log store (vmauth) | `dv02obs001v01`, 10.20.25.22 | `curl --cacert $CA -o /dev/null -w '%{http_code}\n' https://logs.mobile.deevnet.net/select/logsql/query` | `401`: vmauth is up and refuses a request with no token (recorded: [CHG-0018](/docs/changes/2026/0018-central-log-store/)) |
+| Metrics store (through vmauth) | `dv02obs001v01`, 10.20.25.22 | `curl --cacert $CA -o /dev/null -w '%{http_code}\n' https://metrics.mobile.deevnet.net/api/v1/query` | `401`: the metrics route is there and refuses a request with no token |
+| Metrics store (the cluster) | `dv02obs001v01`, 10.20.25.22 | `ssh a_autoprov@dv02obs001v01.mobile.deevnet.net 'for p in 8480 8481 8482; do curl -s 127.0.0.1:$p/health; echo; done'` | `OK` three times: vminsert, vmselect, vmstorage |
+| Alertmanager | `dv02obs001v01`, 10.20.25.22 | `ssh a_autoprov@dv02obs001v01.mobile.deevnet.net curl -s 127.0.0.1:9093/-/healthy` | `OK` |
+| Tenant alert notifications (ntfy) | `dv02obs001v01`, 10.20.25.22 | `curl --cacert $CA https://ntfy.mobile.deevnet.net/v1/health` | `{"healthy":true,...}` |
+| Tenant rule evaluation (vmalert) | `dv02obs001v01`, 10.20.25.22 | `ssh a_autoprov@dv02obs001v01.mobile.deevnet.net systemctl is-active 'vmalert@*'` | `active` for each tenant with alert rules; nothing when no tenant has any |
+| MQTT log bridge | `dv02msg001v01`, 10.20.35.20 | `ssh a_autoprov@dv02msg001v01.mobile.deevnet.net curl -s 127.0.0.1:9099/healthz` | `ok` |
 | Grafana | `dv02obs001v01`, 10.20.25.22 | `curl --cacert $CA https://grafana.mobile.deevnet.net/api/health` | `200`, `"database": "ok"` (recorded: the `grafana` role checks it, [CHG-0024](/docs/changes/2026/0024-tenant-dashboards/)) |
 | Tenant downloads | `dv02obs001v01`, 10.20.25.22 | `curl --cacert $CA -I https://downloads.mobile.deevnet.net/` | `200` |
 | Omada controller | `dv02nms001v01`, 10.20.99.40 | `curl --cacert $CA -I https://omada.mobile.deevnet.net:8043/` | an answer (the login page, or a redirect to it) |
