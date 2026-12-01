@@ -165,7 +165,9 @@ tenant puts them back.
    from a device network to a tenant network, and this record doesn't reopen it. The other
    direction has not been asked for.
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 Built by [CHG-0044](/docs/changes/2026/0044-tenant-device-addresses/) and in use: the Ma Bell gateway
 holds an address its tenant reserved, and is no longer an inventory host. What a tenant does is in

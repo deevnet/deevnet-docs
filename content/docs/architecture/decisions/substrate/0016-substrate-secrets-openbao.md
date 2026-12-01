@@ -275,7 +275,9 @@ reads every secret. The key gets the same care as the vault password.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 - **Accepted, and deployed.** CHG-0010 built all of it on 2026-09-17: the instance on
   `dv02idn001v01`, the static seal from ansible-vault, KV, Transit, PKI and response wrapping, and

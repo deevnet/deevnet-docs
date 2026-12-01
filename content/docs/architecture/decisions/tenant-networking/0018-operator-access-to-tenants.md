@@ -143,7 +143,9 @@ decision has to be kept.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* **The zone policy is enforced**:
 [CHG-0007](/docs/changes/2026/0007-core-router-zone-policy/) completed on 2026-09-19. Since

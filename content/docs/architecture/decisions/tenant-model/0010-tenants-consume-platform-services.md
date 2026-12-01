@@ -233,7 +233,9 @@ changed, and none of the substrate's services has one yet.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* **The broker conforms too.** VerneMQ runs on `dv02msg001v01`, and the Deevnet
 API issues each tenant's accounts on it ([CHG-0015](/docs/changes/2026/0015-vernemq-broker/),

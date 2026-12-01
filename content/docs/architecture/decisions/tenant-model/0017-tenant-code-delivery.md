@@ -352,7 +352,9 @@ same category as a container image already on disk.
 
 ---
 
-## Current state
+## State when written
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 **Superseded** by ADR-0034 (2026-10-05). The pull was never built: tenants push their code over
 SSH ([Deploy Your App](/docs/runbook/tenant/deploy-your-app/)). What follows was the state when

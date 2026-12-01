@@ -266,7 +266,9 @@ have been.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* **Built.** Tenant zones live on PowerDNS on `dv02idn001v01`, the core router
 forwards each one (written by the Deevnet API), and tenant names resolve through `10.20.99.1`. Tenants

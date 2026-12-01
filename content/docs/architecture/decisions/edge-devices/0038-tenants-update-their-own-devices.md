@@ -95,7 +95,9 @@ is bound by ADR-0020 like any other device-facing service.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 - **Accepted, and in use.** `eds` updates `lp-stand-01`, `cover-screen-01` and
   `turntable-power-01` through the broker, with grants declared in its tenant Terraform and applied

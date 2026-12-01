@@ -437,7 +437,9 @@ is renamed.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* **The device registry and broker accounts are built**
 ([CHG-0014](/docs/changes/2026/0014-tenant-device-registry/),

@@ -210,7 +210,9 @@ the fabric has, so nothing here is removed when a second member joins — one le
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 - Both settings are applied on hv02 and code-managed; the earlier hand-added route is gone.
 - Verified idempotent, and verified to survive a full `pvesh set /cluster/sdn`.

@@ -83,7 +83,9 @@ ADR-0017 being built"*. It is revisited separately.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 - **Accepted, and in use.** `eds` runs palette and lightd on its `services` workload, deployed with
   `make deploy` from its repository.

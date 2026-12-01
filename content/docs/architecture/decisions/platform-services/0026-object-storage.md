@@ -309,7 +309,9 @@ versioning, lifecycle and bucket policies.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-11-14.* **Accepted. Both stores are built and serve tenants.**
 
