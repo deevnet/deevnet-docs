@@ -56,16 +56,18 @@ stopped part way resumes when it is run again.
 
 | Order | Backend | Removed |
 |---|---|---|
-| 1 | Dashboards | everything the tenant saved in its organization (folders, dashboards, library panels, snapshots, annotations), its Grafana login and its three log data sources; the emptied organization is renamed, not deleted (see below) |
-| 2 | Log store | the tenant's vmauth users, so its ingest and read tokens stop working; then every log line in its partitions `(index, 0..2)`, waiting until the store has finished |
-| 3 | Broker | every MQTT account the tenant holds |
-| 4 | Wi-Fi | every PPSK key the tenant holds, on the Omada controller |
-| 5 | Addresses | the tenant's devices' DHCP reservations on the core router |
-| 6 | Network | the tenant's subnets, VNets and EVPN zone, then an SDN apply |
-| 7 | Resolver | the Unbound forwards for the tenant's forward and reverse zones |
-| 8 | DNS | both zones, with every record in them, and the tenant's TSIG key |
-| 9 | State | the tenant's state-store user and its policy, then every version of every object under `tf-state/tenants/<name>/`, its lock included |
-| 10 | Registry | the tenant's row, and with it its workloads, records, keys, devices, broker accounts and secrets. In the same transaction, the tenant's token and name are recorded as revoked |
+| 1 | Secrets | the tenant's OpenBao namespace, so every credential its workloads read with stops working before anything else goes ([ADR-0021](/docs/architecture/decisions/tenant-model/0021-tenant-secrets/)) |
+| 2 | Buckets | each of the tenant's buckets in the bucket store, with everything in it, and their keys |
+| 3 | Dashboards | everything the tenant saved in its organization (folders, dashboards, library panels, snapshots, annotations), its Grafana login and its four data sources (three log, one metrics); the emptied organization is renamed, not deleted (see below) |
+| 4 | Log store | the tenant's alerting (its rules, its vmalert and its ntfy login), then its vmauth users, so its ingest and read tokens stop working for logs and metrics; then every log line in its partitions `(index, 0..2)` and every series in its metrics partitions `(index, 0..1)`, waiting until the stores have finished |
+| 5 | Broker | every MQTT account the tenant holds |
+| 6 | Wi-Fi | every PPSK key the tenant holds, on the Omada controller |
+| 7 | Addresses | the tenant's devices' DHCP reservations on the core router |
+| 8 | Network | the tenant's subnets, VNets and EVPN zone, then an SDN apply |
+| 9 | Resolver | the Unbound forwards for the tenant's forward and reverse zones |
+| 10 | DNS | both zones, with every record in them, and the tenant's TSIG key |
+| 11 | State | the tenant's state-store user and its policy, then every version of every object under `tf-state/tenants/<name>/`, its lock included |
+| 12 | Registry | the tenant's row, and with it its workloads, records, keys, devices, broker accounts and secrets. In the same transaction, the tenant's token and name are recorded as revoked |
 
 **A deleted tenant's token is refused everywhere.** That includes creating the tenant again: `401`
 as a bearer, `400` inside an operator's restore. The same holds for any other token issued for that

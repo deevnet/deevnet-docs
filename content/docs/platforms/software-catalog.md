@@ -151,8 +151,7 @@ What this catalog could not settle, and what it found out of step. Each is a sma
   [CHG-0081](/docs/changes/2026/0081-core-router-26-7-9/).
 - **Not recorded** (each is a collector on the [Patch Management](/docs/roadmap/infrastructure/substrate/patch-management/) roadmap): the Kea and Unbound versions, which
   `make discover` reads but this catalog's services table has no column for; the
-  GL.iNet firmware; the [ZimaBoard](/docs/platforms/hardware/network/zimaboard-832/)'s BIOS; the Pi bootloader EEPROMs; the `frr` package on `dv02hyp002p02`; Podman on the VMs and Builder; the Builder's
-  Fedora release; the OS on `dv02rpi001p01` to `…003p01`.
+  GL.iNet firmware; the [ZimaBoard](/docs/platforms/hardware/network/zimaboard-832/)'s BIOS; the Pi bootloader EEPROMs; the OS on `dv02rpi001p01` to `…003p01`.
 
 **No release or advisory source yet:** the Raspberry Pi and Pi backend tables (the take-home
 image, [Patch Management](/docs/roadmap/infrastructure/substrate/patch-management/) v6), build and
@@ -161,12 +160,12 @@ automation tooling, tenant-facing tools and Deevnet's own repositories. None of 
 **Unpinned:** ansible-core, Terraform and Packer on the Builder; `packer-builder-arm:latest`;
 `tfplugindocs@latest`.
 
-**Behind their source:** `deevnet-log-user` and `deevnet-broker-account` are pinned to v0.6.0 and
-v0.5.1, the last builds staged, while the API they come from is at v0.15.0. The Pi's log bridge is an
-untagged build.
+**Behind their source:** `deevnet-broker-account` is pinned to v0.5.1, the last build staged, while
+the API it comes from is at v0.30.0. The Pi's log bridge is an untagged build.
 
-**Unmaintained software still running:** none. MinIO was replaced by silo in [CHG-0068](/docs/changes/2026/0068-object-store-vm/).
-and Ubuntu 23.10 on `dv02rpi004p01` ([CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/) follow-ups).
+**Unmaintained software still running:** Ubuntu 23.10, past its end of life, on `dv02rpi004p01`
+([CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/) follow-ups). MinIO was replaced by silo in
+[CHG-0068](/docs/changes/2026/0068-object-store-vm/).
 
 **Other pages that disagree with this one** (facts, not versions):
 - The Proxmox ISO build still defaults to `PVE_ISO_VERSION=8.4-1`, while both hypervisors run 9.

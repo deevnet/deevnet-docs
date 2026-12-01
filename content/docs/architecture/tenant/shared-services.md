@@ -124,7 +124,7 @@ Two things a tenant does **not** get, and should not expect:
 ## 3. How Tenants Consume Them
 
 The rule that governs every shared tenant service
-([ADR-0010](/docs/architecture/decisions/tenant-model/0010-tenants-consume-platform-services/), *Proposed*):
+([ADR-0010](/docs/architecture/decisions/tenant-model/0010-tenants-consume-platform-services/)):
 
 > **A tenant may depend on the substrate; the substrate must not come to contain the tenant.**
 
@@ -186,9 +186,10 @@ store's own state would have nowhere to live
   loses it, each tenant re-applies its own code to restore it.
 - **A substrate rebuild never costs a device visit.** Secrets a device already holds are restored
   from the tenant's state, not regenerated
-  ([ADR-0012](/docs/architecture/decisions/tenant-model/0012-iot-platform-api/) §5). That makes
-  tenant state data worth keeping, and how the store keeps it is
-  [ADR-0014](/docs/architecture/decisions/tenant-model/0014-tenant-state-durability/) (*Proposed*).
+  ([ADR-0012](/docs/architecture/decisions/tenant-model/0012-iot-platform-api/) §5). Tenant state is
+  re-derivable from the tenant's code, so a copy of it is a shortcut, not the recovery path
+  ([ADR-0033](/docs/architecture/decisions/tenant-model/0033-code-is-the-state/), *Proposed*, which
+  supersedes [ADR-0014](/docs/architecture/decisions/tenant-model/0014-tenant-state-durability/)).
 - **A tenant may decline a service** wherever declining is possible, as it can for the state store.
   The service documents what declining costs.
 

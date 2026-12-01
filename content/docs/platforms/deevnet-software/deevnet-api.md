@@ -116,8 +116,10 @@ without the registry, as long as that key is unchanged.
 
 **The registry**: PostgreSQL, at `/srv/deevnet-api/pgdata` on the VM's own disk: tenants, their
 workloads, records, keys, devices and broker accounts, each step's outcome, and an audit log.
-**Nothing copies it off the host, by design**: a tenant's code is the authoritative copy, and a lost
-registry is rebuilt from it ([ADR-0033](/docs/architecture/decisions/tenant-model/0033-code-is-the-state/)).
+**A daily backup copies it to a USB drive, as a shortcut rather than the recovery path**: a tenant's
+code is the authoritative copy, and a lost registry can be rebuilt from it
+([ADR-0033](/docs/architecture/decisions/tenant-model/0033-code-is-the-state/),
+[Backup and Restore](/docs/runbook/substrate/recovery/backup-and-restore/)).
 
 ---
 

@@ -5,14 +5,16 @@ weight: 3
 
 # Backup and Restore
 
-The site backs up two things, both on the provisioning VM `dv02prv001v01`: the Deevnet API's database
-and the tenants' Terraform state bucket. Each backup is one encrypted archive on a USB drive attached
-to the management hypervisor. Nothing else on the site is backed up.
+The site backs up two things: the Deevnet API's database, on the provisioning VM `dv02prv001v01`, and
+the tenants' Terraform state bucket, on the object storage VM `dv02obj001v01` since
+[CHG-0068](/docs/changes/2026/0068-object-store-vm/). The job runs on the provisioning VM and reads the
+bucket over S3. Each backup is one encrypted archive on a USB drive attached to the management
+hypervisor. Nothing else on the site is backed up.
 
 | | |
 |---|---|
 | Backed up | The Deevnet API's database; the current objects in the `tf-state` bucket |
-| Host | `dv02prv001v01`, by the `deevnet.mgmt` role `backup` |
+| Host | `dv02prv001v01`, by the `deevnet.mgmt` role `backup`; the bucket is read from `https://tfstate.<site>` on `dv02obj001v01` |
 | Drive | One USB drive on `dv02hyp001p01`, passed through to the VM; filesystem label `deevnet-backup` |
 | Archive | `dv02prv001v01/deevnet-backup-dv02prv001v01-<UTC time>.tar.age` on the drive, about 70 kB |
 | Encryption | `age`, to the site's backup key. The private half is `vault_backup_age_identity` in the inventory vault and on no host |
@@ -45,7 +47,7 @@ inventory decrypted.
 | In the archive | What it is | Taken how |
 |---|---|---|
 | `database.pgdump` | The whole `deevnet_api` database | `pg_dump`, custom format, inside the `deevnet-api-db` container |
-| `state/` | Every current object in the `tf-state` bucket, under its own key | Read over S3 with the store's own client |
+| `state/` | Every current object in the `tf-state` bucket, under its own key | Read over S3 with the store's own client, an image loaded on the provisioning VM for this alone |
 | `MANIFEST` | The host, the time, the object count, and a SHA-256 of every file above | Written by the job |
 
 **The database is the Deevnet API's whole record of its tenants.**
@@ -78,10 +80,11 @@ substrate issued it.
 | Not in the backup | On | What brings it back |
 |---|---|---|
 | OpenBao's storage | `dv02idn001v01` | A rebuild, never a restore ([OpenBao Drills](/docs/runbook/substrate/recovery/substrate-secrets-drills/)). Both tenant CAs' keys and the Transit key that seals tenant secrets are the vault's, imported on every build, so a rebuilt OpenBao opens what the old one sealed ([CHG-0036](/docs/changes/2026/0036-openbao-keys-from-the-vault/)). The rebuild drill has not been run yet |
-| The state store's users and access policies | `dv02prv001v01` | A reconcile, with the secrets tenants already hold |
-| Earlier versions of a state file | `dv02prv001v01` | Nothing. The archives are the history: one copy per backup |
-| Anything in the store outside `tf-state` | `dv02prv001v01` | Its owner |
-| The API's and the store's certificates, configuration and container images | `dv02prv001v01` | Their roles, from the inventory |
+| The state store's users and access policies | `dv02obj001v01` | A reconcile, with the secrets tenants already hold |
+| Earlier versions of a state file | `dv02obj001v01` | Nothing. The archives are the history: one copy per backup |
+| Anything in the store outside `tf-state`, including tenants' own buckets ([CHG-0069](/docs/changes/2026/0069-tenant-buckets/)) | `dv02obj001v01` | Its owner |
+| The API's certificates, configuration and container images | `dv02prv001v01` | Their roles, from the inventory |
+| The store's certificates, configuration and container image | `dv02obj001v01` | Their roles, from the inventory |
 | Tenants' DNS zones and records | `dv02idn001v01` | A reconcile restores zones and keys. Records don't come back until [CHG-0038](/docs/changes/2026/0038-reconcile-restores-everything/) |
 | Broker accounts as the broker holds them | `dv02msg001v01` | Nothing yet (CHG-0038). The database holds what is needed to put them back |
 | Tenant Wi-Fi keys as the controller holds them; the controller's own data | `dv02nms001v01` | [Omada Controller Recovery](/docs/runbook/substrate/recovery/omada-controller-recovery/) for the controller. Nothing yet for the keys (CHG-0038); the database holds them |
@@ -175,8 +178,8 @@ no drive yet.
    ```
 
    The first time, the play reports that the device waits for a cold start. Stop and start the VM from
-   the hypervisor; a reboot from inside is not enough. The API and the state store are down for about a
-   minute.
+   the hypervisor; a reboot from inside is not enough. The API, and with it the backup job, is down for
+   about a minute. The state store is on another VM and stays up.
 
 4. On the VM, read the drive's serial with `lsblk -o NAME,SIZE,TRAN,MODEL,SERIAL`, then:
 
@@ -194,7 +197,17 @@ A second drive of the same model needs only steps 4 and 5. A different model cha
 ## Restore
 
 **A restore fills a provisioning VM that its roles have just rebuilt, and a reconcile finishes it.** The
-rehearsal took four and a half minutes from destroying the old VM to every tenant reconciled.
+rehearsal took four and a half minutes from destroying the old VM to every tenant reconciled. It was run
+before the state store left this VM.
+
+{{< hint warning >}}
+**`make backup-restore` refuses while the bucket still holds state, and since CHG-0068 it usually will.**
+The script restores the database and the bucket together and will not overwrite either. The bucket is
+now on `dv02obj001v01`, so losing the provisioning VM alone leaves every state file in place, and the
+restore stops at *"the bucket tf-state already holds N objects"*. The script has no way to restore the
+database alone yet. Until it has, restore the database by hand as in [Without the commands](#without-the-commands)
+and leave the bucket as it is; `make backup-restore` as written fits only when both VMs were lost.
+{{< /hint >}}
 
 {{< hint danger >}}
 **Rebuilding this VM the ordinary way can take the core router down.** A new clone downloads a full
@@ -209,8 +222,8 @@ screen and keyboard on the router.
 **The images and the `age` package reach the VM on an ISO, so nothing large crosses the router.** The
 Builder and the management hypervisor are on the same segment.
 
-On the Builder, collect the three image tarballs the VM's roles load (the state store's, PostgreSQL's
-and the API's, from `/srv/deevnet-http/container-images/`) and the `age` package for the VM's Fedora
+On the Builder, collect the three image tarballs the VM's roles load (the state store's, loaded here
+only for the backup's S3 client, PostgreSQL's and the API's, from `/srv/deevnet-http/container-images/`) and the `age` package for the VM's Fedora
 release:
 
 ```bash
@@ -270,7 +283,8 @@ ansible-playbook playbooks/site.yml --limit dv02prv001v01 --skip-tags vms
 make backup-restore CONFIRM=dv02prv001v01
 ```
 
-The roles leave an empty registry and an empty bucket. `make backup-restore` reads the newest archive
+The roles leave an empty registry. The bucket is empty only if `dv02obj001v01` was rebuilt too; see the
+warning above. `make backup-restore` reads the newest archive
 on the drive, or the one named with `ARCHIVE=`, checks it against its manifest, stops the API, replaces
 the database, copies the state files into the bucket and starts the API. It refuses a host whose
 registry holds tenants or whose bucket holds objects, so it cannot overwrite a live one.

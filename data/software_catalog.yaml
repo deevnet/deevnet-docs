@@ -70,9 +70,9 @@ tables:
       license: BSD-2-Clause
       configured_by: '`opnsense_routes` (`/api/routing/…`, `/api/routes/…`)'
     - service: Configuration backup
-      used_for: Pre-change backups
+      used_for: The running configuration, downloaded after each change and sealed into the inventory
       license: BSD-2-Clause
-      configured_by: Migration playbooks (`/api/core/backup/…`)
+      configured_by: '`opnsense_backup`, at the end of every OPNsense play and by `opnsense-backup.yml` (`/api/core/backup/…`)'
   core-router-plugins:
     columns:
     - key: plugin
@@ -327,8 +327,8 @@ tables:
       license: Apache-2.0
       support: Community, commercial available (VictoriaMetrics)
       source: Pin; deployed 2026-11-15 ([CHG-0071](/docs/changes/2026/0071-tenant-alerting/))
-      release_source: 'Not watched: discovery does not see it. It is the vmauth release'
-      advisory_source: As vmauth
+      release_source: 'Not watched: discovery does not see it. Pinned on its own (`alerting_vmalert_version`), kept at the metrics store''s release'
+      advisory_source: 'As the metrics store: GitHub security advisories of `VictoriaMetrics/VictoriaMetrics`'
     - component: '**Alertmanager**'
       vm: '`dv02obs001v01`'
       version: '**v0.35.0**'
@@ -362,7 +362,7 @@ tables:
       release_source: 'Not watched: discovery does not see it'
       advisory_source: Not watched
     - component: '**nginx** (tenant downloads, service proxy)'
-      vm: '`dv02obs001v01`, `dv02prv001v01`'
+      vm: '`dv02obs001v01`, `dv02prv001v01`, `dv02obj001v01`'
       version: '**1.29.1-alpine**'
       license: BSD-2-Clause
       support: Community, commercial available (F5)
@@ -644,7 +644,7 @@ tables:
       support: Community
       source: Pin (constraint)
     - component: paramiko, proxmoxer, requests
-      version: paramiko `>=2.12.0`; others not pinned
+      version: paramiko `>=2.12.0`; proxmoxer **2.3.0** (Builder); requests not pinned
       license: LGPL-2.1; MIT; Apache-2.0
       support: Community
       source: Partly pinned
@@ -699,10 +699,10 @@ tables:
       support: Community, commercial available
       source: Pin (major only)
     - component: '**Hugo** (extended)'
-      version: '**0.140.1**'
+      version: '**0.140.1** (CI workflow); **0.165.0** (Builder)'
       license: Apache-2.0
       support: Community
-      source: Pin (CI workflow, Builder)
+      source: Pin (CI workflow, Builder), each its own
     - component: hugo-book theme
       version: v11.0.0-1-g24d3465
       license: MIT
@@ -727,10 +727,10 @@ tables:
       title: Version source
     rows:
     - component: '**`deevnet/deevnet` provider**'
-      version: '**v0.8.0**'
+      version: '**v0.13.0**, the newest of the versions served (0.4.1 to 0.13.0)'
       license: Apache-2.0
       support: In-house
-      source: Pin (tenant downloads, which serve it); tag
+      source: Pin (tenant downloads, which serve it); tag; observed 2026-11-30
     - component: '`install-provider.sh`, `tenant-check.sh`'
       version: ship with the provider
       license: Apache-2.0
@@ -775,7 +775,7 @@ tables:
     - repository: '`deevnet-provisioning-api`'
       version: tag **v0.30.0**, deployed **v0.30.0** ([CHG-0101](/docs/changes/2026/0101-vm-profile-verified-and-watched/))
       license: Apache-2.0
-      what_it_builds: The API, `deevnet-broker-account`, `deevnet-log-user`, `tenant2backend` (all share its tag)
+      what_it_builds: The API, `deevnet-broker-account`, `deevnet-log-user`, `tenant2backend` (built from its tags; each is staged at its own)
     - repository: '`terraform-provider-deevnet`'
       version: tag **v0.13.0**
       license: Apache-2.0

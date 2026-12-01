@@ -30,8 +30,10 @@ service keeps and where:
   commit and push them before going further
   ([INC-0003](/docs/incidents/2026/0003-openbao-credential-loss/),
   [OpenBao Drills → The rebuild](/docs/runbook/substrate/recovery/substrate-secrets-drills/#the-rebuild)).
-- **The Deevnet API** registry and the **tenant state store** (`dv02prv001v01`) sit on the VM's own
-  disks with no copy ([ADR-0014](/docs/architecture/decisions/tenant-model/0014-tenant-state-durability/)).
+- **The Deevnet API** registry (`dv02prv001v01`) and the **tenant state store** (`dv02obj001v01`)
+  come back from the newest backup on the USB drive
+  ([Backup and Restore](/docs/runbook/substrate/recovery/backup-and-restore/)); anything newer is
+  lost, and tenants' own buckets have no copy.
 - **The Omada controller** (`dv02nms001v01`) has no snapshot
   ([Omada Controller Recovery](/docs/runbook/substrate/recovery/omada-controller-recovery/)).
 

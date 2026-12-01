@@ -24,10 +24,10 @@ From inventory: each host's group memberships, and the `deevnet.mgmt` roles `sit
 | Domain | Plane | Host | Segment | Services |
 |---|---|---|---|---|
 | Network management | Management | `dv02nms001v01`, 10.20.99.40 | Management | Omada controller |
-| Substrate observability | Management | `dv02col001v01`, 10.20.99.41 | Management | None yet: built empty, for the collector [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/) will place there |
+| Substrate observability | Management | `dv02col001v01`, 10.20.99.41 | Management | None yet: built empty. No decision places anything there; ADR-0023 covers tenants only ([Substrate Observability](/docs/roadmap/infrastructure/substrate/observability/)) |
 | Provisioning | Control | `dv02prv001v01`, 10.20.25.20 | Platform | [Deevnet API](/docs/platforms/deevnet-software/deevnet-api/) and its database; the backup job; the service proxy |
 | Identity | Control | `dv02idn001v01`, 10.20.25.21 | Platform | OpenBao; PowerDNS, the [tenant DNS](/docs/platforms/management-plane/tenant-dns/) |
-| Tenant observability | Control | `dv02obs001v01`, 10.20.25.22 | Platform | VictoriaLogs behind vmauth; Grafana; tenant downloads; the service proxy |
+| Tenant observability | Control | `dv02obs001v01`, 10.20.25.22 | Platform | The log store (VictoriaLogs) and the metrics store (VictoriaMetrics cluster), both behind one vmauth; tenant alerting (vmalert per tenant, Alertmanager, ntfy); Grafana; tenant downloads; the service proxy |
 | Device messaging | Control | `dv02msg001v01`, 10.20.35.20 | IoT Backend | VerneMQ and its account writer; the [log bridge](/docs/platforms/deevnet-software/log-bridge/) |
 | Object storage | Control | `dv02obj001v01`, 10.20.25.23 | Platform | Silo, twice: the tenant state store (`tfstate`), on a disk of its own, and the tenant bucket store (`s3`); the service proxy ([ADR-0026](/docs/architecture/decisions/platform-services/0026-object-storage/)) |
 
@@ -61,13 +61,14 @@ services.** It is nginx, in a container like the services beside it
 
 | Host | Names it serves on 443 | Old ports it still answers on |
 |---|---|---|
-| `dv02prv001v01` | `api`, `tfstate` | 8080, 9000 |
-| `dv02obs001v01` | `grafana`, `logs`, `downloads` | 3000, 8427, 8443 |
+| `dv02prv001v01` | `api` | 8080 |
+| `dv02obs001v01` | `grafana`, `logs`, `metrics`, `ntfy`, `downloads` | 3000, 8427, 8443 |
+| `dv02obj001v01` | `s3`, `tfstate` | 9000 |
 
 - **It routes by name.** It terminates TLS, reads the name the client asked for, and forwards to
   that service on the host's loopback address. A name the host does not serve gets no handshake.
 - **It holds the host's server certificate**, issued for the host, each alias and each address from
-  the inventory. Grafana, the log store, the downloads and the state store hold none. The API keeps
+  the inventory. Grafana, vmauth, ntfy, the downloads and both object stores hold none. The API keeps
   its own, which the proxy verifies.
 - **It decides nothing about who is calling.** Each service authenticates its own callers, as before.
 - **The list of names is inventory**, `service_proxy_vhosts` in the host's variables. A new service
