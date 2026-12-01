@@ -33,10 +33,13 @@ The roles themselves — what each does, and where it sits in the network — ar
 | [Tenant fabric](/docs/architecture/tenant/networking/) | Proxmox SDN, EVPN/VXLAN | [Tenant Fabric](tenant-compute/tenant-hypervisors/tenant-fabric/) |
 | [Pi lab](/docs/architecture/substrate/compute/#the-pi-lab) | Raspberry Pi 4 | [Raspberry Pi](tenant-compute/raspberry-pi/) |
 | [Tenant DNS](/docs/architecture/substrate/control-plane/#services-and-where-they-sit) | PowerDNS Authoritative | [Tenant DNS](management-plane/tenant-dns/) |
+| [Tenant log store](/docs/architecture/tenant/management/#logs) | VictoriaLogs behind vmauth | [Log Store](management-plane/log-store/) |
+| [Tenant metrics and alerting](/docs/architecture/tenant/management/#metrics-and-alerting) | VictoriaMetrics cluster, vmalert, Alertmanager, ntfy | [Metrics and Alerting](management-plane/metrics-and-alerting/) |
+| [Tenant dashboards](/docs/architecture/tenant/management/#dashboards) | Grafana OSS | [Dashboards](management-plane/dashboards/) |
 
 The software this site wrote for itself — the Deevnet API, the Terraform provider tenants use, and
 the runtime tools around them — is [Deevnet Software](deevnet-software/). Everything else the
-management and control planes run — OpenBao, the MQTT broker, the log store, Grafana — is listed in
+management and control planes run without a page of its own here — OpenBao, the MQTT broker, the object stores — is listed in
 the [Software Catalog](software-catalog/).
 
 ---

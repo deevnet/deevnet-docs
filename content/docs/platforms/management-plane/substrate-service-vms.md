@@ -27,7 +27,7 @@ From inventory: each host's group memberships, and the `deevnet.mgmt` roles `sit
 | Substrate observability | Management | `dv02col001v01`, 10.20.99.41 | Management | None yet: built empty. No decision places anything there; ADR-0023 covers tenants only ([Substrate Observability](/docs/roadmap/infrastructure/substrate/observability/)) |
 | Provisioning | Control | `dv02prv001v01`, 10.20.25.20 | Platform | [Deevnet API](/docs/platforms/deevnet-software/deevnet-api/) and its database; the backup job; the service proxy |
 | Identity | Control | `dv02idn001v01`, 10.20.25.21 | Platform | OpenBao; PowerDNS, the [tenant DNS](/docs/platforms/management-plane/tenant-dns/) |
-| Tenant observability | Control | `dv02obs001v01`, 10.20.25.22 | Platform | The log store (VictoriaLogs) and the metrics store (VictoriaMetrics cluster), both behind one vmauth; tenant alerting (vmalert per tenant, Alertmanager, ntfy); Grafana; tenant downloads; the service proxy |
+| Tenant observability | Control | `dv02obs001v01`, 10.20.25.22 | Platform | The [log store](/docs/platforms/management-plane/log-store/) and the [metrics store and alerting](/docs/platforms/management-plane/metrics-and-alerting/), behind one vmauth; [Grafana](/docs/platforms/management-plane/dashboards/); tenant downloads; the service proxy |
 | Device messaging | Control | `dv02msg001v01`, 10.20.35.20 | IoT Backend | VerneMQ and its account writer; the [log bridge](/docs/platforms/deevnet-software/log-bridge/) |
 | Object storage | Control | `dv02obj001v01`, 10.20.25.23 | Platform | Silo, twice: the tenant state store (`tfstate`), on a disk of its own, and the tenant bucket store (`s3`); the service proxy ([ADR-0026](/docs/architecture/decisions/platform-services/0026-object-storage/)) |
 
