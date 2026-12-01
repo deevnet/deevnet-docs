@@ -22,6 +22,10 @@ What the management plane is, and what belongs to it, is in
 | Tenant log store | VictoriaLogs behind vmauth | [Log Store](log-store/) |
 | Tenant metrics and alerting | VictoriaMetrics cluster, vmalert, Alertmanager, ntfy | [Metrics and Alerting](metrics-and-alerting/) |
 | Tenant dashboards | Grafana OSS | [Dashboards](dashboards/) |
+| Secret store | OpenBao | [Secret Store](secret-store/) |
+| Device messaging | VerneMQ | [Broker](broker/) |
+| State store and tenant buckets | pgsty/silo, twice | [Object Storage](object-storage/) |
+| No role of its own: a recovery shortcut | A job of the site's own, age, a USB drive | [Backup](backup/) |
 
-The other domain services are listed, with versions, in the
+Versions of all of them are in the
 [Software Catalog](/docs/platforms/software-catalog/#substrate-service-vms).

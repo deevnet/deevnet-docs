@@ -36,11 +36,14 @@ The roles themselves — what each does, and where it sits in the network — ar
 | [Tenant log store](/docs/architecture/tenant/management/#logs) | VictoriaLogs behind vmauth | [Log Store](management-plane/log-store/) |
 | [Tenant metrics and alerting](/docs/architecture/tenant/management/#metrics-and-alerting) | VictoriaMetrics cluster, vmalert, Alertmanager, ntfy | [Metrics and Alerting](management-plane/metrics-and-alerting/) |
 | [Tenant dashboards](/docs/architecture/tenant/management/#dashboards) | Grafana OSS | [Dashboards](management-plane/dashboards/) |
+| [Secret store](/docs/architecture/substrate/control-plane/#services-and-where-they-sit) | OpenBao | [Secret Store](management-plane/secret-store/) |
+| [Device messaging](/docs/architecture/substrate/control-plane/#device-messaging) | VerneMQ | [Broker](management-plane/broker/) |
+| [State store and tenant buckets](/docs/architecture/tenant/shared-services/#1-where-they-run) | pgsty/silo | [Object Storage](management-plane/object-storage/) |
 
 The software this site wrote for itself — the Deevnet API, the Terraform provider tenants use, and
-the runtime tools around them — is [Deevnet Software](deevnet-software/). Everything else the
-management and control planes run without a page of its own here — OpenBao, the MQTT broker, the object stores — is listed in
-the [Software Catalog](software-catalog/).
+the runtime tools around them — is [Deevnet Software](deevnet-software/), and the site's
+[Backup](management-plane/backup/) job is under Management Plane. Every version is in the
+[Software Catalog](software-catalog/).
 
 ---
 

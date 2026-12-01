@@ -25,11 +25,11 @@ From inventory: each host's group memberships, and the `deevnet.mgmt` roles `sit
 |---|---|---|---|---|
 | Network management | Management | `dv02nms001v01`, 10.20.99.40 | Management | Omada controller |
 | Substrate observability | Management | `dv02col001v01`, 10.20.99.41 | Management | None yet: built empty. No decision places anything there; ADR-0023 covers tenants only ([Substrate Observability](/docs/roadmap/infrastructure/substrate/observability/)) |
-| Provisioning | Control | `dv02prv001v01`, 10.20.25.20 | Platform | [Deevnet API](/docs/platforms/deevnet-software/deevnet-api/) and its database; the backup job; the service proxy |
-| Identity | Control | `dv02idn001v01`, 10.20.25.21 | Platform | OpenBao; PowerDNS, the [tenant DNS](/docs/platforms/management-plane/tenant-dns/) |
+| Provisioning | Control | `dv02prv001v01`, 10.20.25.20 | Platform | [Deevnet API](/docs/platforms/deevnet-software/deevnet-api/) and its database; the [backup](/docs/platforms/management-plane/backup/) job; the service proxy |
+| Identity | Control | `dv02idn001v01`, 10.20.25.21 | Platform | [OpenBao](/docs/platforms/management-plane/secret-store/); PowerDNS, the [tenant DNS](/docs/platforms/management-plane/tenant-dns/) |
 | Tenant observability | Control | `dv02obs001v01`, 10.20.25.22 | Platform | The [log store](/docs/platforms/management-plane/log-store/) and the [metrics store and alerting](/docs/platforms/management-plane/metrics-and-alerting/), behind one vmauth; [Grafana](/docs/platforms/management-plane/dashboards/); tenant downloads; the service proxy |
-| Device messaging | Control | `dv02msg001v01`, 10.20.35.20 | IoT Backend | VerneMQ and its account writer; the [log bridge](/docs/platforms/deevnet-software/log-bridge/) |
-| Object storage | Control | `dv02obj001v01`, 10.20.25.23 | Platform | Silo, twice: the tenant state store (`tfstate`), on a disk of its own, and the tenant bucket store (`s3`); the service proxy ([ADR-0026](/docs/architecture/decisions/platform-services/0026-object-storage/)) |
+| Device messaging | Control | `dv02msg001v01`, 10.20.35.20 | IoT Backend | [VerneMQ](/docs/platforms/management-plane/broker/) and its account writer; the [log bridge](/docs/platforms/deevnet-software/log-bridge/) |
+| Object storage | Control | `dv02obj001v01`, 10.20.25.23 | Platform | [Silo, twice](/docs/platforms/management-plane/object-storage/): the tenant state store (`tfstate`), on a disk of its own, and the tenant bucket store (`s3`); the service proxy |
 
 Every service VM runs Fedora from the site template, with its services as Podman containers under
 systemd ([Software Catalog → Substrate Service VMs](/docs/platforms/software-catalog/#substrate-service-vms)).
