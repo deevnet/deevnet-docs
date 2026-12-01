@@ -74,6 +74,10 @@ Each subnet uses `.1` as the gateway address:
 
 ### Host Addressing Ranges
 
+**This is the layout a segment starts from; its dynamic pool is the site's decision.** Each site
+records every segment's pool in its network reference. The one rule a pool keeps is that it never
+covers an address reserved on its segment.
+
 | Range | Purpose |
 |-------|---------|
 | .1 | Gateway (core router VLAN interface) |
@@ -81,7 +85,7 @@ Each subnet uses `.1` as the gateway address:
 | .50-.59 | Tenant-reserved addresses |
 | .60-.69 | Reserved for future use |
 | .70-.79 | Experimental/lab use, including transient addresses a build holds only while it runs |
-| .100-.200 | DHCP dynamic pools (where applicable) |
+| .100-.200 | DHCP dynamic pool, by default (where a segment has one) |
 
 Infrastructure hosts (routers, hypervisors, provisioners, switches, APs) receive static assignments in the low range. DHCP pools are used for segments with dynamic devices (trusted, IoT, guest).
 
@@ -152,8 +156,9 @@ something tries to reach the host by name.
 
 ### Segments Differ
 
-Not every segment is reservation-only. Segments carrying transient devices have dynamic pools;
-management and platform segments do not, because everything on them is declared. Where a pool and
+Not every segment is reservation-only. Segments carrying transient devices have dynamic pools.
+Management and platform segments need none, because everything on them is declared; a site may still
+keep a small pool on management for bring-up, and says so in its network reference. Where a pool and
 reservations coexist on one segment, the pool is positioned above the reserved range so the two
 cannot collide.
 

@@ -27,7 +27,7 @@ node, and is not clustered with the management hypervisor.
 | Zone type | Proxmox SDN **EVPN zone** |
 | Tenant isolation | One **VRF** per tenant |
 | Tenant gateway | **Anycast gateway** hosted by the fabric (the tenant subnet's `.1`) |
-| IPAM / addressing | Proxmox SDN IPAM; workloads addressed by **cloud-init** (EVPN zones have no DHCP) |
+| IPAM / addressing | None: each workload's address is derived from its tenant's index and its ordinal by the Deevnet API ([ADR-0015](/docs/architecture/decisions/tenant-model/0015-tenant-onboarding-through-api/) §12), and set by **cloud-init** (EVPN zones have no DHCP). Proxmox SDN IPAM is not used for allocation ([ADR-0004](/docs/architecture/decisions/naming-and-dns/0004-tenant-dns-publication/) §1) |
 | North-south exit | Single **transit VLAN** to the core router (perimeter) |
 | Provisioning | The Deevnet API, through the Proxmox API |
 

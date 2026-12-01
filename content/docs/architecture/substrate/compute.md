@@ -98,8 +98,9 @@ a project rather than carved out by the API.
 - **Pi lab hosts are lent, not allocated.** A tenant project borrows a slot for as long as it is
   being developed; when it works, the project moves to dedicated hardware of its own and the slot
   returns to the lab.
-- **Every host's management interface sits on the management segment**, with a fixed address by
-  reservation rather than configured into the host.
+- **Every substrate host's management interface sits on the management segment**, with a fixed
+  address by reservation rather than configured into the host. Pi lab hosts are lent to tenants, not
+  substrate, and sit on the IoT segment as above.
 - **Node-local state is applied from code, never hand-carried.** Where the hypervisor platform
   cannot model a setting the design needs, automation applies it like everything else. What is
   *not* acceptable is state that contradicts configuration the platform generates and rewrites
