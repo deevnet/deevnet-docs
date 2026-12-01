@@ -26,6 +26,7 @@ update applied to the host, and verification afterwards. How a patch is chosen i
 | Proxmox VE (both hypervisors) | Proxmox's Debian repositories, in place. A major version is only reached through the one before it, following Proxmox's upgrade path (`pve8to9` before 8 → 9) | Per change record; the 8 → 9 move was the [Hypervisor Uplift](/docs/roadmap/site-work/mobile/hypervisor-uplift/plan/) |
 | OPNsense (core router) | OPNsense's firmware updates, in place, one major release after another in order | [Core Router Patch](/docs/runbook/substrate/lifecycle/core-router-patch/), a change record each time |
 | Omada controller | A staged image on the artifact server | [Omada Controller Upgrade](/docs/runbook/substrate/lifecycle/omada-controller-upgrade/) |
+| Services in containers on the service VMs (OpenBao, PowerDNS, PostgreSQL, VerneMQ, the log and metrics stores, Alertmanager, ntfy, Grafana, silo, nginx) | A staged image on the artifact server, mirrored or built by `deevnet-container-image-factory` | [Service Container Upgrade](/docs/runbook/substrate/lifecycle/service-container-upgrade/), a change record each time |
 | Switch and AP firmware | Firmware staged on the artifact server | Per change record: [CHG-0006](/docs/changes/2026/0006-access-switch-firmware-upgrade/) (switch), [CHG-0005](/docs/changes/2026/0005-wireless-ap-firmware-and-adoption/) (AP) |
 
 ---
