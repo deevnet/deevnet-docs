@@ -10,8 +10,8 @@ weight: -107
 | **Date** | 2026-12-01 |
 | **Change type** | Configuration |
 | **Classification** | Routine |
-| **Status** | **Planned.** The code is written and tested; waiting on the three pull requests below and the release |
-| **Window** | Under half an hour, operator at the Builder. Nothing is unavailable: vmauth reloads its users without a restart |
+| **Status** | **Complete.** 2026-12-01: `deevnet-log-user` v0.31.0 deployed, every tenant ingest user capped at 8, a `429` seen over the cap |
+| **Window** | Under half an hour, operator at the Builder. Nothing is unavailable: vmauth reloads its users without a restart. Ran 2026-12-01 17:51–17:56 UTC |
 | **Site** | mobile |
 | **Systems** | `dv02obs001v01` (the observability store: vmauth, `deevnet-log-user`) |
 | **Automation** | `deevnet-provisioning-api` v0.31.0 ([#90](https://github.com/deevnet/deevnet-provisioning-api/pull/90)), staged with `make stage-log-writer`. `deevnet.mgmt`: role `victorialogs` ([#154](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/154)), `playbooks/site.yml --tags log-store --limit dv02obs001v01`. Inventory: `victorialogs_vmauth_ingest_max_concurrent_requests` in `mobile/group_vars/observability_store/vars.yml` ([#147](https://github.com/deevnet/ansible-inventory-deevnet/pull/147)) |
@@ -63,8 +63,8 @@ field and so renders no cap, as before; a cap on bytes or per device, which vmau
 
 - [x] The writer's change tested: `go test ./...`; the rendered file loaded in vmauth v1.156.0; with
   a cap of 2 against a slow backend, four concurrent requests gave two `204` and two `429`
-- [ ] [deevnet-provisioning-api#90](https://github.com/deevnet/deevnet-provisioning-api/pull/90) merged
-- [ ] SSH with `sudo` to `dv02obs001v01`
+- [x] [deevnet-provisioning-api#90](https://github.com/deevnet/deevnet-provisioning-api/pull/90) merged
+- [x] SSH with `sudo` to `dv02obs001v01`
 
 ## Procedure
 
@@ -106,10 +106,12 @@ ansible-playbook playbooks/site.yml --limit dv02obs001v01 --tags log-store
 ### Step 4: A 429
 
 **Run:** on the store, with `tdemo`'s ingest token read from its users file into a shell variable and
-never printed, twelve concurrent `jsonline` writes, each uploaded slowly enough to take longer than
-the 10 s queue (`curl --limit-rate`), each one line marked `CHG-0107 cap test`.
+never printed, twelve concurrent `jsonline` writes to vmauth's loopback listener. Each sends one line
+of 40 KB at once, past vmauth's 32 KB request buffer, so the request is forwarded and holds its slot,
+then waits 15 s, longer than the 10 s queue, and sends a second line. Every line is marked
+`CHG-0107 cap test`.
 
-**Verify:** eight are accepted, four are answered `429` after about 10 s, and
+**Verify:** eight are accepted, four are answered `429`, and
 `vmauth_user_concurrent_requests_limit_reached_total{username="ingest-tdemo"}` has risen. A single
 write afterwards is accepted. The test lines are in `tdemo`'s partition.
 
@@ -133,8 +135,29 @@ and every user is back on vmauth's default. The writer can stay on v0.31.0.
 
 **This change closes when every item below is done.**
 
-- [ ] Step 1: v0.31.0 tagged and staged; #154 and #147 merged
-- [ ] Step 2: the role run
-- [ ] Step 3: the cap on every ingest user, and only on them
-- [ ] Step 4: a `429` over the cap
-- [ ] The Software Catalog's `deevnet-log-user` row and the Log Store page's "Not built yet" updated
+- [x] Step 1: v0.31.0 tagged and staged; #154 and #147 merged
+- [x] Step 2: the role run
+- [x] Step 3: the cap on every ingest user, and only on them
+- [x] Step 4: a `429` over the cap
+- [x] The Software Catalog's `deevnet-log-user` row and the Log Store page's "Not built yet" updated
+
+## Outcome
+
+**Every tenant's ingest user carries a cap of eight concurrent requests, and a ninth is refused.**
+On 2026-12-01 `deevnet-log-user` v0.31.0 (SHA-256 `e81f6791600aad41…`, the staged file) rendered
+`max_concurrent_requests: 8` on `ingest-cdeever`, `ingest-eds`, `ingest-mabell` and `ingest-tdemo`.
+vmauth reported a capacity of 8 for each of them and 100 for the four readers, the operator and the
+bridge. The role's run changed the writer and `base.json` and nothing else.
+
+Of twelve concurrent writes as `tdemo`, eight were accepted and four were answered `429`;
+`vmauth_user_concurrent_requests_limit_reached_total{username="ingest-tdemo"}` went from 0 to 4, and
+a single write afterwards was accepted. The test's lines are in `tdemo`'s partition, 16 of them, and
+none in the substrate's.
+
+### Departures from the plan
+
+**The first try at step 4 never reached the cap.** It sent each body slowly with a short first line,
+as planned. vmauth reads the first 32 KB of a body (`-requestBufferSize`) before it forwards the
+request and takes a slot, and it dropped all twelve as slow clients (`408`, `400`;
+`reject_slow_client` rose by 9). The procedure above is the second try, which sent 40 KB at once. That
+buffer is a protection of its own: a tenant's slow uploads cannot hold its slots.

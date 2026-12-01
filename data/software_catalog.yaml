@@ -371,10 +371,10 @@ tables:
       advisory_source: 'nginx.org''s security advisories, read when triaging: not on GitHub'
     - component: '`deevnet-log-user`'
       vm: '`dv02obs001v01`'
-      version: '**v0.25.0**, staged from the API repository'
+      version: '**v0.31.0**, staged from the API repository'
       license: Apache-2.0
       support: In-house
-      source: Pin (`victorialogs_writer_binary`); deployed 2026-11-15 ([CHG-0071](/docs/changes/2026/0071-tenant-alerting/))
+      source: Pin (`victorialogs_writer_binary`); deployed 2026-12-01 ([CHG-0107](/docs/changes/2026/0107-ingest-concurrency-cap/))
       release_source: 'Not watched: discovery does not see it. It is a Deevnet API release'
       advisory_source: 'In-house: none published'
     - component: '`deevnet-broker-account`'
