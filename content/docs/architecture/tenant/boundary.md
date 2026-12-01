@@ -220,9 +220,12 @@ notes say what a tenant must do. Until 1.0, a minor release may be breaking.
 ## When a tenant leaves
 
 **A delete removes what a tenant can use and everything it leaves behind.** It removes:
+- its runtime secrets first, so nothing its workloads hold still opens;
 - its network, zones, accounts and keys, and its tokens for the shared services;
+- its buckets, with everything in them;
 - every version of its state;
-- every log line in its partitions, before its index can be given to another tenant;
+- every log line and metric series in its partitions, and its alert rules, before its index can be
+  given to another tenant;
 - everything it saved in its dashboards organization, which is then retired under another name.
 
 Its API token is revoked with its name: no token for that name works again until the name is

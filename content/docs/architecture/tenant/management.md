@@ -30,9 +30,9 @@ after that is the tenant's own ([Substrate and Tenant](/docs/architecture/tenant
 1. **Admission** — the operator registers the tenant's name, and the API issues a single-use
    enrollment token. This is the only substrate act in a tenant's life.
 2. **First apply** — the tenant's first apply spends the token, and the API builds everything the
-   tenant is entitled to, numbered from the index it allocates: the fabric overlay network, the
-   DNS zone and its update key, a state store prefix, log partitions and their tokens, and a
-   dashboards organization. It returns the tenant's own token.
+   tenant is entitled to, numbered from the index it allocates
+   ([What every tenant gets](/docs/architecture/tenant/boundary/#what-every-tenant-gets)). It
+   returns the tenant's own token.
 
 No perimeter rule is added. The core router sees tenants only in aggregate, so a new tenant needs no
 router or switch change ([Networking → Perimeter handoff](/docs/architecture/tenant/networking/#perimeter-handoff)).
@@ -46,9 +46,9 @@ change the tenant applies from its own repository. None of it needs the operator
 
 1. **The tenant destroys its own resources** — workloads first. The API refuses to remove a tenant
    while it still has workloads.
-2. **The tenant is deleted** — the API revokes its Wi-Fi keys and removes its dashboards, log
-   tokens, network, DNS zone and resolver forwarding, and state store access, then its registry
-   entry.
+2. **The tenant is deleted** — the API removes everything it built for the tenant and everything
+   the tenant left behind, its secrets first and its registry entry last
+   ([When a tenant leaves](/docs/architecture/tenant/boundary/#when-a-tenant-leaves)).
 
 A tenant's index is never reused while that tenant exists.
 

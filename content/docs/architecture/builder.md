@@ -105,11 +105,13 @@ The builder participates in explicit authority transitions:
 
 | Phase | Builder Role | Core Router Role |
 |-------|-------------|------------------|
-| **Bootstrap** | DNS, DHCP, gateway, TFTP, artifacts | Does not exist |
+| **Bootstrap** (bootstrap-authoritative) | DNS, DHCP, gateway, TFTP, artifacts | Does not exist |
 | **Transition** | TFTP, artifacts | DNS, DHCP, gateway |
-| **Production** | TFTP, artifacts, automation controller | DNS, DHCP, gateway, firewall |
+| **Production** (core-authoritative) | TFTP, artifacts, automation controller | DNS, DHCP, gateway, firewall |
 
-The transition is explicit and deliberate—never automatic.
+The transition is explicit and deliberate—never automatic. The two states it moves between are
+called **bootstrap-authoritative** and **core-authoritative** everywhere, the runbook and the
+Builder's commands included.
 
 Records are defined in both the builder's configuration and the Core Router's, but only one
 authority is active at a time. The builder's DNS/DHCP is disabled in production, and the Core Router

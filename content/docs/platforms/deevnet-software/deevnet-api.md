@@ -165,13 +165,9 @@ code is the authoritative copy, and a lost registry can be rebuilt from it
   ([Tenant Lifecycle roadmap](/docs/roadmap/infrastructure/tenant-services/tenant-lifecycle/)).
 - **Losing the registry is recoverable.** A tenant's next apply restores it from the secrets in the
   tenant's state.
-- **Delete** refuses while a tenant has workloads. It then removes, in order:
-  - dashboards, emptying the organization first;
-  - log tokens, with the tenant's alert rules and phone login, then its logs and metrics;
-  - Wi-Fi keys and the network;
-  - resolver forwarding and DNS;
-  - state access, then every version of the tenant's state.
-
+- **Delete** refuses while a tenant has workloads. It then removes each backend's part in a fixed
+  order, its OpenBao namespace first, each step treating "already gone" as done
+  ([Tenant Removal → What a delete removes](/docs/runbook/substrate/tenant-removal/#what-a-delete-removes)).
   It removes the registry row last, recording the tenant's token and name as revoked in the same
   transaction. From then on any token for that name is refused, until the name is admitted again
   ([CHG-0065](/docs/changes/2026/0065-tenant-removal-leftovers/)).
