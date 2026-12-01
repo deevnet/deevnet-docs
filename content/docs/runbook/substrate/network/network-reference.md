@@ -52,9 +52,10 @@ From inventory (`env.interfaces` in `host_vars`). Trusted, Tenant Dev and Guest 
 | | `dv02nms001v01` | 10.20.99.40 | Network management (Omada controller) |
 | | `dv02col001v01` | 10.20.99.41 | Substrate observability collection |
 | | `dv00bld001p01` | 10.20.99.95 | Builder |
-| Platform | `dv02prv001v01` | 10.20.25.20 | Provisioning: the Deevnet API, the tenant state store |
+| Platform | `dv02prv001v01` | 10.20.25.20 | Provisioning: the Deevnet API, the backup job |
 | | `dv02idn001v01` | 10.20.25.21 | Identity: OpenBao, tenant DNS |
-| | `dv02obs001v01` | 10.20.25.22 | Tenant observability: log store, Grafana |
+| | `dv02obs001v01` | 10.20.25.22 | Tenant observability: log store, metrics store, alerting, Grafana |
+| | `dv02obj001v01` | 10.20.25.23 | Object storage: the tenant state store, tenant buckets |
 | IoT Backend | `dv02msg001v01` | 10.20.35.20 | Device messaging: the MQTT broker |
 | IoT | `dv02rpi001p01`–`dv02rpi004p01` | 10.20.30.11–.14 | The Pi lab |
 | Outside the site | `dv02edg001p01` | 192.168.8.1 | Edge (travel) router |

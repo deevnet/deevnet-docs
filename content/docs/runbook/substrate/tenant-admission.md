@@ -157,8 +157,9 @@ the old secret is never put back.
 | Network | an EVPN zone and VRF on the tenant hypervisor, one VNet, a `/24` from `10.20.128.0/18`, anycast `.1`, SNAT at the exit node |
 | DNS | `<tenant>.<site>.deevnet.net` and its reverse, delegated, with a TSIG key the tenant writes records with. The Mobile Factory serves no site-less zone: a tenant's `<tenant>.deevnet.net` names resolve only at a production site ([ADR-0040](/docs/architecture/decisions/naming-and-dns/0040-tenant-names-without-a-site/) §1) |
 | State | a bucket prefix and keys in the state store |
-| Logs | partitions `(index, 0..2)`, an ingest and a read token, and the vmauth routes that separate them from every other tenant ([ADR-0027](/docs/architecture/decisions/platform-services/0027-tenant-log-store/)) |
-| Dashboards | a Grafana organization named for the tenant, one Editor login, and three log data sources carrying its read token, with fixed UIDs ([ADR-0024](/docs/architecture/decisions/platform-services/0024-dashboards/)). A delete renames the emptied organization `deleted-<tenant>-<id>`, because Grafana 13 cannot delete one |
+| Logs and metrics | log partitions `(index, 0..2)` and metrics partitions `(index, 0..1)`, an ingest and a read token for both, and the vmauth routes that separate them from every other tenant ([ADR-0027](/docs/architecture/decisions/platform-services/0027-tenant-log-store/), [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/)) |
+| Alerting | a phone login on ntfy; a vmalert of its own once it declares alert rules |
+| Dashboards | a Grafana organization named for the tenant, one Editor login, and four data sources carrying its read token (three log, one metrics), with fixed UIDs ([ADR-0024](/docs/architecture/decisions/platform-services/0024-dashboards/)). A delete renames the emptied organization `deleted-<tenant>-<id>`, because Grafana 13 cannot delete one |
 | Devices, if declared | a PPSK per trust class, registry entries, and MQTT accounts confined to the tenant's own topic prefix |
 
 The index is the tenant's number in all of it — subnet, VXLAN VNI, log account — so it is allocated

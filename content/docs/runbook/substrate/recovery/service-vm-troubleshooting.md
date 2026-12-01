@@ -19,14 +19,15 @@ service, the proxy, then the disk.
 
 ## How every service VM runs
 
-**All six VMs are built the same way, so the same checks apply to each:**
+**All seven VMs are built the same way, so the same checks apply to each:**
 
 - **Each service is a Podman container under its own systemd unit**, `/etc/systemd/system/<name>.service`.
   The unit and the container share a name.
 - **A failed container is restarted every 10 seconds, indefinitely** (`Restart=always`,
   `RestartSec=10`). A service that keeps failing does not stay down. It loops, and nothing reports it.
-- **Data lives under `/srv/<service>`.** Only `dv02obs001v01` has a separate data disk mounted at
-  `/srv`. On the other five, `/srv` is on the OS disk. The Omada controller keeps its data under
+- **Data lives under `/srv/<service>`.** `dv02obs001v01` and `dv02obj001v01` have a separate data
+  disk mounted at `/srv`, and `dv02obj001v01` a second one at `/srv/state` for the tenant state store.
+  On the other five, `/srv` is on the OS disk. The Omada controller keeps its data under
   `/opt/omada-controller`.
 - **Each host is rebuilt from code:** `make rebuild`, then `site.yml --limit <host>` in
   `deevnet.mgmt` ([Build a Management-Hypervisor VM](/docs/runbook/substrate/building-recovery/build-management-hypervisor-vm/)).
@@ -37,7 +38,7 @@ service, the proxy, then the disk.
 | `dv02col001v01` | none yet |
 | `dv02prv001v01` | `deevnet-api`, `deevnet-api-db`, `service-proxy` |
 | `dv02idn001v01` | `openbao`, `pdns-auth` |
-| `dv02obs001v01` | `victorialogs`, `vmauth`, `grafana`, `tenant-downloads`, `service-proxy` |
+| `dv02obs001v01` | `victorialogs`, `vmauth`, `vmstorage`, `vminsert`, `vmselect`, `alertmanager`, `ntfy`, `grafana`, `tenant-downloads`, `service-proxy`; and `vmalert@<tenant>` for each tenant with alert rules, a binary under systemd rather than a container |
 | `dv02msg001v01` | `vernemq`, `vernemq-db`, `deevnet-log-bridge` |
 | `dv02obj001v01` | `minio` (the state store, silo), `silo-buckets`, `service-proxy` |
 
@@ -119,7 +120,7 @@ Some services have their own recovery runbooks:
 
 ## Proxy refuses a name
 
-On `dv02prv001v01` and `dv02obs001v01`, the
+On `dv02prv001v01`, `dv02obs001v01` and `dv02obj001v01`, the
 [service proxy](/docs/platforms/management-plane/substrate-service-vms/#the-service-proxy) is the
 only listener on 443.
 

@@ -18,8 +18,11 @@ Every management interface and service endpoint on the mobile site, by DNS name 
   router's network, tunnel through the builder instead: see
   [Operator Access](/docs/runbook/substrate/network/operator-access/).
 
-**Checked 2026-09-11 from the builder:** every URL below answered, by name and by IP, except
-where the Notes say otherwise.
+**Checked from the builder:** every URL below answered by name, except where the Notes say otherwise.
+The network and compute rows were checked on 2026-09-11, by name and by IP; the platform service rows
+on 2026-11-30, by name and by IP. A service proxy refuses a connection on 443 that does not name a
+service ([ADR-0036](/docs/architecture/decisions/platform-services/0036-service-proxy/)), so by IP a
+proxied service answers only on its older port, and one without such a port only by name.
 
 ---
 
@@ -47,10 +50,17 @@ where the Notes say otherwise.
 | Service | By name | By IP | Notes |
 |---|---|---|---|
 | **Artifact server** | `http://artifacts.mobile.deevnet.net` | `http://10.20.99.95` | On the builder; also `pxe.`. Firmware is under `/firmware/`, container images under `/container-images/`. |
-| **Terraform state store (silo)**: S3 API | `https://tfstate.mobile.deevnet.net` | `https://10.20.25.23` | On `dv02obj001v01`, through its service proxy; also on port 9000. Root login `vault_minio_root_*`. The console is on the host's loopback only. |
-| **Tenant bucket store (silo)**: S3 API | `https://s3.mobile.deevnet.net` | `https://10.20.25.23` | On `dv02obj001v01`, through its service proxy. |
+| **Terraform state store (silo)**: S3 API | `https://tfstate.mobile.deevnet.net` | `https://10.20.25.23:9000` | On `dv02obj001v01`, through its service proxy. Root login `vault_minio_root_*`. The console is on the host's loopback only. |
+| **Tenant bucket store (silo)**: S3 API | `https://s3.mobile.deevnet.net` | *by name only* | On `dv02obj001v01`, through its service proxy, 443 only. |
 | **Tenant DNS (PowerDNS)** | `tdns.mobile.deevnet.net` port 53 | `10.20.25.21` port 53 | DNS only; no HTTP API is enabled. Tenants write over RFC 2136 ([ADR-0004](/docs/architecture/decisions/naming-and-dns/0004-tenant-dns-publication/)). |
-| **MQTT broker** | *not in DNS* | `mqtt://10.20.35.20:1883` (TLS on `8883`) | On `dv02mqt001v01`, IoT Backend. **2026-09-11:** inventory declares `dv02mqt001v01` and `mqtt.`, but neither resolves, and 1883 did not answer from the builder. Users are in `vault_mqtt_users`. |
+| **MQTT broker (VerneMQ)** | `mqtts://mqtt.mobile.deevnet.net:8883` | `mqtts://10.20.35.20:8883` | On `dv02msg001v01`, IoT Backend. TLS only; there is no plaintext listener. Tenants' accounts are made by the Deevnet API. |
+| **Deevnet API** | `https://api.mobile.deevnet.net` | `https://10.20.25.20:8080` | On `dv02prv001v01`, through its service proxy. The root answers 404; the API is under `/v1/`. |
+| **OpenBao** | `https://bao.mobile.deevnet.net:8200` | `https://10.20.25.21:8200` | On `dv02idn001v01`. `/v1/sys/health` answers 503 while sealed, which is normal outside a [work session](/docs/runbook/substrate/building-recovery/openbao-keys/#a-work-session). |
+| **Grafana** | `https://grafana.mobile.deevnet.net` | `https://10.20.25.22:3000` | On `dv02obs001v01`, through its service proxy. |
+| **Log store** (vmauth in front of VictoriaLogs) | `https://logs.mobile.deevnet.net` | `https://10.20.25.22:8427` | On `dv02obs001v01`. Answers 401 without a token. |
+| **Metrics store** (the same vmauth, in front of the VictoriaMetrics cluster) | `https://metrics.mobile.deevnet.net` | *by name only* | On `dv02obs001v01`, 443 only. Answers 401 without a token. |
+| **Alert notifications (ntfy)** | `https://ntfy.mobile.deevnet.net` | *by name only* | On `dv02obs001v01`, 443 only. `/v1/health` answers without a login. |
+| **Tenant downloads** | `https://downloads.mobile.deevnet.net` | `https://10.20.25.22:8443` | On `dv02obs001v01`. |
 
 ## Hosts without a web UI
 

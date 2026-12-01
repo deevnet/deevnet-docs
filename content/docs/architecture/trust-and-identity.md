@@ -154,9 +154,10 @@ of its own, and the key it holds is a copy.
 **A lost secret store is rebuilt, not restored.** A rebuilt one imports the same keys from the vault,
 so every certificate a tenant CA issued still verifies, and every secret it sealed still opens.
 
-**Today the secret store opens itself on start.** Keeping it sealed outside a work session, opened by
-an operator to create a tenant or issue a certificate, is decided but not built
-([CHG-0053](/docs/changes/2026/0053-openbao-shamir-seal/)).
+**The secret store stays sealed outside a work session.** An operator opens it with a quorum of key
+shares to create a tenant or issue a certificate, and closes it after
+([ADR-0042](/docs/architecture/decisions/substrate/0042-openbao-sealed-outside-work-sessions/),
+built by [CHG-0053](/docs/changes/2026/0053-openbao-shamir-seal/)).
 
 ---
 

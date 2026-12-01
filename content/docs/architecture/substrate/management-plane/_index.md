@@ -127,10 +127,13 @@ are packaged into VMs is [Substrate Service VMs](/docs/platforms/management-plan
 
 ## How the plane is watched
 
-**Today the only watching is each service's own restart: a failed service restarts every few
-seconds, and nobody is told.** No collector runs yet, so nothing measures the plane, and a fault
-comes to light when someone next uses the service. Collection and alerting are proposed in
-[ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/).
+**Today the plane is watched only by a health check on the Builder, which shows a banner there and
+tells no one elsewhere.** It checks that each host answers, that no unit has failed, and that a few
+services answer ([The Health Banner](/docs/runbook/substrate/recovery/health-watcher/)). No collector
+runs, so nothing measures the plane. A service that keeps failing and restarting shows only when a
+check catches it failed. Substrate collection and alerting are not decided:
+[ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/) covers tenants
+only ([Substrate Observability](/docs/roadmap/infrastructure/substrate/observability/)).
 
 Whatever watches the plane keeps to these rules:
 
