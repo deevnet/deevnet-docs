@@ -11,7 +11,7 @@ weight: -5
 | **Site** | mobile |
 | **Systems** | `dv02cor002p01` (core router); by consequence, every routed path at the site. `dv02prv001v01` (provisioning VM), which was being rebuilt. Seen from `dv00bld001p01` (the Builder). |
 | **Severity** | Site gateway lost for about 45 minutes: no routing between segments, no site DNS, the operator's normal path to the Builder cut. The Deevnet API and the state store were down for 53 minutes, most of it beyond the outage the rebuild had planned. Recovery needed the router's console. |
-| **Status** | Open · {{< inc-status "Mitigated" >}}. Service is restored. The fault is the one [INC-0004](/docs/incidents/2026/0004-core-router-lost/) left unfixed, and it will recur. |
+| **Status** | Open · {{< inc-status "Mitigated" >}}. Service is restored. The fault is the one [INC-0004](/docs/incidents/2026/0004-core-router-lost/) left unfixed, and it will recur; it did on 2026-12-01 ([Recurrences](#recurrences)). |
 | **Times** | EDT (UTC−4) |
 
 ---
@@ -181,6 +181,7 @@ The router's configuration was not checked against inventory after the power cyc
 | 3 | Give the Builder's operator account a console password that survives a rebuild | `deevnet.builder`, inventory | {{< action-status "In Progress" >}} |
 | 4 | Keep a change's working files on disk, not in memory, when losing them would cost the change its evidence | practice | {{< action-status "Open" >}} |
 | 5 | Decide whether every substrate VM is built without a first-boot upgrade, and how images reach Platform and IoT Backend VMs as a matter of course, not only in this rehearsal | CHG-0008's open item; `deevnet.mgmt` | {{< action-status "Open" >}} |
+| 6 | Throttle every bulk transfer across the router to 10 MB/s until it is replaced. The tenant downloads push carries the limit in its role (`tenant_downloads_bwlimit`); a copy by hand takes `rsync --bwlimit=10m` | practice; [CHG-0106](/docs/changes/2026/0106-tenant-downloads-guard/) | {{< action-status "In Progress" >}} |
 
 ## Follow-ups
 
@@ -190,6 +191,24 @@ The router's configuration was not checked against inventory after the power cyc
 | 2 | Set a console password for the operator on the Builder | `dv00bld001p01` | {{< action-status "Done" >}} 2026-10-07 |
 | 3 | Remove the dumps of VM 201 from the management hypervisor (one from each rehearsal attempt) once the rehearsal has passed. They held the registry and tenants' state unencrypted | `dv02hyp001p01` | {{< action-status "Done" >}} 2026-10-07 |
 | 4 | Rotate the automation's Proxmox API token on the management hypervisor. The rehearsal's new USB pass-through tasks wrote it into the Builder's journal; the tasks are corrected | `dv02hyp001p01`, the inventory vault | {{< action-status "Open" >}} |
+
+## Recurrences
+
+### 2026-12-01: a file copy for CHG-0106
+
+**The router stopped forwarding again under a bulk transfer from Platform to management.** In
+[CHG-0106](/docs/changes/2026/0106-tenant-downloads-guard/) step 1, an unthrottled `tar` over SSH
+copied about 8 GB of tenant downloads from `dv02obs001v01` to the Builder. It started about 14:03 UTC;
+about 650 MB in, the copy stopped and the router stopped forwarding. The owner restarted it, and it was
+forwarding again before 14:27 UTC. Nothing was read from it first, so as before no evidence survives.
+
+**The rest of the copy, about 7.4 GB, crossed the router at 10 MB/s without a fault**: rsync with
+`--bwlimit=10m`, one folder at a time, the router checked after each. That is one more run suggesting
+load is the trigger, and the first in the other direction across the router.
+
+**The owner's decision, 2026-12-01: the router will be replaced, and until then the site lives with
+the fault.** Bulk transfers across the router are throttled to 10 MB/s (preventive action 6). The
+driver change (corrective action 1) stays open, but replacing the router would take its place.
 
 ## Lessons learned
 
@@ -207,6 +226,8 @@ The router's configuration was not checked against inventory after the power cyc
   was in progress when this happened.
 - [CHG-0018: The Central Log Store](/docs/changes/2026/0018-central-log-store/): in progress during
   INC-0004's first event, the same circumstance.
+- [CHG-0106: Tenant Downloads Restaged on the Builder, and Guarded](/docs/changes/2026/0106-tenant-downloads-guard/):
+  its step 1 was in progress at the 2026-12-01 recurrence.
 
 ## Related runbooks
 

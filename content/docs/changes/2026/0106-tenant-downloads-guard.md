@@ -17,7 +17,7 @@ weight: -106
 | **Automation** | `deevnet.mgmt`: role `tenant_downloads`, `playbooks/site.yml --tags tenant-downloads --limit dv02obs001v01`. Inventory `ansible-inventory-deevnet/mobile` |
 | **Risk** | Low, as planned; in the event step 1 hung the core router (see [Outcome](#outcome)). Step 1 only adds files to the Builder; the served tree is read, never written, until step 4. The one thing most likely to go wrong: the guard is wrong, and step 4 refuses a push that is correct, which stops the play before anything is pushed |
 | **Related changes** | [CHG-0025](/docs/changes/2026/0025-tenant-downloads/) (the downloads), [CHG-0092](/docs/changes/2026/0092-builder-repave-f44/) (the Builder repaved), [CHG-0105](/docs/changes/2026/0105-log-store-upgrade/) (the same kind of gap: `binaries/` missing on the artifact servers) |
-| **Related incidents** | None |
+| **Related incidents** | [INC-0005](/docs/incidents/2026/0005-core-router-hang-during-rebuild/#recurrences): step 1 hung the core router, recorded there as a recurrence |
 
 ---
 
@@ -186,7 +186,6 @@ directory's time.
 ## Follow-ups
 
 - Find what removed the five folders from the Builder, with CHG-0105's missing `binaries/`.
-- Record the router hang: a third occurrence of INC-0004 and INC-0005's fault, or an incident of its
-  own, as the owner decides. Either way it is one more case for the open driver change (INC-0005,
-  corrective action 1).
-- Any other bulk transfer across the core router is throttled until that driver change is made.
+- Any other bulk transfer across the core router is throttled to 10 MB/s until the router is replaced
+  ([INC-0005](/docs/incidents/2026/0005-core-router-hang-during-rebuild/#recurrences), preventive
+  action 6).
