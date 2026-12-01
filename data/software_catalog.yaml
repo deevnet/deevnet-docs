@@ -379,12 +379,28 @@ tables:
       advisory_source: 'In-house: none published'
     - component: '`deevnet-broker-account`'
       vm: '`dv02msg001v01`'
-      version: '**v0.5.1**, staged from the API repository (behind its v0.15.0 tag)'
+      version: '**v0.5.1**, staged from the API repository (behind its v0.30.0 tag)'
       license: Apache-2.0
       support: In-house
       source: Pin (`vernemq_writer_binary`)
       release_source: 'Not watched: discovery does not see it. It is a Deevnet API release'
       advisory_source: 'In-house: none published'
+    - component: '`deevnet-backup` ([Backup](/docs/platforms/management-plane/backup/))'
+      vm: '`dv02prv001v01`'
+      version: The `deevnet.mgmt` collection's, installed by its `backup` role
+      license: Apache-2.0
+      support: In-house
+      source: The collection
+      release_source: 'In-house: the collection'
+      advisory_source: 'In-house: none published'
+    - component: age
+      vm: '`dv02prv001v01`'
+      version: 1.3.2 (the Fedora 44 package)
+      license: BSD-3-Clause
+      support: Community
+      source: Not pinned; observed 2026-12-01
+      release_source: 'Watched daily: dnf, through the update watcher''s `updates` check'
+      advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: (collector)
       vm: '`dv02col001v01`'
       version: Built empty. vmagent is proposed in [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/)
