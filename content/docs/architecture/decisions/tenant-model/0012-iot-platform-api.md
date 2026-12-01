@@ -991,7 +991,9 @@ prove.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* ADR-0010 was accepted on 2026-09-19, after this record. §9's age-encrypted
 delivery was not built (see §9). What follows is the state when it was last updated.

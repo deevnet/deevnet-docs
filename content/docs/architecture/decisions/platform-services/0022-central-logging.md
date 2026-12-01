@@ -369,7 +369,9 @@ Vendor documentation was re-checked the same day, against VictoriaLogs v1.52.0.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-09-26.*
 

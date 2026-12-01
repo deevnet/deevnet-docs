@@ -172,7 +172,9 @@ certificate for another reason, the proxy does verify it (§4).
 4. **Plain HTTP on port 80.** The proxy does not listen there, so a tenant who types a name without
    `https://` gets a refused connection and not a redirect.
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 Built by [CHG-0046](/docs/changes/2026/0046-service-proxy/). The observability store's proxy
 serves `grafana`, `logs` and `downloads`; the provisioning VM's serves `api` and `tfstate`. Each

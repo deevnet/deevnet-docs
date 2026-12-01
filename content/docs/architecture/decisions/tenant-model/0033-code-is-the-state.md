@@ -168,7 +168,9 @@ ADR-0014 recorded for option E, and it falls on the tenant.
 
 ---
 
-## Current state
+## State when written
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 - **Proposed. Nothing is built.**
 - The API generates device broker passwords and the tenant Wi-Fi keys, and tenant state holds them.

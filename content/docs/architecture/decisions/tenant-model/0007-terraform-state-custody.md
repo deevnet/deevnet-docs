@@ -173,7 +173,9 @@ tenants are Ansible-provisioned and may be Terraform-consumed.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* The store runs on the provisioning VM, `dv02prv001v01`, beside the Deevnet
 API, not on a VM of its own. It serves TLS ([CHG-0030](/docs/changes/2026/0030-state-store-tls/)),

@@ -629,7 +629,9 @@ this record being written around it.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* **The broker exists** (VerneMQ on `dv02msg001v01`, CHG-0015), **the device
 registry is built** (CHG-0014), and **the core router enforces the zone policy**

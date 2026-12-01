@@ -188,7 +188,9 @@ came from.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* [ADR-0015](/docs/architecture/decisions/tenant-model/0015-tenant-onboarding-through-api/)
 superseded the factory's registry and reference implementation: the Deevnet API is the registry, each

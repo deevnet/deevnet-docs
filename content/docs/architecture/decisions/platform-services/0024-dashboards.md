@@ -284,7 +284,9 @@ section is the one that holds. The rest stands.
 | The plugin's build is signed and installs offline from a local zip | **Confirmed.** 0.32.0, signature `valid`, with plugin downloads disabled |
 | The Prometheus data source through vmauth | Not applicable until the metrics store exists |
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 - **Accepted.** Built by [CHG-0024](/docs/changes/2026/0024-tenant-dashboards/), Complete
   2026-10-05. Grafana 13.2.2 runs on `obs`, and `tdemo`, `eds` and `mabell` each have an

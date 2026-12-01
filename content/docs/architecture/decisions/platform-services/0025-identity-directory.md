@@ -209,7 +209,9 @@ local break-glass account.
 
 ---
 
-## Current state
+## State when written
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 - **Proposed. Nothing is built.**
 - The identity VM runs OpenBao and tenant DNS.

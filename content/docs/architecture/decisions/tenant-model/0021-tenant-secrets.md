@@ -357,7 +357,9 @@ and the read client in §4, and the age recipients in §8.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-11-14.* **Proposed; being built by [CHG-0067](/docs/changes/2026/0067-tenant-secrets/).**
 Tenants keep their secrets as code until then. `lightd`'s broker credential is an API-issued account

@@ -318,7 +318,9 @@ ADR-0011, which needs the AP adopted.
 
 ---
 
-## Current state
+## State when accepted
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* **`dv02msg001v01` runs the broker and the log bridge; `sob` and `tob` were
 replaced by `dv02col001v01` and `dv02obs001v01`** (CHG-0018), and `obs` runs the log store, Grafana and

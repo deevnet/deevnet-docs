@@ -297,7 +297,9 @@ It doesn't decide whether state should hold them. That stays with ADR-0012.
 
 ---
 
-## Current state
+## State when written
+
+*Frozen on 2026-12-01: this is the site as the record found it, and it is not kept current. What runs now is in [Implementation & Tooling](/docs/platforms/).*
 
 *Updated 2026-10-06.* Tenants' state is in the bucket (tdemo and eds at least), and the API holds
 device resources. Nothing this record decided was built.
