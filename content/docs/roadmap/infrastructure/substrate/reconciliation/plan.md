@@ -5,9 +5,9 @@ aliases:
   - /docs/projects/reconciliation/
   - /projects/reconciliation/
 weight: 4
-tasks_completed: 4
+tasks_completed: 7
 tasks_in_progress: 0
-tasks_planned: 8
+tasks_planned: 5
 ---
 
 # Declarative Reconciliation: Project Plan
@@ -58,13 +58,13 @@ So "we made holes that trigger recycle" is the right instinct, and the ordering 
 
 ---
 
-## Known Orphans ⏳
+## Known Orphans ✅
 
-Live as of 2026-09-04, found by reading the core router's reservations back and comparing them against inventory:
+Live as of 2026-09-04, found by reading the core router's reservations back and comparing them against inventory. **All gone by 2026-12-02**, when they were looked for again: none of the core router's 14 Kea reservations has the MAC, the address or the name; the router's DNS answers `NXDOMAIN` for the name and for 10.20.99.90's reverse; and `/srv/tftp` on the Builder has no file for the MAC. When each went is not recorded, so no change record removed them:
 
-- ⏳ Kea DHCP reservation `BC:24:11:F0:E4:68` → 10.20.99.90 (`provisioner-vm05`, host deleted) {{< added "2026-09-04" >}}
-- ⏳ Unbound host override `provisioner-vm05.mobile.deevnet.net` → 10.20.99.90, which still resolves {{< added "2026-09-05" >}}
-- ⏳ Four `grub.cfg-bc-24-11-f0-e4-68` files (case and path variants) in the TFTP root {{< added "2026-09-04" >}}
+- ✅ Kea DHCP reservation `BC:24:11:F0:E4:68` → 10.20.99.90 (`provisioner-vm05`, host deleted) {{< added "2026-09-04" >}}
+- ✅ Unbound host override `provisioner-vm05.mobile.deevnet.net` → 10.20.99.90, which still resolved {{< added "2026-09-05" >}}
+- ✅ Four `grub.cfg-bc-24-11-f0-e4-68` files (case and path variants) in the TFTP root {{< added "2026-09-04" >}}
 - ✅ Kea DHCP reservation `BC:24:11:2E:26:4E` → **192.168.10.20**, hostname `vyos-rt01` — a survivor of the pre-VLAN flat network. Neither the address range nor the hostname exists in inventory any more; the host is `dv02cor002p01` today. This one has outlived an entire addressing scheme, which is the clearest possible illustration of why additive-only reconciliation is a problem. Gone by 2026-11-12: none of the router's reservations matches its MAC, address or hostname ([CHG-0063](/docs/changes/2026/0063-retire-flat-lan-address/)). When it went is not recorded. {{< added "2026-09-04" >}}
 
 Two further orphans, `BC:24:11:CE:51:EC` → 10.20.99.97 and `BC:24:11:DC:2A:24` → 10.20.99.96, are **not** deferrable drift: they hold the very addresses `provisioner-vm02` and `provisioner-vm03` are being rebuilt onto, under their old Proxmox-assigned MACs. They are removed as part of that rebuild rather than left for this project.
