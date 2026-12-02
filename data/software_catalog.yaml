@@ -363,10 +363,10 @@ tables:
       advisory_source: Not watched
     - component: '**nginx** (tenant downloads, service proxy)'
       vm: '`dv02obs001v01`, `dv02prv001v01`, `dv02obj001v01`'
-      version: '**1.29.1-alpine**'
+      version: '**1.30.8-alpine**'
       license: BSD-2-Clause
       support: Community, commercial available (F5)
-      source: Pin; deployed 2026-09-24 ([CHG-0025](/docs/changes/2026/0025-tenant-downloads/))
+      source: Pin; deployed 2026-12-02 ([CHG-0109](/docs/changes/2026/0109-nginx-1-30/))
       release_source: 'Watched daily: tags of `nginx/nginx` (`release-*`). End of life from endoflife.date'
       advisory_source: 'nginx.org''s security advisories, read when triaging: not on GitHub'
     - component: '`deevnet-log-user`'
