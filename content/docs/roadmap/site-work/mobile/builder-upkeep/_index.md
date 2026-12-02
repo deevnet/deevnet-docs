@@ -9,7 +9,8 @@ waypoints:
     date: "2026-11-26"
   - title: "The build server's build caches under `/srv`"
     added: "2026-11-27"
-    status: planned
+    status: done
+    date: "2026-12-02"
   - title: "The build server's Wi-Fi onto the home network, decided in a change record (EdS ADR-0053)"
     added: "2026-11-01"
     value: [works-anywhere]
