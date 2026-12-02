@@ -2,9 +2,9 @@
 title: "Tenant Lifecycle: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 13
+tasks_completed: 14
 tasks_in_progress: 1
-tasks_planned: 2
+tasks_planned: 1
 ---
 
 # Tenant Lifecycle: Project Plan
@@ -57,9 +57,14 @@ A repeatable, code-defined tenant lifecycle.
   back in with a new key the operator reissues
   ([Lost State or Credentials](/docs/runbook/tenant/recovery/lost-credentials/)), proven on `tdemo`
   ([CHG-0060](/docs/changes/2026/0060-state-secret-reissue/), 2026-11-09) {{< added "2026-09-27" >}}
-- ⏳ Bring the Deevnet API's README up to date: its route table (Wi-Fi keys, devices and broker
+- ✅ Bring the Deevnet API's README up to date: its route table (Wi-Fi keys, devices and broker
   accounts are live, not `501`) and its OpenBao field list (`broker_writer_key`, `log_writer_key`,
-  `grafana_admin_password`) {{< added "2026-09-27" >}}
+  `grafana_admin_password`) {{< added "2026-09-27" >}}. Overtaken by the API's own docs site: the
+  README carries no route table now, and links to the
+  [API Reference](https://deevnet.github.io/deevnet-provisioning-api/docs/reference/), rendered from
+  `api/openapi.yaml`, and the
+  [Configuration](https://deevnet.github.io/deevnet-provisioning-api/docs/configuration/) page,
+  which lists all three OpenBao fields. Found so on 2026-12-02
 
 ---
 
