@@ -28,7 +28,10 @@ rebuilt by hand. Some entries were never written down at all.
 
 **Today:** `make discover` reads what every substrate system runs and compares it with the
 catalog, in a dated report on the Builder
-([Patch Management](/docs/roadmap/infrastructure/substrate/patch-management/) v1).
+([Patch Management](/docs/roadmap/infrastructure/substrate/patch-management/) v1). Its **Network
+drift** section also lists the router's DHCP and DNS entries and the Builder's boot files that no
+inventory host declares
+([Declarative Reconciliation](/docs/roadmap/infrastructure/substrate/reconciliation/)).
 
 ---
 

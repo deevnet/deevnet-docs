@@ -5,9 +5,9 @@ aliases:
   - /docs/projects/reconciliation/
   - /projects/reconciliation/
 weight: 4
-tasks_completed: 7
+tasks_completed: 12
 tasks_in_progress: 0
-tasks_planned: 5
+tasks_planned: 0
 ---
 
 # Declarative Reconciliation: Project Plan
@@ -69,12 +69,18 @@ Live as of 2026-09-04, found by reading the core router's reservations back and 
 
 Two further orphans, `BC:24:11:CE:51:EC` → 10.20.99.97 and `BC:24:11:DC:2A:24` → 10.20.99.96, are **not** deferrable drift: they hold the very addresses `provisioner-vm02` and `provisioner-vm03` are being rebuilt onto, under their old Proxmox-assigned MACs. They are removed as part of that rebuild rather than left for this project.
 
-## Reconciliation Gaps ⏳
+## Reconciliation Gaps ✅
 
-- ⏳ **`opnsense_dhcp` does not prune.** Its removal list is built only from hosts that explicitly declare `dhcp_reservation: false`; a host deleted from inventory contributes nothing to it, so its reservation is never a candidate for removal. {{< added "2026-09-04" >}}
-- ⏳ **`opnsense_dns` does not prune either.** `dns_delete_unmanaged` is named in the role's defaults and referenced in task comments, but no task implements it. The variable reads as a supported switch and is not one. {{< added "2026-09-04" >}}
-- ⏳ **`bootstrap` `configure_grub_mac` does not prune.** It renders six filename variants per host to cover firmware differences in `$net_default_mac`, and removes none of them when the entry goes away. {{< added "2026-09-04" >}}
-- ⏳ **Decide the safety model before writing any delete path.** Pruning is the one operation where an incomplete inventory is catastrophic rather than merely incomplete. `vm_identity` already sets the precedent worth copying: it surveys every hypervisor and *refuses to act on a partial survey* rather than allocating around the gap. {{< added "2026-09-04" >}}
+- ✅ **`opnsense_dhcp` does not prune.** Its removal list is built only from hosts that explicitly declare `dhcp_reservation: false`; a host deleted from inventory contributes nothing to it, so its reservation is never a candidate for removal. {{< added "2026-09-04" >}} It does now, when asked: since 2026-09-05 (`deevnet.net` #11) every run lists the managed reservations inventory no longer declares, and removes them with `-e dhcp_delete_unmanaged=true`
+- ✅ **`opnsense_dns` does not prune either.** `dns_delete_unmanaged` is named in the role's defaults and referenced in task comments, but no task implements it. The variable reads as a supported switch and is not one. {{< added "2026-09-04" >}} Implemented on 2026-09-05 (`deevnet.net` #7): overrides and aliases with the managed prefix, in the site's own domain, that inventory no longer declares, removed with `-e dns_delete_unmanaged=true`
+- ✅ **`bootstrap` `configure_grub_mac` does not prune.** It renders six filename variants per host to cover firmware differences in `$net_default_mac`, and removes none of them when the entry goes away. {{< added "2026-09-04" >}} Decided not to: a boot file left behind is harmless until its MAC is reused, and the drift report below lists it, to remove by hand
+- ✅ **Decide the safety model before writing any delete path.** Pruning is the one operation where an incomplete inventory is catastrophic rather than merely incomplete. `vm_identity` already sets the precedent worth copying: it surveys every hypervisor and *refuses to act on a partial survey* rather than allocating around the gap. {{< added "2026-09-04" >}}
+
+  **Decided by the owner, 2026-12-02: deleting stays opt-in, per run, and drift is reported.**
+  Only entries carrying the automation's own description prefix are ever candidates, so hand-made
+  and tenant entries are never deleted. A default-on prune, with a cap on deletions per run and a
+  hard stop for a host whose inventory is incomplete, was weighed and judged more machinery than a
+  site this size needs. The cost is that leftovers stay until someone acts on the report
 
 ## Settings That Exist Only in the Running Config ✅
 
@@ -88,6 +94,14 @@ The mirror image of an orphan: state the substrate depends on that **no declarat
 - ✅ Give `configure_subnets.yml` an update path, so subnet settings converge instead of only being seeded at creation. {{< added "2026-09-04" >}} Each subnet's declared settings (`pools`, `description`, `option_data.routers`, `domain_name_servers`, `domain_name`, and `next_server` where a `pxe` host is) are written down once; a missing subnet is created with them, and an existing one is sent only the fields that differ, then read back to prove nothing it was not sent moved. The comparison is the `kea_diff` filter, which unwraps OPNsense's option-list form, with unit tests; reservations use it too, so `make dhcp` no longer rewrites every reservation on every run. Pools had converged since CHG-0044; the rest had not ([deevnet.net#60](https://github.com/deevnet/ansible-collection-deevnet.net/pull/60)).
 - ✅ **The trusted subnet carries a hand-set classless static route.** `option_data.classless_static_route` on 10.20.10.0/24 was `10.0.0.0/8 - 10.20.10.1`, and nothing in inventory or `opnsense_dhcp` described it, so a rebuilt router would not have had it. It was part of the contractor-van path, the operator at a mobile seat reaching the home site, and it carried no default entry. [ADR-0047](/docs/architecture/decisions/substrate/0047-mobile-to-home-site-link/) declared that path, and [CHG-0102](/docs/changes/2026/0102-home-site-link/) replaced the value on 2026-11-28 with `dhcp_classless_routes` on the VLAN: this site, the home site and a default entry, converged by `opnsense_dhcp`. {{< added "2026-11-28" >}}
 
-## Drift Visibility ⏳
+## Drift Visibility ✅
 
-- ⏳ Add a read-only drift report that lists substrate-managed live state with no matching declaration — reservations, DNS records and MAC-specific boot configs — so orphans are noticed when they are created rather than months later. {{< added "2026-09-04" >}}
+- ✅ Add a read-only drift report that lists substrate-managed live state with no matching declaration — reservations, DNS records and MAC-specific boot configs — so orphans are noticed when they are created rather than months later. {{< added "2026-09-04" >}}
+  `make discover` (`deevnet.mgmt` #157) has a **Network drift** section. It lists the router's
+  reservations, overrides and aliases that are *undeclared* (the automation's own, for a host
+  inventory no longer declares) or *hand-made* (no prefix the site writes), and the Builder's boot
+  files whose MAC no boot entry declares. "Declared" comes from `opnsense_dhcp`'s and
+  `opnsense_dns`'s own gather files, so the report and the roles cannot disagree. Tenants'
+  reservations are the Deevnet API's to reconcile, and are counted, not listed. The first run, on
+  2026-12-02, found DHCP and DNS clean, and two boot files for `dv00bld001p01`'s own MAC that no
+  entry declares
