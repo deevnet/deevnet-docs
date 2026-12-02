@@ -34,8 +34,8 @@ module cache and build caches, while `/srv` had 774 GB free.
 - ✅ Keep Podman's storage and `GOPATH` under `/srv`, so build caches stop filling `/home` {{< added "2026-11-01" >}}.
   The workstation role puts each dev user's Podman image store, `GOPATH` and `GOCACHE` in
   `/srv/cache/<user>` (`workstation_cache_root`), through `~/.config/containers/storage.conf` and
-  `~/.config/go/env` (`deevnet.builder` #67). Done on `dv00bld001p01` on 2026-12-02: `/home` went
-  from 6.3 GB used to 3.5 GB
+  `~/.config/go/env` (`deevnet.builder` #67). Done on both builders on 2026-12-02; on
+  `dv00bld001p01`, `/home` went from 6.3 GB used to 3.5 GB
 
   **Moving a user's existing caches** is a one-off by hand after the role's first run, before any
   `podman` command (which would start the new store empty). Copy only the image data, because
@@ -45,7 +45,8 @@ module cache and build caches, while `/srv` had 774 GB free.
   and remove the old store with `podman unshare rm -rf ~/.local/share/containers/storage`. Named
   volumes and containers do not come across. Go's caches copy plainly (`cp -a ~/go/.` and
   `~/.cache/go-build/.`); the old module cache is read-only, so `chmod -R u+w ~/go` before removing
-  it. `dv02bld001v01` has not been moved
+  it. `dv02bld001v01` had no caches to move: the role was applied there the same day, and a pulled
+  image ran and a Go program built from `/srv/cache`
 
 ---
 
