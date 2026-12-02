@@ -8,7 +8,9 @@ value: [one-operator]
 waypoints:
   - title: "Leftover DHCP reservations, DNS records and boot files from deleted hosts removed"
     added: "2026-11-01"
-    status: planned
+    status: done
+    date: "2026-12-02"
+    approx: true
   - title: "Automation removes a host's DHCP, DNS and boot entries when it leaves inventory"
     added: "2026-11-01"
     status: planned
