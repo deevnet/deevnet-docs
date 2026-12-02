@@ -84,6 +84,13 @@ When retiring a host:
 1. Remove from active service (update DNS CNAMEs)
 2. Run cleanup playbook (remove secrets, keys)
 3. Update inventory status to retired
-4. Archive or wipe storage as appropriate
-5. Update documentation
+4. Remove its network entries. Deleting is opt-in, so they stay until asked:
+   - Run `make discover` (`deevnet.mgmt`). Its **Network drift** section lists the host's
+     reservation, DNS records and boot files as *undeclared*.
+   - `make dhcp` and `make dns` (`deevnet.net`) with `-e dhcp_delete_unmanaged=true` and
+     `-e dns_delete_unmanaged=true`. Read each run's *no longer declared* list before it deletes.
+   - Remove its `grub.cfg-<MAC>` files from the Builder's `/srv/tftp` by hand.
+   - Run `make discover` again: the section should list nothing of the host's.
+5. Archive or wipe storage as appropriate
+6. Update documentation
 
