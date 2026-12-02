@@ -47,6 +47,13 @@ endpoints. The cluster's cross-tenant paths and its delete API can't be reached 
 **One retention period and one series limit apply to every tenant.** Metrics are kept 90 days.
 `vmstorage` accepts at most 200,000 new series an hour and 500,000 a day across the store.
 
+**The metrics have no disk cap of their own.** They share `obs`'s data disk with the logs, and
+VictoriaMetrics does not drop old data to make room: when the disk is nearly full, `vmstorage` stops
+taking writes. The series limits are what holds its growth. The logs' cap of 80% counts the whole
+disk, so metrics that grow shorten the logs' history first
+([Log Store → Retention](/docs/platforms/management-plane/log-store/#retention)). ADR-0023 §6
+accepts a store-wide limit; this is the risk that comes with it.
+
 **A deleted tenant's series are deleted through vmselect's delete API.** Only `deevnet-log-user`
 calls it, with a key generated on the host that never leaves it.
 

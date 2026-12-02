@@ -5,8 +5,8 @@ aliases:
   - /docs/projects/management-plane/
   - /projects/management-plane/
 weight: 3
-tasks_completed: 7
-tasks_in_progress: 4
+tasks_completed: 8
+tasks_in_progress: 3
 tasks_planned: 5
 ---
 
@@ -46,9 +46,13 @@ Deploy a unified management plane providing observability, security, and identit
   against the site's constraints (offline operation, memory, tenancy)
   ([ADR-0016](/docs/architecture/decisions/substrate/0016-substrate-secrets-openbao/) to
   [ADR-0027](/docs/architecture/decisions/platform-services/0027-tenant-log-store/)) {{< added "2026-09-26" >}}
-- 🔄 Define retention policies (logs, metrics): logs have one retention period and a disk cap for
-  the whole store ([ADR-0022](/docs/architecture/decisions/platform-services/0022-central-logging/) §6); metrics wait
-  on ADR-0023 {{< added "2026-09-26" >}}
+- ✅ Define retention policies (logs, metrics): logs have one retention period and a disk cap for
+  the whole store ([ADR-0022](/docs/architecture/decisions/platform-services/0022-central-logging/) §6), 30 days and
+  80% of the data disk ([Log Store → Retention](/docs/platforms/management-plane/log-store/#retention)); tenant
+  metrics are kept 90 days ([ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/) §1,
+  [Metrics and Alerting](/docs/platforms/management-plane/metrics-and-alerting/)) {{< added "2026-09-26" >}}. The
+  substrate's own metrics don't exist yet; their retention is
+  [Observability](/docs/roadmap/infrastructure/substrate/observability/plan/)'s *Define metrics retention*
 - 🔄 Define alerting channels and escalation: proposed in
   [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/) (one Alertmanager to ntfy on
   Platform). Open: who watches the watcher, and reaching an off-site phone ([Management Plane → How the plane is watched](/docs/architecture/substrate/management-plane/#how-the-plane-is-watched)) {{< added "2026-09-26" >}}

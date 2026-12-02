@@ -79,6 +79,14 @@ curl -sS --cacert deevnet-root-ca.pem -H "Authorization: Bearer $LOG_READ_TOKEN"
 **Or read them in Grafana:** your organization has all three partitions wired in as data sources
 ([Dashboards](/docs/runbook/tenant/services/dashboards/)).
 
+## How long logs are kept
+
+**Logs are kept 30 days, and less if the store's disk fills.** The site keeps one retention period
+and one disk cap for every tenant: past 80% of the store's disk, the oldest day of logs is dropped,
+everyone's at once. Ship what you need, so a noisy neighbour costs you as little history as possible.
+Anything to keep longer belongs in a [bucket](/docs/runbook/tenant/services/object-storage/) of your
+own.
+
 ## When your tenant is removed
 
 **Removing your tenant deletes its logs**, in all three partitions, before its index is given to
