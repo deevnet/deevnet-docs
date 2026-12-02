@@ -17,7 +17,8 @@ waypoints:
   - title: "Network settings that exist only on the running router declared in code"
     added: "2026-11-01"
     value: [rebuild-from-code]
-    status: planned
+    status: done
+    date: "2026-11-28"
   - title: "A read-only report of live network state with no matching declaration"
     added: "2026-11-01"
     value: [no-surprises]

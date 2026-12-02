@@ -76,7 +76,7 @@ Two further orphans, `BC:24:11:CE:51:EC` → 10.20.99.97 and `BC:24:11:DC:2A:24`
 - ⏳ **`bootstrap` `configure_grub_mac` does not prune.** It renders six filename variants per host to cover firmware differences in `$net_default_mac`, and removes none of them when the entry goes away. {{< added "2026-09-04" >}}
 - ⏳ **Decide the safety model before writing any delete path.** Pruning is the one operation where an incomplete inventory is catastrophic rather than merely incomplete. `vm_identity` already sets the precedent worth copying: it surveys every hypervisor and *refuses to act on a partial survey* rather than allocating around the gap. {{< added "2026-09-04" >}}
 
-## Settings That Exist Only in the Running Config ⏳
+## Settings That Exist Only in the Running Config ✅
 
 The mirror image of an orphan: state the substrate depends on that **no declaration describes at all**, so a rebuild of the device silently loses it.
 
