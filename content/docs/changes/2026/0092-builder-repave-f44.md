@@ -335,4 +335,11 @@ builder's session, and the times below are those the Builder and later records s
 
 ## Follow-ups
 
+- [x] Found 2026-12-02 by `make discover`'s Network drift report: the Builder's unattended-reinstall
+  configs were left on both builders. Step 4's full play rendered two on the Builder itself, with its
+  `bootstrap_grub_mac_configs` entry still in inventory. Four stayed on the standby builder, for both
+  of the Builder's MACs: the Step 9 deletion was not done. All six were removed by hand on
+  2026-12-02. [Repave the Builder](/docs/runbook/substrate/building-recovery/repave-builder/) Step 5
+  now deletes them on both builders and checks with `make discover`
+
 - [x] `dv02bld001v01` on ADR-0046's VM hardware profile (`virtio-scsi-single`, `iothread=1`, `discard=on`, `cache=none`), now that it stays as the standby builder: [CHG-0097](/docs/changes/2026/0097-standby-builder-vm-profile/)

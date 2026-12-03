@@ -89,7 +89,7 @@ When retiring a host:
      reservation, DNS records and boot files as *undeclared*.
    - `make dhcp` and `make dns` (`deevnet.net`) with `-e dhcp_delete_unmanaged=true` and
      `-e dns_delete_unmanaged=true`. Read each run's *no longer declared* list before it deletes.
-   - Remove its `grub.cfg-<MAC>` files from the Builder's `/srv/tftp` by hand.
+   - Remove its `grub.cfg-<MAC>` files by hand from `/srv/tftp` on each builder the report names.
    - Run `make discover` again: the section should list nothing of the host's.
 5. Archive or wipe storage as appropriate
 6. Update documentation

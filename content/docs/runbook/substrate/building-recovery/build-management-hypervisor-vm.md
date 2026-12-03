@@ -231,9 +231,11 @@ the network is never asked. A request for `grubx64.efi` from the host after its 
 disk is not bootable.
 
 Then remove the host's entry from `bootstrap_grub_mac_configs`, re-run the `grub-mac` tag, and
-delete the host's `grub.cfg-*` files by hand: that role renders configs but never prunes them. Left
-in place, the entry reinstalls the host, unattended and wiping its disk, the next time its disk will
-not boot.
+delete the host's `grub.cfg-*` files by hand: that role renders configs but never prunes them. Delete
+them on **every builder that ran the role** while the entry existed, not only the one that served
+the install: each serves its own TFTP root, and network boot moves between them. Left in place, a
+file reinstalls the host, unattended and wiping its disk, the next time its disk will not boot.
+`make discover` in `deevnet.mgmt` lists any that are left, under **Network drift**.
 
 ### Finish
 
