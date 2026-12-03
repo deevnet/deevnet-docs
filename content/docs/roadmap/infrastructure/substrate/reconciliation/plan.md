@@ -99,9 +99,11 @@ The mirror image of an orphan: state the substrate depends on that **no declarat
 - ✅ Add a read-only drift report that lists substrate-managed live state with no matching declaration — reservations, DNS records and MAC-specific boot configs — so orphans are noticed when they are created rather than months later. {{< added "2026-09-04" >}}
   `make discover` (`deevnet.mgmt` #157) has a **Network drift** section. It lists the router's
   reservations, overrides and aliases that are *undeclared* (the automation's own, for a host
-  inventory no longer declares) or *hand-made* (no prefix the site writes), and the Builder's boot
-  files whose MAC no boot entry declares. "Declared" comes from `opnsense_dhcp`'s and
+  inventory no longer declares) or *hand-made* (no prefix the site writes), and the boot files on
+  both builders whose MAC no boot entry declares (`deevnet.mgmt` #158 added the standby's). "Declared" comes from `opnsense_dhcp`'s and
   `opnsense_dns`'s own gather files, so the report and the roles cannot disagree. Tenants'
   reservations are the Deevnet API's to reconcile, and are counted, not listed. The first run, on
   2026-12-02, found DHCP and DNS clean, and two boot files for `dv00bld001p01`'s own MAC that no
-  entry declares
+  entry declares. They were [CHG-0092](/docs/changes/2026/0092-builder-repave-f44/)'s, and it had
+  left four more on the standby builder: all six were removed by hand, and the repave runbook's
+  Step 5 now deletes them on both builders and proves it with `make discover`

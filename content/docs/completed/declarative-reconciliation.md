@@ -10,7 +10,7 @@ weight: 0
 **What the core router and the Builder hold for a host that has left inventory is reported, and
 removed when the operator asks.** The DHCP and DNS roles list the entries they made for hosts that
 inventory no longer declares, and delete them only when the run is told to. `make discover` reports
-the same leftovers, entries made by hand, and boot files that no host declares, so an orphan is seen
+the same leftovers, entries made by hand, and boot files on either builder that no host declares, so an orphan is seen
 the next time discovery runs rather than months later. Settings that lived only in the router's
 running configuration are declared in code.
 
@@ -30,7 +30,9 @@ It was delivered against its
 ## How it is checked
 
 - Each `make discover` report lists the network drift it found, by kind.
-- The first report, on 2026-12-02, found the router's DHCP and DNS clean.
+- The first reports, on 2026-12-02, found the router's DHCP and DNS clean, and six reinstall configs
+  for the Builder that CHG-0092 left on both builders. They were removed, and the repave runbook now
+  removes them in its Step 5.
 
 The operator's procedure for retiring a host is
 [Inventory & Lifecycle Management → Decommissioning](/docs/runbook/substrate/lifecycle/inventory-lifecycle/#decommissioning).

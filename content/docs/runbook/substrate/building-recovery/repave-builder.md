@@ -175,7 +175,7 @@ The install is unattended and ends with the host fetching `keys/ssh/a_autoprov_r
 **Stop it reinstalling.** The MAC-pinned GRUB config boots straight into the install, so before the
 Builder's next network boot, either set its firmware to boot from disk first, or remove its
 `bootstrap_grub_mac_configs` entry, re-run the `grub-mac` tag and delete its leftover `grub.cfg-*`
-files on the temporary builder
+files on both builders (Step 5)
 ([After the install](/docs/runbook/substrate/building-recovery/build-management-hypervisor-vm/#after-the-install)).
 
 The installed host comes up on its DHCP reservation, `10.20.99.95`, with the hostname
@@ -197,7 +197,14 @@ This applies `base` (identity, static address), `site_trust` and `ssh_known_host
 CA and every host's SSH keys, from inventory: [SSH Host Keys](/docs/runbook/substrate/lifecycle/host-keys/)),
 `workstation` (operator accounts and tools),
 `artifacts` (stages everything again, from the internet over its upstream NIC) and `bootstrap`
-(TFTP only; dnsmasq stays off). It does **not** recreate the Omada cold fallback: the Builder is not
+(TFTP only; dnsmasq stays off).
+
+**`bootstrap` writes the Builder's own reinstall config onto the Builder.** Its
+`bootstrap_grub_mac_configs` entry is still in inventory until Step 5, and the role renders a file
+for every entry, on every builder it runs on. Step 5 deletes it. Left behind, it reinstalls the
+Builder the next time the Builder network-boots while it serves network boot itself.
+
+It does **not** recreate the Omada cold fallback: the Builder is not
 in `network_controllers` unless it has been put back there for a recovery.
 
 ---
@@ -209,8 +216,20 @@ in `network_controllers` unless it has been put back there for a recovery.
 2. Apply them with `make dns` and `make dhcp` in `deevnet.net`.
 3. Check that the `make dhcp` run reported the management subnet's `next_server` moving back to
    `10.20.99.95`. It follows the `pxe` CNAME; nothing is set by hand.
-4. Clone the repositories into `/srv/dvnt` on the Builder, and put back anything carried off.
-5. Leave `dv02bld001v01` running as the standby builder
+4. **Delete the Builder's boot files on both builders.** `bootstrap` never deletes them, and both
+   builders hold them: the temporary builder from Step 2, the Builder from Step 4. Delete every
+   case and separator variant, for both of the Builder's MACs (`eth0` and `eth1` in its host vars),
+   on each:
+
+   ```bash
+   # On dv00bld001p01, then on dv02bld001v01
+   sudo find /srv/tftp -maxdepth 2 -iname 'grub.cfg-c8?ff?bf?06?5a?5[9a]' -print -delete
+   ```
+5. **Prove nothing is left:** `make discover` in `deevnet.mgmt`. Its **Network drift** section reads
+   both builders' TFTP roots and must report `0 network drift`. It also catches a reservation or DNS
+   record the Step 2 edits left behind.
+6. Clone the repositories into `/srv/dvnt` on the Builder, and put back anything carried off.
+7. Leave `dv02bld001v01` running as the standby builder
    ([Keeping it ready](/docs/runbook/substrate/lifecycle/standby-builder/#keeping-it-ready)).
    Clean up what the repave left on it: carried-off copies of the Builder's work, and any change it
    took for this repave alone.
