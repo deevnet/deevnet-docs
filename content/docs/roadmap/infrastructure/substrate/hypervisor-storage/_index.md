@@ -11,7 +11,8 @@ waypoints:
     status: active
   - title: "A hypervisor storage standard written: what goes on which disk, and what a disk failure may cost"
     added: "2026-11-01"
-    status: planned
+    status: done
+    date: "2026-12-05"
   - title: "Both hypervisors brought to the storage standard"
     added: "2026-11-01"
     status: planned
