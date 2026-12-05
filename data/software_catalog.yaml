@@ -536,6 +536,51 @@ tables:
       source: Not versioned
       release_source: Follows `deevnet.net`
       advisory_source: 'Not watched: in-house'
+  test-bench-hypervisors:
+    columns:
+    - key: component
+      title: Component
+    - key: version
+      title: Version
+    - key: license
+      title: License
+    - key: support
+      title: Support
+    - key: source
+      title: Version source
+    - key: release_source
+      title: Release source
+    - key: advisory_source
+      title: Advisory source
+    rows:
+    - component: '**Proxmox VE**'
+      version: '**9.2.2**'
+      license: AGPL-3.0
+      support: Community, commercial available. No-subscription repository
+      source: Observed 2026-12-05, on both ([CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/))
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check. End of life from endoflife.date'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
+    - component: Debian
+      version: 13 (Trixie)
+      license: Free software, per package
+      support: Community
+      source: Bundled with Proxmox VE 9 (13.5)
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check. End of life from endoflife.date'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
+    - component: Linux kernel
+      version: 7.0.2
+      license: GPL-2.0
+      support: Bundled
+      source: Observed 2026-12-05, on both (7.0.2-6-pve, [CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/))
+      release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check'
+      advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
+    - component: Dell BIOS ([OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/))
+      version: 1.32.0 (2024-09-03)
+      license: Proprietary
+      support: Vendor, no contract
+      source: Observed 2026-12-05, on both (`dmidecode`)
+      release_source: 'Checked by hand: Dell''s support site, OptiPlex 7060 Micro. The watcher says when a check is more than 30 days old'
+      advisory_source: Dell's security advisories, read when triaging
   raspberry-pi:
     columns:
     - key: component

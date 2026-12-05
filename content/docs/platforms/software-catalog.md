@@ -101,6 +101,13 @@ Image tags are pinned in the role defaults and mirrored on the Builder as tarbal
 
 {{< software-table "builder" >}}
 
+### Test-bench hypervisors (`dv02hyp003p01`, `dv02hyp004p01`)
+
+Built hands-free on 2026-12-05 ([CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/)) and
+running no workloads; both run the same versions.
+
+{{< software-table "test-bench-hypervisors" >}}
+
 ---
 
 ## Tenant Compute

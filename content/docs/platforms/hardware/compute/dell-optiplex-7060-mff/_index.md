@@ -83,8 +83,9 @@ repurposed enterprise desktop, 32GB for many VMs, compact, low-power, and Intel 
 "couldn't allocate initrd", and powering off clears it. The installer runs from RAM, so the 32GB
 is ample; it needs about 7GB.
 
-The BIOS version is in the
-[Software Catalog](/docs/platforms/software-catalog/#tenant-hypervisor-dv02hyp002p02).
+The BIOS version is in the Software Catalog, for
+[`dv02hyp002p02`](/docs/platforms/software-catalog/#tenant-hypervisor-dv02hyp002p02) and for
+[`dv02hyp003p01` and `dv02hyp004p01`](/docs/platforms/software-catalog/#test-bench-hypervisors-dv02hyp003p01-dv02hyp004p01).
 
 ## Evaluation
 

@@ -8,7 +8,8 @@ value: [rebuild-from-code]
 waypoints:
   - title: "The management hypervisor's disk layout declared in inventory"
     added: "2026-11-01"
-    status: active
+    status: done
+    date: "2026-12-05"
   - title: "A hypervisor storage standard written: what goes on which disk, and what a disk failure may cost"
     added: "2026-11-01"
     status: done
