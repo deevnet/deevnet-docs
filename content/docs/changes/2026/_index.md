@@ -8,6 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0113 | 2026-12-05 | [The Core Router Updated to OPNsense 26.7.10p2](0113-core-router-26-7-10p2/) | Upgrade | mobile | Complete |
 | CHG-0112 | 2026-12-05 | [Management and Tenant Hypervisors Patched (OpenSSL Security Fix, Point Updates)](0112-hypervisors-openssl-point-updates/) | Upgrade | mobile | Complete |
 | CHG-0111 | 2026-12-05 | [Test-Bench Hypervisors Brought to Proxmox VE 9.3.1](0111-test-bench-proxmox-9-3/) | Upgrade | mobile | Complete |
 | CHG-0110 | 2026-12-05 | [Two Hypervisors Built Hands-Free over PXE](0110-hypervisors-hands-free/) | Deployment | mobile | Complete |
