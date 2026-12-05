@@ -8,6 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0111 | 2026-12-05 | [Test-Bench Hypervisors Brought to Proxmox VE 9.3.1](0111-test-bench-proxmox-9-3/) | Upgrade | mobile | Complete |
 | CHG-0110 | 2026-12-05 | [Two Hypervisors Built Hands-Free over PXE](0110-hypervisors-hands-free/) | Deployment | mobile | Complete |
 | CHG-0109 | 2026-12-02 | [nginx Moved off 1.29 to the 1.30 Stable Line](0109-nginx-1-30/) | Upgrade | mobile | Complete |
 | CHG-0108 | 2026-12-01 | [The Backup Restores the Database or the State Alone](0108-restore-one-part/) | Configuration | mobile | Complete |

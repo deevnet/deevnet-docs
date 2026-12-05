@@ -104,7 +104,8 @@ Image tags are pinned in the role defaults and mirrored on the Builder as tarbal
 ### Test-bench hypervisors (`dv02hyp003p01`, `dv02hyp004p01`)
 
 Built hands-free on 2026-12-05 ([CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/)) and
-running no workloads; both run the same versions.
+running no workloads; both run the same versions. Brought to Proxmox VE 9.3.1, as the other two
+hypervisors run, by [CHG-0111](/docs/changes/2026/0111-test-bench-proxmox-9-3/).
 
 {{< software-table "test-bench-hypervisors" >}}
 
