@@ -5,9 +5,9 @@ aliases:
   - /docs/projects/hypervisor-storage/
   - /projects/hypervisor-storage/
 weight: 5
-tasks_completed: 0
+tasks_completed: 2
 tasks_in_progress: 1
-tasks_planned: 5
+tasks_planned: 3
 ---
 
 # Hypervisor Storage: Project Plan
@@ -69,13 +69,18 @@ Things this layout does not explain:
   applied by `deevnet.builder`'s `proxmox_node_storage` role. A reinstalled OS disk gets its
   storage entries back; a replacement data disk gets its volume group and pool recreated. {{< added "2026-09-14" >}}
 
-## Decide the standard ⏳
+## Decide the standard ✅
 
-- ⏳ Write a hypervisor storage standard: the OS disk holds the OS only (or also guests); where
+- ✅ Write a hypervisor storage standard: the OS disk holds the OS only (or also guests); where
   templates, management VMs and data disks live; thin versus thick; how pools and storage IDs
   are named {{< added "2026-09-14" >}}
-- ⏳ Decide what a data-disk failure should cost, and whether that calls for redundancy or for
+- ✅ Decide what a data-disk failure should cost, and whether that calls for redundancy or for
   backups {{< added "2026-09-14" >}}
+
+Done 2026-12-05: the [Hypervisor Storage standard](/docs/standards/hypervisor-storage/) and
+[ADR-0055](/docs/architecture/decisions/substrate/0055-hypervisor-storage-layout/), decided while
+`dv02hyp003p01` and `dv02hyp004p01` were built to it. A lost disk costs a rebuild from code and a
+restore from backup; there is no redundancy.
 
 ## Converge the nodes ⏳
 
