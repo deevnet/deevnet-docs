@@ -79,6 +79,15 @@ repurposed enterprise desktop, 32GB for many VMs, compact, low-power, and Intel 
 | Virtualization Technology, VT for Direct I/O | Enabled | Proxmox needs virtualization; VT-d keeps device passthrough possible |
 | Trusted Execution | Disabled | Not used by Proxmox |
 
+**GRUB's `exit` hangs this firmware.** A network GRUB that runs `exit` to hand back to the
+firmware, expecting it to boot its next entry, stops instead. The Builder's PXE entry for a node
+that is not being installed therefore chainloads the disk's own bootloader
+(`/EFI/proxmox/shimx64.efi`) ([CHG-0111](/docs/changes/2026/0111-test-bench-proxmox-9-3/)).
+
+**A bootloader upgrade puts the disk's entry back in front of network boot.** Proxmox's shim and
+GRUB packages rewrite the `proxmox` UEFI entry; `deevnet.builder`'s baseline puts the network
+entry first again on its next run (`--tags boot-order`).
+
 **GRUB needs a cold start to load the installer:** after repeated warm restarts it can fail with
 "couldn't allocate initrd", and powering off clears it. The installer runs from RAM, so the 32GB
 is ample; it needs about 7GB.
