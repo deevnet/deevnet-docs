@@ -25,7 +25,8 @@ waypoints:
     date: "2026-01-10"
   - title: "Hypervisors install unattended from a Proxmox ISO with an embedded answer file"
     added: "2026-11-01"
-    status: active
+    status: done
+    date: "2026-12-05"
   - title: "Bare-metal inventory and standards documented on a Hugo docs site"
     added: "2026-01-09"
     value: [one-operator]

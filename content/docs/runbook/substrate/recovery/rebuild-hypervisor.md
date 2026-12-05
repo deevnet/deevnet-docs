@@ -6,21 +6,23 @@ weight: 5
 # Rebuild a Hypervisor
 
 Bringing a Proxmox node back after a fresh install: a failed OS disk, replaced hardware, or a node
-beyond repair. Proxmox is installed by hand from the ISO, and in normal service a node is upgraded
+beyond repair. These two nodes are installed by hand from the ISO until they are declared for the
+hands-free install, and in normal service a node is upgraded
 in place along Proxmox's upgrade path ([Patching](/docs/runbook/substrate/lifecycle/patching/)),
 so this is the path for when the node itself is lost.
 
 The install and the node's own configuration are the same for both hypervisors:
 [Build a Hypervisor](/docs/runbook/substrate/building-recovery/build-hypervisor/),
-Steps 1 to 8. Start at its **Step 1**, which decides what survives on which disk. What differs is
+its [manual install](/docs/runbook/substrate/building-recovery/build-hypervisor/#appendix-manual-install),
+then Steps 3 to 6. Start at its **Step 1**, which decides what survives on which disk. What differs is
 what runs on the node afterwards.
 
 ---
 
 ## Management hypervisor (`dv02hyp001p01`)
 
-Continue with Build a Hypervisor's **Step 9**: the Fedora template, then every management-hypervisor
-VM from code, each keeping its allocated VMID, MAC and address.
+Continue with Build a Hypervisor's **Step 7**: the orphaned-volume report, the Fedora template,
+then every management-hypervisor VM from code, each keeping its allocated VMID, MAC and address.
 
 The VMs come back empty unless their data disks survived. Before rebuilding one, check what its
 service keeps and where:
@@ -41,9 +43,9 @@ service keeps and where:
 
 ## Tenant hypervisor (`dv02hyp002p02`)
 
-After Build a Hypervisor's Steps 1 to 8, running **every** Step 8 tag on this node, in order:
+After Build a Hypervisor's install and Steps 3 to 6, running **every** Step 6 tag on this node, in order:
 
-1. **The Deevnet API's Proxmox access.** Build a Hypervisor's Step 7 recreates it on this node
+1. **The Deevnet API's Proxmox access.** Build a Hypervisor's Step 3 recreates it on this node
    too: the `DeevnetTenantBuilder` and `DeevnetNodeAudit` roles, the `deevnet-api@pve` user and
    their ACLs come from inventory, and the token `deevnet-api@pve!tenants` is issued by hand, vaulted
    and pushed. Then redeploy the API: `ansible-playbook playbooks/site.yml --limit deevnet_api` in
