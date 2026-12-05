@@ -5,8 +5,8 @@ aliases:
   - /docs/projects/hypervisor-storage/
   - /projects/hypervisor-storage/
 weight: 5
-tasks_completed: 4
-tasks_in_progress: 1
+tasks_completed: 5
+tasks_in_progress: 0
 tasks_planned: 2
 ---
 
@@ -63,11 +63,15 @@ Things this layout does not explain:
 
 ---
 
-## Record the layout as code 🔄
+## Record the layout as code ✅
 
-- 🔄 Declare `dv02hyp001p01`'s data-disk volume group, thin pool and PVE storage entries in inventory,
+- ✅ Declare `dv02hyp001p01`'s data-disk volume group, thin pool and PVE storage entries in inventory,
   applied by `deevnet.builder`'s `proxmox_node_storage` role. A reinstalled OS disk gets its
   storage entries back; a replacement data disk gets its volume group and pool recreated. {{< added "2026-09-14" >}}
+
+Done 2026-12-05: declared since 2026-09-14. The same role, declared the same way, gave
+`dv02hyp003p01` its storage entries back after its reinstall
+([CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/)).
 
 ## Decide the standard ✅
 
