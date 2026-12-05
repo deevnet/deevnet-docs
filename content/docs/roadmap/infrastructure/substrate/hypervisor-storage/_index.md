@@ -13,12 +13,17 @@ waypoints:
     added: "2026-11-01"
     status: done
     date: "2026-12-05"
-  - title: "Both hypervisors brought to the storage standard"
+  - title: "Two new hypervisors built to the storage standard from their first install (CHG-0110)"
+    added: "2026-12-05"
+    status: done
+    date: "2026-12-05"
+  - title: "The management and tenant hypervisors (dv02hyp001p01, dv02hyp002p02) brought to the storage standard"
     added: "2026-11-01"
     status: planned
-  - title: "Hypervisor guest definitions survive an OS reinstall"
+  - title: "A hypervisor OS reinstall proven to lose no guest: guests rebuilt from code, their leftover disk volumes reported and removed on request"
     added: "2026-11-01"
-    status: planned
+    status: done
+    date: "2026-12-05"
 ---
 
 # Hypervisor Storage

@@ -5,9 +5,9 @@ aliases:
   - /docs/projects/builder/
   - /projects/builder/
 weight: 2
-tasks_completed: 25
-tasks_in_progress: 1
-tasks_planned: 1
+tasks_completed: 27
+tasks_in_progress: 0
+tasks_planned: 0
 ---
 
 # Builder & Core Services: Project Plan 🔄
@@ -65,14 +65,17 @@ Core infrastructure for building and deploying the substrate.
 
 ---
 
-## Unattended Hypervisor Install 🔄
+## Unattended Hypervisor Install ✅
 
-Both Proxmox nodes were installed by hand from the standard ISO, and a rebuild is still manual
-([Build a Hypervisor](/docs/runbook/substrate/building-recovery/build-hypervisor/)).
+`dv02hyp001p01` and `dv02hyp002p02` were installed by hand from the standard ISO. Since
+2026-12-05 a hypervisor declared for it installs over PXE from the Builder, with no one at its
+console ([CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/),
+[Build a Hypervisor](/docs/runbook/substrate/building-recovery/build-hypervisor/)).
 
-- 🔄 Unattended ISO in `deevnet-image-factory`: an embedded answer file with the install disk pinned
-  by serial builds, but has never installed a node {{< added "2026-09-27" >}}
-- ⏳ Install a hypervisor from it, and make it the runbook's install step {{< added "2026-09-27" >}}
+- ✅ Unattended ISO in `deevnet-image-factory`: an embedded answer file with the install disk pinned
+  by serial, rendered per node from inventory (`make proxmox-pve-node NODE=`) {{< added "2026-09-27" >}}
+- ✅ Install a hypervisor from it, and make it the runbook's install step: `make hypervisor-install`
+  installed `dv02hyp003p01` and `dv02hyp004p01`, and reinstalled `dv02hyp003p01` {{< added "2026-09-27" >}}
 
 ---
 

@@ -26,6 +26,7 @@ New records start from the [change record template](/docs/runbook/substrate/chan
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0110 | 2026-12-05 | [Two Hypervisors Built Hands-Free over PXE](2026/0110-hypervisors-hands-free/) | Deployment | mobile | Complete |
 | CHG-0109 | 2026-12-02 | [nginx Moved off 1.29 to the 1.30 Stable Line](2026/0109-nginx-1-30/) | Upgrade | mobile | Complete |
 | CHG-0108 | 2026-12-01 | [The Backup Restores the Database or the State Alone](2026/0108-restore-one-part/) | Configuration | mobile | Complete |
 | CHG-0107 | 2026-12-01 | [A Concurrency Cap on Each Tenant's Ingest User](2026/0107-ingest-concurrency-cap/) | Configuration | mobile | Complete |

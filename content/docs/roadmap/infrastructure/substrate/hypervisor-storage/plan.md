@@ -5,9 +5,9 @@ aliases:
   - /docs/projects/hypervisor-storage/
   - /projects/hypervisor-storage/
 weight: 5
-tasks_completed: 2
+tasks_completed: 4
 tasks_in_progress: 1
-tasks_planned: 3
+tasks_planned: 2
 ---
 
 # Hypervisor Storage: Project Plan
@@ -82,15 +82,24 @@ Done 2026-12-05: the [Hypervisor Storage standard](/docs/standards/hypervisor-st
 `dv02hyp003p01` and `dv02hyp004p01` were built to it. A lost disk costs a rebuild from code and a
 restore from backup; there is no redundancy.
 
-## Converge the nodes ⏳
+## Converge the nodes 🔄
 
+- ✅ Build `dv02hyp003p01` and `dv02hyp004p01` to the standard from their first install: NVMe OS
+  disk with `local-lvm` and the reserved space, SATA data disk as `vg_data`/`data-lvm`
+  ([CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/)) {{< added "2026-12-05" >}}
 - ⏳ Bring `dv02hyp001p01` to the standard: retire or repurpose the unused `local-lvm`, move VM 104
   off thick volumes or document why it stays, and rename storage where it is worth the migration {{< added "2026-09-14" >}}
 - ⏳ Apply the same standard to `dv02hyp002p02`, and drop the image factory's per-node storage
   override if the pools converge {{< added "2026-09-14" >}}
 
-## Guest configuration survives a rebuild ⏳
+## Guest configuration survives a rebuild ✅
 
-- ⏳ Guest definitions live in `/etc/pve` on the OS disk, so a reinstall loses them even when their
+- ✅ Guest definitions live in `/etc/pve` on the OS disk, so a reinstall loses them even when their
   disks survive on the data disk. Back them up, or rely on rebuilding every guest from code, and
   say which in the recovery runbook. {{< added "2026-09-14" >}}
+
+Done 2026-12-05: every guest is rebuilt from code, and `/etc/pve` is not restored. A reinstall of
+`dv02hyp003p01` kept a test VM's disk on `data-lvm` intact and dropped its definition;
+`make hypervisor-orphans` in `deevnet.builder` reported the leftover volume and removed it on
+request. The [Build a Hypervisor](/docs/runbook/substrate/building-recovery/build-hypervisor/)
+runbook says so in its first step.
