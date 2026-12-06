@@ -1,0 +1,79 @@
+{{- /* The Hardware Register, drawn from data/hardware_register.yaml: one row per
+       physical unit, with its two dates and when it is due for replacement.
+       Due is the earlier of manufactured + its class's design life and
+       in service + its service life (content/docs/policies/lifecycle-management/service-life.md).
+       Ages are as of the build.
+  Usage: {{< hardware-register show="classes" >}}         the classes' lives
+         {{< hardware-register site="home" >}}             units not retired
+         {{< hardware-register status="retired" >}}        retired units only
+  Bad data (an unknown class, status or condition, a malformed date) fails the build. */ -}}
+{{- if eq (.Get "show") "classes" -}}
+  {{- /* The classes and their two lives: {{< hardware-register show="classes" >}} */ -}}
+  {{- $md := slice "| Class | Design life, from manufacture | Service life, from in service |" "|---|---|---|" -}}
+  {{- range site.Data.hardware_register.classes -}}{{- $md = $md | append (printf "| %s | %d years | %d years |" .title (int .design_life) (int .service_life)) -}}{{- end -}}
+  {{- .Page.RenderString (dict "display" "block") (delimit $md "\n") -}}
+{{- else -}}
+{{- $site := .Get "site" -}}
+{{- $only := .Get "status" -}}
+{{- $reg := site.Data.hardware_register -}}
+{{- $statuses := slice "in service" "legacy" "spare" "retired" -}}
+{{- $conditions := slice "new" "refurbished" "used" -}}
+{{- $now := now -}}
+{{- $soon := $now.AddDate 1 0 0 -}}
+{{- $rows := slice -}}
+{{- range $u := $reg.units -}}
+  {{- $where := printf "%s: hardware register unit %q" $.Page.Path $u.id -}}
+  {{- $cl := index $reg.classes $u.class -}}
+  {{- if not $cl -}}{{- errorf "%s: unknown class %q" $where $u.class -}}{{- end -}}
+  {{- if not (in $statuses $u.status) -}}{{- errorf "%s: unknown status %q — use in service, legacy, spare or retired" $where $u.status -}}{{- end -}}
+  {{- if and $u.condition (not (in $conditions $u.condition)) -}}{{- errorf "%s: unknown condition %q — use new, refurbished or used" $where $u.condition -}}{{- end -}}
+  {{- $keep := true -}}
+  {{- if and $site (ne $u.site $site) -}}{{- $keep = false -}}{{- end -}}
+  {{- if $only -}}
+    {{- if ne $u.status $only -}}{{- $keep = false -}}{{- end -}}
+  {{- else if eq $u.status "retired" -}}{{- $keep = false -}}
+  {{- end -}}
+  {{- if $keep -}}
+    {{- /* Each date: a time, the text shown, or nothing when unknown. */ -}}
+    {{- $dates := dict -}}
+    {{- range $k := slice "manufactured" "in_service" -}}
+      {{- $v := index $u $k | default "" | string -}}
+      {{- $t := false -}}{{- $shown := "—" -}}
+      {{- with $v -}}
+        {{- if findRE `^\d{4}$` . -}}{{- $t = time.AsTime (printf "%s-07-01" .) -}}
+        {{- else if findRE `^\d{4}-\d{2}$` . -}}{{- $t = time.AsTime (printf "%s-01" .) -}}
+        {{- else if findRE `^\d{4}-\d{2}-\d{2}$` . -}}{{- $t = time.AsTime . -}}
+        {{- else -}}{{- errorf "%s: %s %q is not YYYY, YYYY-MM or YYYY-MM-DD" $where $k . -}}
+        {{- end -}}
+        {{- $shown = cond (index $u (printf "%s_approx" $k) | default false) (printf "~%s" .) . -}}
+      {{- end -}}
+      {{- $dates = merge $dates (dict $k (dict "t" $t "shown" $shown)) -}}
+    {{- end -}}
+    {{- $m := $dates.manufactured.t -}}{{- $s := $dates.in_service.t -}}
+    {{- $due := false -}}
+    {{- if $m -}}{{- $due = $m.AddDate (int $cl.design_life) 0 0 -}}{{- end -}}
+    {{- if $s -}}
+      {{- $d2 := $s.AddDate (int $cl.service_life) 0 0 -}}
+      {{- if or (not $due) ($d2.Before $due) -}}{{- $due = $d2 -}}{{- end -}}
+    {{- end -}}
+    {{- $age := "—" -}}
+    {{- if $m -}}{{- $age = printf "%d y" (int (div ($now.Sub $m).Hours 8766.0)) -}}{{- end -}}
+    {{- $badge := `<span class="status-badge inc-grey">Unknown</span>` -}}
+    {{- $dueShown := "—" -}}{{- $key := "9999" -}}
+    {{- if $due -}}
+      {{- $dueShown = $due.Format "2006-01" -}}{{- $key = $due.Format "2006-01-02" -}}
+      {{- if $due.Before $now -}}{{- $badge = `<span class="status-badge inc-red">Overdue</span>` -}}
+      {{- else if $due.Before $soon -}}{{- $badge = `<span class="status-badge inc-orange">Due within a year</span>` -}}
+      {{- else -}}{{- $badge = `<span class="status-badge inc-green">OK</span>` -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if eq $u.status "retired" -}}{{- $badge = "Retired" -}}{{- end -}}
+    {{- $cells := slice $u.id $u.model $cl.title $u.role ($u.condition | default "—") $dates.manufactured.shown $age $dates.in_service.shown $dueShown $badge ($u.notes | default "") -}}
+    {{- $rows = $rows | append (dict "key" (printf "%s %s" $key $u.id) "line" (printf "| %s |" (delimit $cells " | "))) -}}
+  {{- end -}}
+{{- end -}}
+{{- $md := slice "| Unit | Model | Class | Role | Condition | Manufactured | Age | In service | Due | Status | Notes |" "|---|---|---|---|---|---|---|---|---|---|---|" -}}
+{{- range sort $rows "key" -}}{{- $md = $md | append .line -}}{{- end -}}
+{{- if not $rows -}}{{- $md = slice "*No units.*" -}}{{- end -}}
+{{- .Page.RenderString (dict "display" "block") (delimit $md "\n") -}}
+{{- end -}}

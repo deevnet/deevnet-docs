@@ -1,0 +1,62 @@
+---
+title: "Service Life"
+weight: 3
+---
+
+# Service Life
+
+**Physical hardware wears out on a calendar, whether or not anything has failed, so every unit's age
+is tracked and its replacement is planned before it is due.** This is part of stage 4 of
+[Lifecycle Management](/docs/policies/lifecycle-management/): discovery watches software for
+releases and end of life, and this page does the same for hardware's age. The record is the
+[Hardware Register](/docs/platforms/hardware/register/).
+
+[INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/) is why this exists. A switch
+failed at a site whose UPS units were 25 and 26 years old, after two earlier power-side failures
+there, and nothing had recorded the age of any of it.
+
+---
+
+## Two dates
+
+**Every physical unit has two dates: when it was made, and when it went into service at Deevnet.**
+Most units are bought refurbished or used, so the two can be years apart, and each measures
+something different:
+
+- **Manufactured** measures the parts' own wear: capacitors, fans, batteries, flash. It is read
+  from the unit's label, its firmware or BIOS build date, or decoded from its serial number.
+- **In service** measures how long it has run here, the life a refurbished unit can be expected to
+  give from the day it went in.
+
+A date that is not known exactly is estimated and marked approximate. A unit with neither date
+shows as Unknown until one is found. **Serial numbers are never published**: a date decoded from
+one is recorded, and the serial number is not.
+
+## Expected lives
+
+**Each class of hardware has a design life, counted from manufacture, and a service life, counted
+from going into service.** A unit is due for replacement at whichever of the two comes first.
+
+{{< hardware-register show="classes" >}}
+
+These are starting values, to be revised as units are replaced and their actual lives are seen.
+**UPS batteries are their own rows**, because they wear out several times faster than the UPS they
+sit in.
+
+## What being due requires
+
+**A unit within a year of being due has its replacement planned; an overdue unit is a risk that is
+recorded.**
+
+- **Within a year:** its replacement is planned: a roadmap task, or a change record that is
+  Planned.
+- **Overdue:** it gets a [risk register](/docs/policies/risk-management/risk-register/) entry,
+  reduced by replacing it or accepted with the reason written down.
+- **Replaced:** the new unit goes in through a change (stage 3), and the old one is retired
+  (stage 7). Its row stays in the register as retired, with its dates.
+
+## When it is reviewed
+
+**The register is reviewed once a year, after any incident that involves hardware, and whenever a
+unit goes in or comes out.** A review fills in missing dates, moves units between statuses, and
+checks each unit that is due or overdue against the rules above.
