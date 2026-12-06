@@ -70,8 +70,7 @@ need (Omada, the switch, the AP, Grafana, MinIO) are in the inventory's vault, e
 - **Secrets are encrypted before they are committed**, and a pre-commit hook refuses a plaintext
   vault
 - **A credential a change generates is encrypted, committed and pushed before its source is
-  deleted.** Losing one has cost a rebuild
-  ([INC-0003](/docs/incidents/2026/0003-openbao-credential-loss/))
+  deleted.** A credential that exists only once cannot be recovered, and losing it means a rebuild
 - **Build and deploy secrets are fetched per run, never rendered to a file.** Packer and the
   substrate's Terraform get their credentials from OpenBao, under a read-only identity with minute-long
   tokens. They go into the build's own process environment, never onto a command line

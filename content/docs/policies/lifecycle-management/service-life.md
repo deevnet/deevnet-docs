@@ -11,10 +11,6 @@ is tracked and its replacement is planned before it is due.** This is part of st
 releases and end of life, and this page does the same for hardware's age. The record is the
 [Hardware Register](/docs/platforms/hardware/register/).
 
-[INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/) is why this exists. A switch
-failed at a site whose UPS units were 25 and 26 years old, after two earlier power-side failures
-there, and nothing had recorded the age of any of it.
-
 ---
 
 ## Two dates

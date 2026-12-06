@@ -11,12 +11,9 @@ aliases:
 What a piece of hardware or software must show before Deevnet relies on it, so that a selection
 means "checked against the criteria", not "it seemed fine".
 
-Several limits Deevnet lives with were discovered in service rather than before purchase: a NIC
-driver that watchdog-times out under load
-([INC-0004](/docs/incidents/2026/0004-core-router-lost/)), devices with no out-of-band management
-([Resiliency](/docs/policies/risk-management/resiliency/)), and an object store whose community
-edition was archived while in use ([ADR-0026](/docs/architecture/decisions/platform-services/0026-object-storage/)).
-Evaluation moves those discoveries to before the thing is relied on.
+Evaluation finds a candidate's limits before anything relies on it: a NIC driver that times out
+under load, a device with no out-of-band management, or software whose upstream is about to stop
+shipping releases.
 
 Evaluation is stages 2 and 6 of [Lifecycle Management](/docs/policies/lifecycle-management/):
 the gate between choosing something and relying on it, passed again at every new line. It is an
