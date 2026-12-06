@@ -2,9 +2,9 @@
 title: "Hardware Lifecycle: Project Plan"
 linkTitle: "Project Plan"
 weight: 5
-tasks_completed: 9
-tasks_in_progress: 0
-tasks_planned: 11
+tasks_completed: 10
+tasks_in_progress: 2
+tasks_planned: 8
 ---
 
 # Hardware Lifecycle: Project Plan
@@ -78,8 +78,7 @@ Each drive, UPS battery and production Pi's card is tracked by how worn it is, n
 **Done when:**
 
 - ⏳ `make discover` reads every drive's SMART counters on the hypervisors, the Builder and the Pis,
-  and the board's model and revision on those and the core router, and writes no serial number
-  anywhere. Checked by a run, and a search of its report and the register for serial numbers
+  and the board's model and revision on those, and writes no serial number anywhere. Checked by a run, and a search of its report and the register for serial numbers
   {{< added "2026-12-06" >}}
 - ⏳ A discovery run opens a pull request against the register's data when a drive is new, missing
   or moved, or crosses into due soon or overdue. A second run with nothing changed opens none
@@ -95,6 +94,11 @@ Each drive, UPS battery and production Pi's card is tracked by how worn it is, n
 *Changed 2026-12-06, by the owner:* the first point no longer reads the core router's drive
 counters. Its only storage is a 32 GB eMMC soldered to the board, which reports no SMART counters,
 so it is listed as a part due by age; reading eMMC wear goes to Later.
+
+*Changed 2026-12-06, by the owner, during the build:* the first point no longer reads the core
+router's board either. Its API reports no board model or revision, automation has no SSH login
+there, and the board is likely to be replaced for its crashes. Its board and eMMC go to Later
+together.
 
 **Not in v2:** alerts (v3); reading UPS batteries automatically through NUT (Later); running
 discovery on a timer, which waits for the
@@ -115,7 +119,8 @@ definition of done is written when it becomes current.
 - Running hardware discovery on a timer, as a job of the Substrate Job Runner
 - The Omada switch's and access point's hardware versions, to narrow down when they were made
 - Home's register on a private site, if home's hardware is not to be public
-- The core router's eMMC wear: its own life-time estimate, if FreeBSD can read it
+- The core router's board revision and eMMC wear, through a read-only route that does not exist
+  yet, or on whatever replaces it
 
 ---
 
@@ -152,14 +157,13 @@ The proposal's open questions, settled before the build.
 
 ## v2: Build
 
-- ⏳ Add a hardware collector to `make discover` in `deevnet.mgmt`: `smartctl` and `dmidecode` on the
-  hypervisors, the Builder and the Pis, and the core router's board through its API or an SSH
-  user, whichever needs no new privilege. Install
+- 🔄 Add a hardware collector to `make discover` in `deevnet.mgmt`: `smartctl` and `dmidecode` on the
+  hypervisors, the Builder and the Pis. Install
   `smartctl` on the Builder, which lacks it {{< added "2026-12-06" >}}
-- ⏳ Discovery compares what it read with the register's data, writes the discovered fields, and
+- 🔄 Discovery compares what it read with the register's data, writes the discovered fields, and
   opens a pull request with the operator's `gh` login only when a trigger is met
   {{< added "2026-12-06" >}}
-- ⏳ The `hardware-register` shortcode shows hours and signs of wear with the day read, flags
+- ✅ The `hardware-register` shortcode shows hours and signs of wear with the day read, flags
   untrustworthy counters, and applies the new due rules {{< added "2026-12-06" >}}
 - ⏳ A change record deploys the collector to the Builder and records its first run
   {{< added "2026-12-06" >}}

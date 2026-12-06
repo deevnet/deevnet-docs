@@ -63,7 +63,7 @@ are not tracked, because lab cards are reflashed and replaced as a matter of cou
 |---|---|
 | **SSD** | It has used **90%** of its rated endurance, as the drive reports it |
 | **Hard drive** | It has **any** reallocated or pending sector, the early sign of a failing disk |
-| **UPS battery** | Its self-test fails, or it has not been self-tested in **12 months** |
+| **UPS battery** | Its self-test fails, or **12 months** pass without one, counted from its last self-test or, if it has had none, from when it went in |
 | **microSD card** | Never early: a card reports nothing, so it is due by age |
 | **eMMC** | Never early, until its wear can be read: it is soldered to its board, so replacing it means replacing the board |
 
@@ -71,9 +71,11 @@ are not tracked, because lab cards are reflashed and replaced as a matter of cou
 - **A drive whose counters cannot be trusted** (an SSD that reports 0 hours after use, for example)
   is due by age alone, and the register says so.
 
-Until discovery reads these signs into the register
-([Hardware Lifecycle](/docs/roadmap/infrastructure/substrate/hardware-lifecycle/) v2), the
-register applies age alone.
+**The register reads each sign beside the unit's dates.** A drive's are read by
+[discovery](/docs/policies/lifecycle-management/discovery/) and joined to its row by an ID that
+names no serial number
+([ADR-0056](/docs/architecture/decisions/substrate/0056-hardware-discovery-drive-ids/)), each with
+the day it was read. A UPS battery's self-test is recorded by hand.
 
 ## What being due requires
 

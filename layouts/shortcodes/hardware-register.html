@@ -9,8 +9,13 @@
   A part with `in` (a UPS battery, a drive) is drawn beneath the unit it is installed in,
   closed until the unit's toggle is clicked: with Roadmap Progress's arrows, the exceptions
   to the docs' No-expanders rule. Without JavaScript the parts show open.
+  Signs of wear (Hardware Lifecycle v2, ADR-0056): a row's `drive:` joins it to what
+  discovery read, in data/hardware_observed.yaml; a UPS battery's `self_test` and
+  `self_test_result` are recorded by hand. A drive due on its wear, or a battery whose
+  self-test failed or is more than 12 months old, is Overdue whatever its age.
   Bad data (an unknown class, status or condition, a malformed date, an `in` that names
-  no unit) fails the build. */ -}}
+  no unit, a malformed or repeated drive id, a self-test result other than pass or fail)
+  fails the build. */ -}}
 {{- if eq (.Get "show") "classes" -}}
   {{- /* The classes and their two lives: {{< hardware-register show="classes" >}} */ -}}
   {{- $md := slice "| Class | Design life, from manufacture | Service life, from in service |" "|---|---|---|" -}}
@@ -24,6 +29,14 @@
 {{- $conditions := slice "new" "refurbished" "used" -}}
 {{- $now := now -}}
 {{- $soon := $now.AddDate 1 0 0 -}}
+{{- $obs := dict -}}{{- with site.Data.hardware_observed -}}{{- $obs = .drives | default dict -}}{{- end -}}
+{{- $haveObs := gt (len $obs) 0 -}}
+{{- $testDue := $now.AddDate -1 0 0 -}}
+{{- $drives := slice -}}
+{{- range $reg.units -}}{{- with .drive -}}
+  {{- if in $drives . -}}{{- errorf "%s: drive %q is named by two hardware register units" $.Page.Path . -}}{{- end -}}
+  {{- $drives = $drives | append . -}}
+{{- end -}}{{- end -}}
 {{- $ids := slice -}}
 {{- range $reg.units -}}{{- $ids = $ids | append (replace .id "`" "") -}}{{- end -}}
 {{- $rows := slice -}}
@@ -75,6 +88,55 @@
       {{- else -}}{{- $badge = `<span class="status-badge inc-green">OK</span>` -}}{{- $state = "ok" -}}
       {{- end -}}
     {{- end -}}
+    {{- /* Signs of wear: they only ever make a unit more due, never less. */ -}}
+    {{- $wear := slice -}}
+    {{- $worn := "" -}}
+    {{- with $u.drive -}}
+      {{- if not (findRE `^d-[0-9a-f]{10}$` .) -}}{{- errorf "%s: drive %q is not a drive id: d- and ten hexadecimal digits" $where . -}}{{- end -}}
+      {{- $o := index $obs . -}}
+      {{- if $o -}}
+        {{- $read := printf `<span class="hw-meta hw-nw"> · read %s</span>` $o.read -}}
+        {{- if not $o.trusted -}}
+          {{- $wear = $wear | append (printf `<div><span class="hw-untrusted" title="The drive reports no power-on hours, so its counters mean nothing: due by age alone">Counters untrusted</span>%s</div>` $read) -}}
+        {{- else -}}
+          {{- $bits := slice -}}
+          {{- if and (eq $o.kind "ssd") (isset $o "endurance_used") (ne $o.endurance_used nil) -}}{{- $bits = $bits | append (printf "Worn <span class=\"hw-nw\">%d%%</span>" (int $o.endurance_used)) -}}{{- end -}}
+          {{- if eq $o.kind "hdd" -}}
+            {{- $bits = $bits | append (printf `<span class="hw-nw">%d reallocated</span>, <span class="hw-nw">%d pending</span>` (int ($o.reallocated | default 0)) (int ($o.pending | default 0))) -}}
+          {{- end -}}
+          {{- with $o.hours -}}{{- $bits = $bits | append (printf `<span class="hw-nw">%s h</span>` (lang.FormatNumber 0 .)) -}}{{- end -}}
+          {{- $wear = $wear | append (printf "<div>%s%s</div>" (delimit $bits " · ") $read) -}}
+          {{- if $o.wear_due -}}{{- $worn = cond (eq $o.kind "hdd") "Failing sectors" "Endurance used up" -}}{{- end -}}
+        {{- end -}}
+        {{- if and $in (ne $o.host $in) -}}
+          {{- $wear = $wear | append (printf `<div class="hw-alarm">Found in %s</div>` $o.host) -}}
+        {{- end -}}
+      {{- else if $haveObs -}}
+        {{- $wear = $wear | append `<div class="hw-meta">Not found by the last discovery</div>` -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if eq $u.class "ups_battery" -}}
+      {{- with $u.self_test -}}
+        {{- $st := string . -}}
+        {{- if not (findRE `^\d{4}-\d{2}-\d{2}$` $st) -}}{{- errorf "%s: self_test %q is not YYYY-MM-DD" $where $st -}}{{- end -}}
+        {{- $res := $u.self_test_result | default "" -}}
+        {{- if not (in (slice "pass" "fail") $res) -}}{{- errorf "%s: self_test_result %q: use pass or fail" $where $res -}}{{- end -}}
+        {{- $wear = $wear | append (printf `<div>Self-test <span class="hw-nw">%s</span> · %s</div>` $st $res) -}}
+        {{- if eq $res "fail" -}}{{- $worn = "Its self-test failed" -}}
+        {{- else if (time.AsTime $st).Before $testDue -}}{{- $worn = "Not self-tested in 12 months" -}}
+        {{- end -}}
+      {{- else -}}
+        {{- /* Never tested: the 12 months run from when it went in. */ -}}
+        {{- if ne $u.status "retired" -}}
+          {{- $wear = $wear | append `<div class="hw-meta">No self-test recorded</div>` -}}
+          {{- if or (not $s) ($s.Before $testDue) -}}{{- $worn = "Not self-tested in 12 months" -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if $worn -}}
+      {{- $badge = printf `<span class="status-badge inc-red" title="Due on its wear: %s">Overdue</span>` $worn -}}
+      {{- $state = "overdue" -}}
+    {{- end -}}
     {{- /* Running on with a spare (Hardware Service Life): `accepted` names the risk
            entry, and replaces an Overdue or Due soon badge. */ -}}
     {{- with $u.accepted -}}
@@ -87,7 +149,7 @@
     {{- $meta := slice $u.model $u.role -}}{{- if ne (lower $u.role) (lower $cl.title) -}}{{- $meta = $meta | append $cl.title -}}{{- end -}}{{- with $u.condition -}}{{- $meta = $meta | append . -}}{{- end -}}
     {{- $rows = $rows | append (dict "key" (printf "%s %s" $key $u.id) "id" (replace $u.id "`" "") "in" $in "state" $state
           "unit" $u.id "meta" (delimit $meta " · ") "notes" ($u.notes | default "")
-          "made" $dates.manufactured.shown "age" $age "insvc" $dates.in_service.shown "due" $dueShown "badge" $badge) -}}
+          "made" $dates.manufactured.shown "age" $age "insvc" $dates.in_service.shown "due" $dueShown "badge" $badge "wear" (delimit $wear "") "worn" $worn) -}}
   {{- end -}}
 {{- end -}}
 {{- if not $rows -}}
@@ -131,10 +193,12 @@
 </td>
 <td class="hw-dates">
   {{- /* Due first: it is what the status is about. A line with nothing known is left out. */ -}}
-  {{- if ne $r.due "—" }}<div class="hw-due">Due <span class="hw-nw">{{ $r.due }}</span></div>{{ end -}}
+  {{- if $r.worn }}<div class="hw-due">Due now: {{ $r.worn | lower }}</div>
+  {{- else if ne $r.due "—" }}<div class="hw-due">Due <span class="hw-nw">{{ $r.due }}</span></div>{{ end -}}
   {{- if ne $r.made "—" }}<div>Made <span class="hw-nw">{{ $r.made }}</span>{{ if ne $r.age "—" }}<span class="hw-meta hw-nw"> · {{ $r.age }}</span>{{ end }}</div>{{ end -}}
   {{- if ne $r.insvc "—" }}<div>In service <span class="hw-nw">{{ $r.insvc }}</span></div>{{ end -}}
-  {{- if and (eq $r.due "—") (eq $r.made "—") (eq $r.insvc "—") }}—{{ end -}}
+  {{- $r.wear | safeHTML -}}
+  {{- if and (eq $r.due "—") (eq $r.made "—") (eq $r.insvc "—") (not $r.wear) }}—{{ end -}}
 </td>
 </tr>
 {{- end -}}

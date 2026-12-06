@@ -113,23 +113,25 @@ units:
   - id: dv02hyp001p01-os
     site: mobile
     in: dv02hyp001p01
+    drive: d-74639199c7
     model: Samsung PM871b 512 GB M.2 SATA SSD
     class: ssd
     role: OS disk
     manufactured: '2018'
     manufactured_approx: true
     status: in service
-    notes: "Fitted by Dell; 36,410 power-on hours, wear count 126 (discovery, 2026-12-06). Holds Proxmox only. To be replaced when this host is reinstalled, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
+    notes: "Fitted by Dell. Holds Proxmox only. To be replaced when this host is reinstalled, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
   - id: dv02hyp001p01-data
     site: mobile
     in: dv02hyp001p01
+    drive: d-b328d33368
     model: Crucial BX500 2 TB SATA SSD
     class: ssd
     role: VM data disk
     in_service: '2025'
     in_service_approx: true
     status: in service
-    notes: "9,090 power-on hours, so bought new about a year ago (discovery, 2026-12-06)"
+    notes: "Bought new about a year ago, by its power-on hours"
   - id: '`dv02hyp002p02`'
     site: mobile
     model: '[Dell OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/)'
@@ -142,23 +144,25 @@ units:
   - id: dv02hyp002p02-os
     site: mobile
     in: dv02hyp002p02
+    drive: d-f2f94cfa54
     model: SK hynix SC311 512 GB SATA SSD
     class: ssd
     role: OS disk
     manufactured: '2019'
     manufactured_approx: true
     status: in service
-    notes: "Fitted by Dell; 48,811 power-on hours (discovery, 2026-12-06). Also holds every tenant VM on this host. To be replaced when this host is reinstalled and its guests move to the data disk, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
+    notes: "Fitted by Dell. Also holds every tenant VM on this host. To be replaced when this host is reinstalled and its guests move to the data disk, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
   - id: dv02hyp002p02-data
     site: mobile
     in: dv02hyp002p02
+    drive: d-70d266688b
     model: Crucial BX500 2 TB SATA SSD
     class: ssd
     role: VM data disk
     in_service: '2025'
     in_service_approx: true
     status: in service
-    notes: "8,030 power-on hours, so bought new about a year ago (discovery, 2026-12-06)"
+    notes: "Bought new about a year ago, by its power-on hours"
   - id: '`dv02hyp003p01`'
     site: mobile
     model: '[Dell OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/)'
@@ -172,21 +176,22 @@ units:
   - id: dv02hyp003p01-os
     site: mobile
     in: dv02hyp003p01
+    drive: d-a591d62114
     model: KIOXIA XG6 1 TB NVMe SSD (KXG60ZNV1T02)
     class: ssd
     role: OS disk
     in_service: '2026-12-05'
     status: in service
-    notes: "15,452 power-on hours, 11% of its rated wear used: bought used (discovery, 2026-12-06)"
+    notes: "Bought used, by its power-on hours"
   - id: dv02hyp003p01-data
     site: mobile
     in: dv02hyp003p01
+    drive: d-5a4ecd360c
     model: Inland 1 TB SATA SSD
     class: ssd
     role: Data disk
     in_service: '2026-12-05'
     status: in service
-    notes: "Reports 0 power-on hours, so its hours cannot be read (discovery, 2026-12-06)"
   - id: '`dv02hyp004p01`'
     site: mobile
     model: '[Dell OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/)'
@@ -200,21 +205,22 @@ units:
   - id: dv02hyp004p01-os
     site: mobile
     in: dv02hyp004p01
+    drive: d-2cb2d6a801
     model: SK hynix 1 TB NVMe SSD (HFS001TDE9X081N)
     class: ssd
     role: OS disk
     in_service: '2026-12-05'
     status: in service
-    notes: "89 power-on hours: new (discovery, 2026-12-06)"
+    notes: "Bought new"
   - id: dv02hyp004p01-data
     site: mobile
     in: dv02hyp004p01
+    drive: d-7ce00f3603
     model: Inland 1 TB SATA SSD
     class: ssd
     role: Data disk
     in_service: '2026-12-05'
     status: in service
-    notes: "Reports 0 power-on hours, so its hours cannot be read (discovery, 2026-12-06)"
   - id: '`dv02rpi001p01`'
     site: mobile
     model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
