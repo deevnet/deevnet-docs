@@ -2,9 +2,9 @@
 title: "Hardware Lifecycle: Project Plan"
 linkTitle: "Project Plan"
 weight: 5
-tasks_completed: 10
-tasks_in_progress: 2
-tasks_planned: 8
+tasks_completed: 17
+tasks_in_progress: 0
+tasks_planned: 3
 ---
 
 # Hardware Lifecycle: Project Plan
@@ -77,15 +77,15 @@ Each drive, UPS battery and production Pi's card is tracked by how worn it is, n
 
 **Done when:**
 
-- ⏳ `make discover` reads every drive's SMART counters on the hypervisors, the Builder and the Pis,
+- ✅ `make discover` reads every drive's SMART counters on the hypervisors, the Builder and the Pis,
   and the board's model and revision on those, and writes no serial number anywhere. Checked by a run, and a search of its report and the register for serial numbers
   {{< added "2026-12-06" >}}
-- ⏳ A discovery run opens a pull request against the register's data when a drive is new, missing
+- ✅ A discovery run opens a pull request against the register's data when a drive is new, missing
   or moved, or crosses into due soon or overdue. A second run with nothing changed opens none
   {{< added "2026-12-06" >}}
-- ⏳ The register shows each drive's hours and signs of wear, with the day they were read, and flags
+- ✅ The register shows each drive's hours and signs of wear, with the day they were read, and flags
   a drive whose counters cannot be trusted {{< added "2026-12-06" >}}
-- ⏳ Hardware Service Life makes an SSD due at a set share of its rated endurance, a hard drive on
+- ✅ Hardware Service Life makes an SSD due at a set share of its rated endurance, a hard drive on
   any reallocated or pending sector, and a UPS battery on a failed self-test or one not run within a
   set interval; a microSD class exists {{< added "2026-12-06" >}}
 - ⏳ Both home UPS batteries' last self-test, and the cards of the production Pis, are recorded by
@@ -157,15 +157,16 @@ The proposal's open questions, settled before the build.
 
 ## v2: Build
 
-- 🔄 Add a hardware collector to `make discover` in `deevnet.mgmt`: `smartctl` and `dmidecode` on the
+- ✅ Add a hardware collector to `make discover` in `deevnet.mgmt`: `smartctl` and `dmidecode` on the
   hypervisors, the Builder and the Pis. Install
   `smartctl` on the Builder, which lacks it {{< added "2026-12-06" >}}
-- 🔄 Discovery compares what it read with the register's data, writes the discovered fields, and
+- ✅ Discovery compares what it read with the register's data, writes the discovered fields, and
   opens a pull request with the operator's `gh` login only when a trigger is met
   {{< added "2026-12-06" >}}
 - ✅ The `hardware-register` shortcode shows hours and signs of wear with the day read, flags
   untrustworthy counters, and applies the new due rules {{< added "2026-12-06" >}}
-- ⏳ A change record deploys the collector to the Builder and records its first run
+- ✅ A change record deploys the collector to the Builder and records its first run
+  ([CHG-0114](/docs/changes/2026/0114-hardware-discovery/))
   {{< added "2026-12-06" >}}
 
 ## v2: Record by hand
