@@ -64,6 +64,11 @@ Grouped by topic, newest first within each. Numbers are assigned in the order re
 
 ### [Tenant Model](tenant-model/)
 
+- [ADR-0057: The Factory Maintains Its Owner's Own Tenants](/docs/architecture/decisions/tenant-model/0057-factory-maintains-first-party-tenants/) —
+  *Accepted (2026-12-06).* Answers ADR-0018's open question 1. A first-party tenant, one the owner
+  also owns, may opt in by adding the factory's maintenance key, a key used for nothing else. The
+  factory may then read and inspect its machines, renew its certificates and patch its operating
+  system, at any site, never deliver its code. Each change is a factory change record.
 - [ADR-0045: The Take-Home Tool's Name](/docs/architecture/decisions/tenant-model/0045-take-home-tool-owners-name/) —
   *Proposed (2026-11-19).* The take-home backend's management tool is `tenant2backend`, and its
   files, units and group take the noun `backend`; the app contract keeps Deevnet's names, and
@@ -361,6 +366,14 @@ Grouped by topic, newest first within each. Numbers are assigned in the order re
 
 ### [Substrate](substrate/)
 
+- [ADR-0056: Hardware Discovery's Drive IDs and Data](/docs/architecture/decisions/substrate/0056-hardware-discovery-drive-ids/) —
+  *Accepted (2026-12-06); built by CHG-0114.* Discovery names each drive by a keyed hash of its model
+  and serial number, one key for every site, kept in the vault, so a drive is recognised when it
+  moves and no serial number is published. What it reads goes in a file of its own,
+  `data/hardware_observed.yaml`, joined to the register's hand-written rows.
+- [ADR-0055: Hypervisor Storage Layout](/docs/architecture/decisions/substrate/0055-hypervisor-storage-layout/) —
+  *Accepted (2026-12-05).* A hypervisor's guests go on both disks, and part of its fastest disk is
+  reserved for a storage service.
 - [ADR-0054: Backup to an Attached Drive](/docs/architecture/decisions/substrate/0054-backup-to-a-usb-drive/) —
   *Accepted (2026-12-01), recorded after the fact; built by CHG-0039.* The site backs up only the
   Deevnet API's database and the tenant state bucket, encrypted with age to a public key, to a USB
