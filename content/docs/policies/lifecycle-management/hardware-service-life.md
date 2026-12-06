@@ -57,17 +57,25 @@ around them. Drives are another, because they move from machine to machine.
 **A unit within a year of being due has its replacement planned; an overdue unit is a risk that is
 recorded.**
 
-- **Within a year:** its replacement, or the spare that lets it run on (below), is planned: a
-  roadmap task, or a change record that is Planned.
+- **Within a year:** its replacement is planned (below): a roadmap task, or a change record that
+  is Planned.
 - **Overdue:** it gets a [risk register](/docs/policies/risk-management/risk-register/) entry,
   reduced by replacing it or accepted with the reason written down.
 - **Replaced:** the new unit goes in through a change (stage 3), and the old one is retired
   (stage 7). Its row stays in the register as retired, with its dates.
 
+## Replacing at a planned rebuild
+
+**When the machine a due part sits in is going to be rebuilt anyway, the part is replaced in that
+rebuild, and the old part, if it still works, goes on the shelf as the spare.** The rebuild is
+already paid for, so the new part costs no extra outage. The old part keeps its row and its dates,
+with its status changed to spare. A spare past its own due date is a stopgap until a new one
+arrives, and its notes say so.
+
 ## Running on with a spare
 
-**A unit whose loss is rebuilt from code may run past its due date, as long as a spare is ready to
-take its place.** Replacing working hardware early costs money and a change, and a failure of
+**When no rebuild is coming, a unit whose loss is rebuilt from code may run past its due date, as
+long as a spare is ready to take its place.** Replacing working hardware early costs money and a change, and a failure of
 something the site rebuilds by itself costs only the rebuild. It is accepted on three conditions:
 
 - **Nothing is lost with it.** It holds only what code rebuilds: an OS disk with no guests or data

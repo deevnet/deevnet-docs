@@ -7,7 +7,7 @@ aliases:
 weight: 5
 tasks_completed: 5
 tasks_in_progress: 0
-tasks_planned: 2
+tasks_planned: 3
 ---
 
 # Hypervisor Storage: Project Plan
@@ -95,6 +95,9 @@ restore from backup; there is no redundancy.
   off thick volumes or document why it stays, and rename storage where it is worth the migration {{< added "2026-09-14" >}}
 - ⏳ Apply the same standard to `dv02hyp002p02`, and drop the image factory's per-node storage
   override if the pools converge {{< added "2026-09-14" >}}
+- ⏳ Fit a new OS disk in `dv02hyp001p01` and `dv02hyp002p02` as each is reinstalled, and keep each
+  old disk, still working, as a spare in the [Hardware Register](/docs/platforms/hardware/register/)
+  ([R-19](/docs/policies/risk-management/risk-register/)) {{< added "2026-12-06" >}}
 
 ## Guest configuration survives a rebuild ✅
 

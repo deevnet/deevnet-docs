@@ -107,7 +107,7 @@ units:
     manufactured: '2018'
     manufactured_approx: true
     status: in service
-    notes: "Fitted by Dell; 36,410 power-on hours, wear count 126 (discovery, 2026-12-06). Holds Proxmox only; to run on with a spare once one is held ([R-19](/docs/policies/risk-management/risk-register/))"
+    notes: "Fitted by Dell; 36,410 power-on hours, wear count 126 (discovery, 2026-12-06). Holds Proxmox only. To be replaced when this host is reinstalled, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
   - id: dv02hyp001p01-data
     site: mobile
     in: dv02hyp001p01
@@ -136,7 +136,7 @@ units:
     manufactured: '2019'
     manufactured_approx: true
     status: in service
-    notes: "Fitted by Dell; 48,811 power-on hours (discovery, 2026-12-06). Also holds every tenant VM on this host, so it cannot run on with a spare until they move to the data disk ([R-19](/docs/policies/risk-management/risk-register/))"
+    notes: "Fitted by Dell; 48,811 power-on hours (discovery, 2026-12-06). Also holds every tenant VM on this host. To be replaced when this host is reinstalled and its guests move to the data disk, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
   - id: dv02hyp002p02-data
     site: mobile
     in: dv02hyp002p02
