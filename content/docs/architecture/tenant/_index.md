@@ -34,6 +34,17 @@ The tenants that exist today are **`eds`** — the LP jacket stand application, 
 an RGB strip from album cover art — and **`tdemo`**, the reference tenant a new tenant is copied
 from.
 
+**Both are first-party: tenants the factory's owner also owns.** A first-party tenant may opt in to
+the factory's maintenance, reading its machines, renewing its certificates and patching their
+operating systems, by adding the factory's maintenance key
+([ADR-0057](/docs/architecture/decisions/tenant-model/0057-factory-maintains-first-party-tenants/)).
+A tenant that is not the owner's never can.
+
+| Tenant | First-party | Maintenance key added |
+|---|---|---|
+| `eds` | Yes | Not yet |
+| `tdemo` | Yes | Not yet |
+
 ---
 
 ## Key Properties

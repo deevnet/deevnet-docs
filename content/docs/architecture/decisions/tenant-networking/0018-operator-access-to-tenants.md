@@ -131,7 +131,11 @@ decision has to be kept.
 ## Open questions
 
 1. **Should the route be conditional on the site?** A future site whose tenants are not the
-   operator's should not carry it. Nothing today distinguishes those cases.
+   operator's should not carry it. Nothing today distinguishes those cases. *Answered by
+   [ADR-0057](/docs/architecture/decisions/tenant-model/0057-factory-maintains-first-party-tenants/)
+   (Accepted): the route stays, and whose tenants they are decides what the factory may do. It
+   works on a first-party tenant's machines only when the tenant adds the factory's maintenance
+   key.*
 2. **Does operator access need an audit trail?** Reaching a tenant workload leaves no record on the
    substrate. For a single-owner lab that is tolerable; for the model this substrate is imitating it
    is not.

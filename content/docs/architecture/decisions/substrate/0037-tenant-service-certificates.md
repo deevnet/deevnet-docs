@@ -118,7 +118,10 @@ more than 60 days remain. With fewer, or with a new key or a changed name, it is
 **Renewal is an apply.** The provider plans a reissue once fewer than 60 days remain, so a tenant
 that applies its configuration inside those 60 days renews. Nothing renews a certificate for a
 tenant that does not, as nothing does for the substrate
-([ADR-0030](/docs/architecture/decisions/substrate/0030-site-certificate-hierarchy/) §6).
+([ADR-0030](/docs/architecture/decisions/substrate/0030-site-certificate-hierarchy/) §6). *A
+first-party tenant that has added the factory's maintenance key may have the factory renew for it
+([ADR-0057](/docs/architecture/decisions/tenant-model/0057-factory-maintains-first-party-tenants/)
+§4); every other tenant renews its own.*
 
 ### 6. The Substrate CA still issues nothing for a tenant
 
