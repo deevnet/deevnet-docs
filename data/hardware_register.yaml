@@ -96,11 +96,11 @@ units:
   - id: dv00bld001p01-disk
     site: mobile
     in: dv00bld001p01
+    drive: d-91167cbebf
     model: 1 TB NVMe SSD (WD_BLACK SN770M)
     class: ssd
     role: System disk
     status: in service
-    notes: "No SMART tool on the Builder yet, so its hours are not read"
   - id: '`dv02hyp001p01`'
     site: mobile
     model: '[Dell OptiPlex 7050 Micro](/docs/platforms/hardware/compute/dell-optiplex-7050-mff/)'
@@ -329,3 +329,4 @@ units:
     role: Access switch
     status: retired
     notes: "Failed 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))"
+
