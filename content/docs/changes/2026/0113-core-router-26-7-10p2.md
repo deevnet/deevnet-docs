@@ -89,7 +89,7 @@ CHG-0096, what the change lacked was the record, the release notes and the backu
 
 ## Follow-ups
 
-- [ ] Run `make backup-router` (operator), so the inventory holds 26.7.10p2's configuration
+- [x] Run `make backup-router` (operator), so the inventory holds 26.7.10p2's configuration: done 2026-12-05 ([ansible-inventory-deevnet#162](https://github.com/deevnet/ansible-inventory-deevnet/pull/162))
 - [ ] The read-only firmware check prepared for this change (`core/firmware/check`, then
   `status`, through the router's API) belongs in the scoped router-update automation (CHG-0096's
   follow-up), so the next update starts from a record and a check
