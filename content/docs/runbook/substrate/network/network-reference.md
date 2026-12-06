@@ -62,7 +62,8 @@ From inventory (`env.interfaces` in `host_vars`). Trusted, Tenant Dev and Guest 
 | | `dv02obs001v01` | 10.20.25.22 | Tenant observability: log store, metrics store, alerting, Grafana |
 | | `dv02obj001v01` | 10.20.25.23 | Object storage: the tenant state store, tenant buckets |
 | IoT Backend | `dv02msg001v01` | 10.20.35.20 | Device messaging: the MQTT broker |
-| IoT | `dv02rpi001p01`–`dv02rpi004p01` | 10.20.30.11–.14 | The Pi lab |
+| IoT | `dv02rpi001p01`, `dv02rpi002p01`, `dv02rpi003p02`, `dv02rpi004p01` | 10.20.30.11–.14 | The Pi lab |
+| IoT | `dv00rpi001p02` (`sdr`) | 10.20.30.15 | The SDR Pi, when it is at mobile |
 | Outside the site | `dv02edg001p01` | 192.168.8.1 | Edge (travel) router |
 
 ---

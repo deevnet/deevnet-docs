@@ -236,6 +236,15 @@ units:
     manufactured_approx: true
     status: in service
     notes: "8 GB, board revision 1.4 (code d03114), made 2020–21 (discovery, 2026-12-06)"
+  - id: '`dv00rpi001p02`'
+    site: mobile
+    model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
+    class: single_board
+    role: SDR (CaribouLite HAT)
+    manufactured: '2023'
+    manufactured_approx: true
+    status: in service
+    notes: "2 GB, board revision 1.5 (code b03115); made 2023 or later by its network address's maker prefix. Took the CaribouLite HAT from Pi 1's 8 GB board on 2026-12-06. Belongs to no site; recorded at mobile, where it is today. Under full load it held 1.68 GHz or better, the coolest of the lab's boards (2026-12-06)"
   - id: '`dv02rpi003p02`'
     site: mobile
     model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
