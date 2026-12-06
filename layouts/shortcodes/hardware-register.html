@@ -75,6 +75,14 @@
       {{- else -}}{{- $badge = `<span class="status-badge inc-green">OK</span>` -}}{{- $state = "ok" -}}
       {{- end -}}
     {{- end -}}
+    {{- /* Running on with a spare (Hardware Service Life): `accepted` names the risk
+           entry, and replaces an Overdue or Due soon badge. */ -}}
+    {{- with $u.accepted -}}
+      {{- if in (slice "overdue" "soon") $state -}}
+        {{- $badge = printf `<span class="status-badge status-active" title="%s, accepted: %s">Accepted</span>` (cond (eq $state "overdue") "Overdue" "Due within a year") . -}}
+        {{- $state = "accepted" -}}
+      {{- end -}}
+    {{- end -}}
     {{- if eq $u.status "retired" -}}{{- $badge = "Retired" -}}{{- end -}}
     {{- $meta := slice $u.model $u.role -}}{{- if ne (lower $u.role) (lower $cl.title) -}}{{- $meta = $meta | append $cl.title -}}{{- end -}}{{- with $u.condition -}}{{- $meta = $meta | append . -}}{{- end -}}
     {{- $rows = $rows | append (dict "key" (printf "%s %s" $key $u.id) "id" (replace $u.id "`" "") "in" $in "state" $state
@@ -115,6 +123,7 @@
 <span class="hw-count">{{ len . }} part{{ if gt (len .) 1 }}s{{ end }}
     {{- if $late }} · <span class="hw-alarm">{{ $late }} overdue</span>{{ end -}}
     {{- if $soonN }} · <span class="hw-soon">{{ $soonN }} due within a year</span>{{ end -}}
+    {{- with len (where . "state" "accepted") }} · {{ . }} accepted{{ end -}}
 </span>
   {{- end -}}
 <div class="hw-meta">{{ $.Page.RenderString $r.meta }}</div>

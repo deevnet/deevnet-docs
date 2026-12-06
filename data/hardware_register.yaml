@@ -11,6 +11,8 @@
 #   first went into service here, not when it moved. Change `in`, and say where it
 #   came from in its notes.
 # condition: new | refurbished | used
+# accepted: the risk entry (e.g. R-19) under which an overdue or due-soon unit runs on
+#   with a spare (Hardware Service Life). Set it only once every condition holds.
 #
 # NO SERIAL NUMBERS: this repository is public. Decode a manufacture date from a
 # serial number, and record only the date.
@@ -105,7 +107,7 @@ units:
     manufactured: '2018'
     manufactured_approx: true
     status: in service
-    notes: "Fitted by Dell; 36,410 power-on hours, wear count 126 (discovery, 2026-12-06)"
+    notes: "Fitted by Dell; 36,410 power-on hours, wear count 126 (discovery, 2026-12-06). Holds Proxmox only; to run on with a spare once one is held ([R-19](/docs/policies/risk-management/risk-register/))"
   - id: dv02hyp001p01-data
     site: mobile
     in: dv02hyp001p01
@@ -134,7 +136,7 @@ units:
     manufactured: '2019'
     manufactured_approx: true
     status: in service
-    notes: "Fitted by Dell; 48,811 power-on hours (discovery, 2026-12-06)"
+    notes: "Fitted by Dell; 48,811 power-on hours (discovery, 2026-12-06). Also holds every tenant VM on this host, so it cannot run on with a spare until they move to the data disk ([R-19](/docs/policies/risk-management/risk-register/))"
   - id: dv02hyp002p02-data
     site: mobile
     in: dv02hyp002p02
