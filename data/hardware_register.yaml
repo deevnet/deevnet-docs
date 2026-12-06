@@ -25,6 +25,10 @@ classes:
     title: UPS battery
     design_life: 5
     service_life: 4
+  microsd:
+    title: microSD card
+    design_life: 5
+    service_life: 3
   ssd:
     title: SSD
     design_life: 8
@@ -60,6 +64,14 @@ units:
     class: single_board
     role: Core router
     status: in service
+  - id: dv02cor002p01-emmc
+    site: mobile
+    in: dv02cor002p01
+    model: 32 GB eMMC, on the board
+    class: ssd
+    role: System storage
+    status: in service
+    notes: "Soldered to the board: replacing it means replacing the board. Reports no SMART counters, so it is due by age"
   - id: '`dv02acc001p01`'
     site: mobile
     model: '[TP-Link Omada SG2218](/docs/platforms/hardware/network/tp-link-sg2218/)'

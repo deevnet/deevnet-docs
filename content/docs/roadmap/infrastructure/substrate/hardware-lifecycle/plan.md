@@ -2,9 +2,9 @@
 title: "Hardware Lifecycle: Project Plan"
 linkTitle: "Project Plan"
 weight: 5
-tasks_completed: 5
+tasks_completed: 9
 tasks_in_progress: 0
-tasks_planned: 15
+tasks_planned: 11
 ---
 
 # Hardware Lifecycle: Project Plan
@@ -77,9 +77,10 @@ Each drive, UPS battery and production Pi's card is tracked by how worn it is, n
 
 **Done when:**
 
-- ⏳ `make discover` reads every drive's SMART counters, and the board's model and revision, on the
-  hypervisors, the Builder, the Pis and the core router, and writes no serial number anywhere.
-  Checked by a run, and a search of its report and the register for serial numbers {{< added "2026-12-06" >}}
+- ⏳ `make discover` reads every drive's SMART counters on the hypervisors, the Builder and the Pis,
+  and the board's model and revision on those and the core router, and writes no serial number
+  anywhere. Checked by a run, and a search of its report and the register for serial numbers
+  {{< added "2026-12-06" >}}
 - ⏳ A discovery run opens a pull request against the register's data when a drive is new, missing
   or moved, or crosses into due soon or overdue. A second run with nothing changed opens none
   {{< added "2026-12-06" >}}
@@ -90,6 +91,10 @@ Each drive, UPS battery and production Pi's card is tracked by how worn it is, n
   set interval; a microSD class exists {{< added "2026-12-06" >}}
 - ⏳ Both home UPS batteries' last self-test, and the cards of the production Pis, are recorded by
   hand {{< added "2026-12-06" >}}
+
+*Changed 2026-12-06, by the owner:* the first point no longer reads the core router's drive
+counters. Its only storage is a 32 GB eMMC soldered to the board, which reports no SMART counters,
+so it is listed as a part due by age; reading eMMC wear goes to Later.
 
 **Not in v2:** alerts (v3); reading UPS batteries automatically through NUT (Later); running
 discovery on a timer, which waits for the
@@ -110,6 +115,7 @@ definition of done is written when it becomes current.
 - Running hardware discovery on a timer, as a job of the Substrate Job Runner
 - The Omada switch's and access point's hardware versions, to narrow down when they were made
 - Home's register on a private site, if home's hardware is not to be public
+- The core router's eMMC wear: its own life-time estimate, if FreeBSD can read it
 
 ---
 
@@ -117,21 +123,38 @@ definition of done is written when it becomes current.
 
 The proposal's open questions, settled before the build.
 
-- ⏳ Set the share of rated endurance that makes an SSD due (80% to start), the interval a UPS
+- ✅ Set the share of rated endurance that makes an SSD due (80% to start), the interval a UPS
   battery must be self-tested within (six months to start), and a microSD class's two lives, in
   Hardware Service Life {{< added "2026-12-06" >}}
-- ⏳ Decide how discovery matches a drive to its row without publishing its serial number: a
+
+  Done 2026-12-06: 90% of rated endurance, a self-test within 12 months, and a microSD class of
+  5 years from manufacture and 3 in service, in
+  [Signs of wear](/docs/policies/lifecycle-management/hardware-service-life/#signs-of-wear).
+- ✅ Decide how discovery matches a drive to its row without publishing its serial number: a
   one-way hash of the serial number in the row, or host, slot and model. An ADR if it is the hash,
   since it is a rule every later tool must follow {{< added "2026-12-06" >}}
-- ⏳ Decide where discovered fields live: in the same rows as the hand-entered ones, or in a
+
+  Done 2026-12-06: a keyed hash of the drive's model and serial number, one key for every site,
+  kept in the factory's vault
+  ([ADR-0056](/docs/architecture/decisions/substrate/0056-hardware-discovery-drive-ids/)).
+- ✅ Decide where discovered fields live: in the same rows as the hand-entered ones, or in a
   generated file the register merges in {{< added "2026-12-06" >}}
-- ⏳ Decide how discovery reaches the core router's drive: its API key, or a separate SSH user
+
+  Done 2026-12-06: `data/hardware_observed.yaml`, written only by discovery and keyed by drive ID;
+  a hand-written row names its drive with `drive:`
+  ([ADR-0056](/docs/architecture/decisions/substrate/0056-hardware-discovery-drive-ids/)).
+- ✅ Decide how discovery reaches the core router's drive: its API key, or a separate SSH user
   {{< added "2026-12-06" >}}
+
+  Done 2026-12-06: it has none worth reaching. Its only storage is a soldered eMMC with no SMART
+  counters, due by age. Reading the board's model and revision still needs a route to the router,
+  which the build decides.
 
 ## v2: Build
 
 - ⏳ Add a hardware collector to `make discover` in `deevnet.mgmt`: `smartctl` and `dmidecode` on the
-  hypervisors, the Builder and the Pis, and the core router by the route decided above. Install
+  hypervisors, the Builder and the Pis, and the core router's board through its API or an SSH
+  user, whichever needs no new privilege. Install
   `smartctl` on the Builder, which lacks it {{< added "2026-12-06" >}}
 - ⏳ Discovery compares what it read with the register's data, writes the discovered fields, and
   opens a pull request with the operator's `gh` login only when a trigger is met
