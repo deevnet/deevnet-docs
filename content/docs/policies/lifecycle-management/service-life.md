@@ -40,8 +40,19 @@ from going into service.** A unit is due for replacement at whichever of the two
 {{< hardware-register show="classes" >}}
 
 These are starting values, to be revised as units are replaced and their actual lives are seen.
-**UPS batteries are their own rows**, because they wear out several times faster than the UPS they
-sit in.
+
+## Parts inside a unit
+
+**A part that wears out on its own clock, or moves between units, has its own row, beneath the unit
+it is installed in.** UPS batteries are one example: they wear out several times faster than the UPS
+around them. Drives are another, because they move from machine to machine.
+
+- **A part keeps its own dates.** Its in-service date is when it first went into service here, not
+  when it was moved into its current unit, so a drive's age follows it from machine to machine.
+- **A move changes only where it is installed.** Its row says which unit it is in now, and its notes
+  say where it came from.
+- **Replacing a part does not reset the unit's clock.** A UPS with new batteries is still as old as
+  its electronics.
 
 ## What being due requires
 

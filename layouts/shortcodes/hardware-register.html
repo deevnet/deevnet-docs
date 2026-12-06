@@ -6,7 +6,9 @@
   Usage: {{< hardware-register show="classes" >}}         the classes' lives
          {{< hardware-register site="home" >}}             units not retired
          {{< hardware-register status="retired" >}}        retired units only
-  Bad data (an unknown class, status or condition, a malformed date) fails the build. */ -}}
+  A part with `in` (a UPS battery, a drive) is drawn beneath the unit it is installed in.
+  Bad data (an unknown class, status or condition, a malformed date, an `in` that names
+  no unit) fails the build. */ -}}
 {{- if eq (.Get "show") "classes" -}}
   {{- /* The classes and their two lives: {{< hardware-register show="classes" >}} */ -}}
   {{- $md := slice "| Class | Design life, from manufacture | Service life, from in service |" "|---|---|---|" -}}
@@ -20,6 +22,8 @@
 {{- $conditions := slice "new" "refurbished" "used" -}}
 {{- $now := now -}}
 {{- $soon := $now.AddDate 1 0 0 -}}
+{{- $ids := slice -}}
+{{- range $reg.units -}}{{- $ids = $ids | append (replace .id "`" "") -}}{{- end -}}
 {{- $rows := slice -}}
 {{- range $u := $reg.units -}}
   {{- $where := printf "%s: hardware register unit %q" $.Page.Path $u.id -}}
@@ -27,6 +31,8 @@
   {{- if not $cl -}}{{- errorf "%s: unknown class %q" $where $u.class -}}{{- end -}}
   {{- if not (in $statuses $u.status) -}}{{- errorf "%s: unknown status %q — use in service, legacy, spare or retired" $where $u.status -}}{{- end -}}
   {{- if and $u.condition (not (in $conditions $u.condition)) -}}{{- errorf "%s: unknown condition %q — use new, refurbished or used" $where $u.condition -}}{{- end -}}
+  {{- $in := $u.in | default "" -}}
+  {{- if and $in (not (in $ids $in)) -}}{{- errorf "%s: in %q is not the id of a unit" $where $in -}}{{- end -}}
   {{- $keep := true -}}
   {{- if and $site (ne $u.site $site) -}}{{- $keep = false -}}{{- end -}}
   {{- if $only -}}
@@ -68,12 +74,21 @@
       {{- end -}}
     {{- end -}}
     {{- if eq $u.status "retired" -}}{{- $badge = "Retired" -}}{{- end -}}
-    {{- $cells := slice $u.id $u.model $cl.title $u.role ($u.condition | default "—") $dates.manufactured.shown $age $dates.in_service.shown $dueShown $badge ($u.notes | default "") -}}
-    {{- $rows = $rows | append (dict "key" (printf "%s %s" $key $u.id) "line" (printf "| %s |" (delimit $cells " | "))) -}}
+    {{- $unit := cond (ne $in "") (printf "↳ %s" $u.id) $u.id -}}
+    {{- $cells := slice $unit $u.model $cl.title $u.role ($u.condition | default "—") $dates.manufactured.shown $age $dates.in_service.shown $dueShown $badge ($u.notes | default "") -}}
+    {{- $rows = $rows | append (dict "key" (printf "%s %s" $key $u.id) "id" (replace $u.id "`" "") "in" $in "line" (printf "| %s |" (delimit $cells " | "))) -}}
   {{- end -}}
 {{- end -}}
 {{- $md := slice "| Unit | Model | Class | Role | Condition | Manufactured | Age | In service | Due | Status | Notes |" "|---|---|---|---|---|---|---|---|---|---|---|" -}}
-{{- range sort $rows "key" -}}{{- $md = $md | append .line -}}{{- end -}}
+{{- /* A unit, then the parts installed in it, each list in due order. A part
+       whose unit is not in this table (another site, or retired) stands alone. */ -}}
+{{- $shownIds := slice -}}{{- range $rows -}}{{- $shownIds = $shownIds | append .id -}}{{- end -}}
+{{- range $r := sort $rows "key" -}}
+  {{- if or (eq $r.in "") (not (in $shownIds $r.in)) -}}
+    {{- $md = $md | append $r.line -}}
+    {{- range sort (where $rows "in" $r.id) "key" -}}{{- $md = $md | append .line -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- if not $rows -}}{{- $md = slice "*No units.*" -}}{{- end -}}
 {{- .Page.RenderString (dict "display" "block") (delimit $md "\n") -}}
 {{- end -}}

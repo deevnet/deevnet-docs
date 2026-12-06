@@ -6,6 +6,10 @@
 # Set manufactured_approx / in_service_approx when a date is estimated. A year
 # alone counts from 1 July, a year-month from its first day.
 # status: in service | legacy (in use, not yet Deevnet-built) | spare | retired
+# in: the id of the unit a part is installed in (a UPS battery, a drive), without
+#   backticks. The part keeps its own dates when it moves: in_service is when it
+#   first went into service here, not when it moved. Change `in`, and say where it
+#   came from in its notes.
 # condition: new | refurbished | used
 #
 # NO SERIAL NUMBERS: this repository is public. Decode a manufacture date from a
@@ -19,6 +23,14 @@ classes:
     title: UPS battery
     design_life: 5
     service_life: 4
+  ssd:
+    title: SSD
+    design_life: 8
+    service_life: 6
+  hdd:
+    title: Hard drive
+    design_life: 6
+    service_life: 5
   network:
     title: Network
     design_life: 10
@@ -64,11 +76,32 @@ units:
     class: compute
     role: Builder
     status: in service
+  - id: dv00bld001p01-disk
+    site: mobile
+    in: dv00bld001p01
+    model: 1 TB NVMe SSD (WD_BLACK SN770M)
+    class: ssd
+    role: System disk
+    status: in service
   - id: '`dv02hyp001p01`'
     site: mobile
     model: '[Dell OptiPlex 7050 Micro](/docs/platforms/hardware/compute/dell-optiplex-7050-mff/)'
     class: compute
     role: Management hypervisor
+    status: in service
+  - id: dv02hyp001p01-os
+    site: mobile
+    in: dv02hyp001p01
+    model: 512 GB M.2 SATA SSD
+    class: ssd
+    role: OS disk
+    status: in service
+  - id: dv02hyp001p01-data
+    site: mobile
+    in: dv02hyp001p01
+    model: 2 TB SATA SSD
+    class: ssd
+    role: VM data disk
     status: in service
   - id: '`dv02hyp002p02`'
     site: mobile
@@ -122,15 +155,21 @@ units:
     notes: Bought used; date decoded from its serial number on 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))
   - id: home-ups-1-battery
     site: home
-    model: Battery pack for home-ups-1
+    in: home-ups-1
+    model: Replacement battery pack
     class: ups_battery
     role: UPS battery
+    condition: new
+    in_service: '2026-03-30'
     status: legacy
   - id: home-ups-2-battery
     site: home
-    model: Battery pack for home-ups-2
+    in: home-ups-2
+    model: Replacement battery pack
     class: ups_battery
     role: UPS battery
+    condition: new
+    in_service: '2025-12-21'
     status: legacy
   - id: home-switch-1
     site: home
@@ -146,6 +185,20 @@ units:
     class: network
     role: Core router
     status: legacy
+  - id: media-server
+    site: home
+    model: Not yet recorded
+    class: compute
+    role: Media server
+    status: legacy
+  - id: media-server-disk-2
+    site: home
+    in: media-server
+    model: 2 TB hard drive, not yet recorded
+    class: hdd
+    role: Second disk
+    status: legacy
+    notes: Very old; details to come
   - id: home-hypervisor
     site: home
     model: Not yet recorded
