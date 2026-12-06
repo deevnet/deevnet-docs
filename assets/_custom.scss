@@ -693,6 +693,7 @@ ul.acc-list {
     color: var(--text-muted);
     .hw-alarm { color: var(--badge-deprecated); font-weight: 600; }
     .hw-soon { color: var(--badge-orange); font-weight: 600; }
+    .hw-untrusted { color: var(--badge-orange); font-weight: 600; cursor: help; }
   }
   tr.hw-part {
     background: var(--bg-subtle);

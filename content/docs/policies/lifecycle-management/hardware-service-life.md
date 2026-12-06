@@ -52,6 +52,31 @@ around them. Drives are another, because they move from machine to machine.
 - **Replacing a part does not reset the unit's clock.** A UPS with new batteries is still as old as
   its electronics.
 
+## Signs of wear
+
+**A wearable is due at its age limit, or earlier when it shows its own sign of wear.** Wearables
+are the parts that wear out with use: drives, UPS batteries, and the microSD cards of production
+Pis (those running a tenant's real service). The [Pi Lab](/docs/runbook/tenant/pi-lab/)'s cards
+are not tracked, because lab cards are reflashed and replaced as a matter of course.
+
+| Wearable | Due early when |
+|---|---|
+| **SSD** | It has used **90%** of its rated endurance, as the drive reports it |
+| **Hard drive** | It has **any** reallocated or pending sector, the early sign of a failing disk |
+| **UPS battery** | Its self-test fails, or **12 months** pass without one, counted from its last self-test or, if it has had none, from when it went in |
+| **microSD card** | Never early: a card reports nothing, so it is due by age |
+| **eMMC** | Never early, until its wear can be read: it is soldered to its board, so replacing it means replacing the board |
+
+- **Power-on hours are recorded but make nothing due.** They measure time switched on, not damage.
+- **A drive whose counters cannot be trusted** (an SSD that reports 0 hours after use, for example)
+  is due by age alone, and the register says so.
+
+**The register reads each sign beside the unit's dates.** A drive's are read by
+[discovery](/docs/policies/lifecycle-management/discovery/) and joined to its row by an ID that
+names no serial number
+([ADR-0056](/docs/architecture/decisions/substrate/0056-hardware-discovery-drive-ids/)), each with
+the day it was read. A UPS battery's self-test is recorded by hand.
+
 ## What being due requires
 
 **A unit within a year of being due has its replacement planned; an overdue unit is a risk that is
