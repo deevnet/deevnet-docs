@@ -27,7 +27,7 @@ and the network, the internet and `eds` came back without anything else being re
 ten minutes after the first sighting.
 
 How the switch failed is not known. It shares two second-hand APC UPS units, made in 2000 and 2001, with two
-earlier power failures at this site, years ago, one of which caught fire. Nothing links the UPS units to any
+earlier power-supply failures at this site, years ago. Nothing links the UPS units to any
 of the three, but nothing rules them out either, and their age alone is reason to examine them.
 
 ## Impact
@@ -137,7 +137,7 @@ should run on (action 1).
   | APC SU1400RM2U | September 2001 | 25 years |
 
   Both are well past the service life expected of a UPS. Two earlier failures at this site share
-  them as a possible common dependency: an ESXi host's power supply failed and caught fire, and the
+  them as a possible common dependency: an ESXi host's power supply failed, and the
   core router's 12 V power supply failed, both years ago, on dates not recorded. Whether the three
   failed devices sat on the same UPS is not known, and nothing shows the UPS units caused any of
   them.
@@ -179,7 +179,7 @@ Worth recording, because some of it will not stay true:
 | # | Follow-up | Where | Status |
 |---|-----------|-------|--------|
 | 12 | Decide whether home's access switching follows mobile's, TP-Link Omada ([ADR-0050](/docs/architecture/decisions/substrate/0050-omada-network-devices/)): one configuration model and automation, one firmware lifecycle, and spares that fit either site | an ADR, or an amendment to ADR-0050 | {{< action-status "Open" >}} |
-| 13 | Choose the replacement UPS. A candidate is the CyberPower CP1500PFCRM2U: 1500 VA / 1000 W, rack-mount, pure sine wave, automatic voltage regulation, USB for NUT, advertised at $359.99 each. Consider one for network and one for compute. Not chosen until action 5's measurement | home, the rack | {{< action-status "Open" >}} |
+| 13 | Choose the replacement UPS. A candidate is the CyberPower CP1500PFCRM2U: 1500 VA / 1000 W, rack-mount, pure sine wave, automatic voltage regulation, USB for NUT, advertised at $359.99 each. Two units, one for network and one for compute, each sized to carry the whole rack alone: a smaller failure domain, room to grow, and if one fails everything moves to the other. Not chosen until action 5's measurement | home, the rack | {{< action-status "Open" >}} |
 
 ## Lessons learned
 
