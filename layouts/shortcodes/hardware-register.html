@@ -6,7 +6,9 @@
   Usage: {{< hardware-register show="classes" >}}         the classes' lives
          {{< hardware-register site="home" >}}             units not retired
          {{< hardware-register status="retired" >}}        retired units only
-  A part with `in` (a UPS battery, a drive) is drawn beneath the unit it is installed in.
+  A part with `in` (a UPS battery, a drive) is drawn beneath the unit it is installed in,
+  closed until the unit's toggle is clicked: with Roadmap Progress's arrows, the exceptions
+  to the docs' No-expanders rule. Without JavaScript the parts show open.
   Bad data (an unknown class, status or condition, a malformed date, an `in` that names
   no unit) fails the build. */ -}}
 {{- if eq (.Get "show") "classes" -}}
@@ -64,31 +66,77 @@
     {{- end -}}
     {{- $age := "—" -}}
     {{- if $m -}}{{- $age = printf "%d y" (int (div ($now.Sub $m).Hours 8766.0)) -}}{{- end -}}
-    {{- $badge := `<span class="status-badge inc-grey">Unknown</span>` -}}
+    {{- $badge := `<span class="status-badge inc-grey">Unknown</span>` -}}{{- $state := "unknown" -}}
     {{- $dueShown := "—" -}}{{- $key := "9999" -}}
     {{- if $due -}}
       {{- $dueShown = $due.Format "2006-01" -}}{{- $key = $due.Format "2006-01-02" -}}
-      {{- if $due.Before $now -}}{{- $badge = `<span class="status-badge inc-red">Overdue</span>` -}}
-      {{- else if $due.Before $soon -}}{{- $badge = `<span class="status-badge inc-orange">Due within a year</span>` -}}
-      {{- else -}}{{- $badge = `<span class="status-badge inc-green">OK</span>` -}}
+      {{- if $due.Before $now -}}{{- $badge = `<span class="status-badge inc-red">Overdue</span>` -}}{{- $state = "overdue" -}}
+      {{- else if $due.Before $soon -}}{{- $badge = `<span class="status-badge inc-orange">Due within a year</span>` -}}{{- $state = "soon" -}}
+      {{- else -}}{{- $badge = `<span class="status-badge inc-green">OK</span>` -}}{{- $state = "ok" -}}
       {{- end -}}
     {{- end -}}
     {{- if eq $u.status "retired" -}}{{- $badge = "Retired" -}}{{- end -}}
-    {{- $unit := cond (ne $in "") (printf "↳ %s" $u.id) $u.id -}}
-    {{- $cells := slice $unit $u.model $cl.title $u.role ($u.condition | default "—") $dates.manufactured.shown $age $dates.in_service.shown $dueShown $badge ($u.notes | default "") -}}
-    {{- $rows = $rows | append (dict "key" (printf "%s %s" $key $u.id) "id" (replace $u.id "`" "") "in" $in "line" (printf "| %s |" (delimit $cells " | "))) -}}
+    {{- $cells := slice $u.id $u.model $cl.title $u.role ($u.condition | default "—") $dates.manufactured.shown $age $dates.in_service.shown $dueShown $badge ($u.notes | default "") -}}
+    {{- $rows = $rows | append (dict "key" (printf "%s %s" $key $u.id) "id" (replace $u.id "`" "") "in" $in "state" $state "cells" $cells) -}}
   {{- end -}}
 {{- end -}}
-{{- $md := slice "| Unit | Model | Class | Role | Condition | Manufactured | Age | In service | Due | Status | Notes |" "|---|---|---|---|---|---|---|---|---|---|---|" -}}
+{{- $heads := slice "Unit" "Model" "Class" "Role" "Condition" "Manufactured" "Age" "In service" "Due" "Status" "Notes" -}}
+{{- if not $rows -}}
+  {{- .Page.RenderString (dict "display" "block") "*No units.*" -}}
+{{- else -}}
 {{- /* A unit, then the parts installed in it, each list in due order. A part
        whose unit is not in this table (another site, or retired) stands alone. */ -}}
 {{- $shownIds := slice -}}{{- range $rows -}}{{- $shownIds = $shownIds | append .id -}}{{- end -}}
+<div class="hw-register-wrap"><table class="hw-register">
+<thead><tr>{{ range $heads }}<th>{{ . }}</th>{{ end }}</tr></thead>
+<tbody>
 {{- range $r := sort $rows "key" -}}
   {{- if or (eq $r.in "") (not (in $shownIds $r.in)) -}}
-    {{- $md = $md | append $r.line -}}
-    {{- range sort (where $rows "in" $r.id) "key" -}}{{- $md = $md | append .line -}}{{- end -}}
+    {{- $parts := sort (where $rows "in" $r.id) "key" -}}
+<tr class="hw-unit">
+    {{- range $i, $c := $r.cells -}}
+<td>
+      {{- if and (eq $i 0) $parts -}}<button type="button" class="hw-toggle" aria-expanded="true" data-unit="{{ $r.id }}" title="Show or hide the parts inside">▾</button> {{ end -}}
+      {{- $.Page.RenderString (string $c) -}}
+      {{- if and (eq $i 0) $parts -}}
+        {{- /* Closed parts must not hide an alarm: say how many are overdue or due soon. */ -}}
+        {{- $late := len (where $parts "state" "overdue") -}}{{- $soonN := len (where $parts "state" "soon") -}}
+<span class="hw-count">{{ len $parts }} part{{ if gt (len $parts) 1 }}s{{ end }}
+        {{- if $late }} · <span class="hw-alarm">{{ $late }} overdue</span>{{ end -}}
+        {{- if $soonN }} · <span class="hw-soon">{{ $soonN }} due within a year</span>{{ end -}}
+</span>
+      {{- end -}}
+</td>
+    {{- end -}}
+</tr>
+    {{- range $p := $parts -}}
+<tr class="hw-part" data-in="{{ $r.id }}">
+      {{- range $c := $p.cells -}}<td>{{ $.Page.RenderString (string $c) }}</td>{{- end -}}
+</tr>
+    {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- if not $rows -}}{{- $md = slice "*No units.*" -}}{{- end -}}
-{{- .Page.RenderString (dict "display" "block") (delimit $md "\n") -}}
+</tbody></table></div>
+{{- if not (.Page.Store.Get "hw-register-js") -}}
+{{- .Page.Store.Set "hw-register-js" true -}}
+<script>
+(function () {
+  // Parts start closed. Without this script they stay open, so nothing is ever hidden.
+  function init() {
+    document.querySelectorAll(".hw-register .hw-toggle").forEach(function (b) {
+      var rows = b.closest("table").querySelectorAll('tr.hw-part[data-in="' + b.dataset.unit + '"]');
+      var set = function (open) {
+        b.setAttribute("aria-expanded", open ? "true" : "false");
+        b.textContent = open ? "\u25BE" : "\u25B8";
+        rows.forEach(function (r) { r.hidden = !open; });
+      };
+      set(false);
+      b.addEventListener("click", function () { set(b.getAttribute("aria-expanded") !== "true"); });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+{{- end -}}
+{{- end -}}
 {{- end -}}

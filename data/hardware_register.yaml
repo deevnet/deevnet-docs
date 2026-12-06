@@ -75,7 +75,10 @@ units:
     model: '[AOOSTAR N1 PRO](/docs/platforms/hardware/compute/aoostar-n1-pro/)'
     class: compute
     role: Builder
+    manufactured: '2025'
+    manufactured_approx: true
     status: in service
+    notes: "Still on its first BIOS, dated 2025-04-18 (discovery, 2026-12-06)"
   - id: dv00bld001p01-disk
     site: mobile
     in: dv00bld001p01
@@ -83,32 +86,121 @@ units:
     class: ssd
     role: System disk
     status: in service
+    notes: "No SMART tool on the Builder yet, so its hours are not read"
   - id: '`dv02hyp001p01`'
     site: mobile
     model: '[Dell OptiPlex 7050 Micro](/docs/platforms/hardware/compute/dell-optiplex-7050-mff/)'
     class: compute
     role: Management hypervisor
+    manufactured: '2018'
+    manufactured_approx: true
     status: in service
+    notes: "Board revision A01; estimated from the model's sales years and its factory-fitted OS disk's hours (discovery, 2026-12-06)"
   - id: dv02hyp001p01-os
     site: mobile
     in: dv02hyp001p01
-    model: 512 GB M.2 SATA SSD
+    model: Samsung PM871b 512 GB M.2 SATA SSD
     class: ssd
     role: OS disk
+    manufactured: '2018'
+    manufactured_approx: true
     status: in service
+    notes: "Fitted by Dell; 36,410 power-on hours, wear count 126 (discovery, 2026-12-06)"
   - id: dv02hyp001p01-data
     site: mobile
     in: dv02hyp001p01
-    model: 2 TB SATA SSD
+    model: Crucial BX500 2 TB SATA SSD
     class: ssd
     role: VM data disk
+    in_service: '2025'
+    in_service_approx: true
     status: in service
+    notes: "9,090 power-on hours, so bought new about a year ago (discovery, 2026-12-06)"
   - id: '`dv02hyp002p02`'
     site: mobile
     model: '[Dell OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/)'
     class: compute
     role: Tenant hypervisor
+    manufactured: '2019'
+    manufactured_approx: true
     status: in service
+    notes: "Board revision A00; estimated from the model's sales years and its factory-fitted OS disk's hours (discovery, 2026-12-06)"
+  - id: dv02hyp002p02-os
+    site: mobile
+    in: dv02hyp002p02
+    model: SK hynix SC311 512 GB SATA SSD
+    class: ssd
+    role: OS disk
+    manufactured: '2019'
+    manufactured_approx: true
+    status: in service
+    notes: "Fitted by Dell; 48,811 power-on hours (discovery, 2026-12-06)"
+  - id: dv02hyp002p02-data
+    site: mobile
+    in: dv02hyp002p02
+    model: Crucial BX500 2 TB SATA SSD
+    class: ssd
+    role: VM data disk
+    in_service: '2025'
+    in_service_approx: true
+    status: in service
+    notes: "8,030 power-on hours, so bought new about a year ago (discovery, 2026-12-06)"
+  - id: '`dv02hyp003p01`'
+    site: mobile
+    model: '[Dell OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/)'
+    class: compute
+    role: Hypervisor, test bench
+    manufactured: '2019'
+    manufactured_approx: true
+    in_service: '2026-12-05'
+    status: in service
+    notes: "Board revision A02, a later one than `dv02hyp002p02`'s (discovery, 2026-12-06)"
+  - id: dv02hyp003p01-os
+    site: mobile
+    in: dv02hyp003p01
+    model: KIOXIA XG6 1 TB NVMe SSD (KXG60ZNV1T02)
+    class: ssd
+    role: OS disk
+    in_service: '2026-12-05'
+    status: in service
+    notes: "15,452 power-on hours, 11% of its rated wear used: bought used (discovery, 2026-12-06)"
+  - id: dv02hyp003p01-data
+    site: mobile
+    in: dv02hyp003p01
+    model: Inland 1 TB SATA SSD
+    class: ssd
+    role: Data disk
+    in_service: '2026-12-05'
+    status: in service
+    notes: "Reports 0 power-on hours, so its hours cannot be read (discovery, 2026-12-06)"
+  - id: '`dv02hyp004p01`'
+    site: mobile
+    model: '[Dell OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/)'
+    class: compute
+    role: Hypervisor, test bench
+    manufactured: '2019'
+    manufactured_approx: true
+    in_service: '2026-12-05'
+    status: in service
+    notes: "Board revision A02, a later one than `dv02hyp002p02`'s (discovery, 2026-12-06)"
+  - id: dv02hyp004p01-os
+    site: mobile
+    in: dv02hyp004p01
+    model: SK hynix 1 TB NVMe SSD (HFS001TDE9X081N)
+    class: ssd
+    role: OS disk
+    in_service: '2026-12-05'
+    status: in service
+    notes: "89 power-on hours: new (discovery, 2026-12-06)"
+  - id: dv02hyp004p01-data
+    site: mobile
+    in: dv02hyp004p01
+    model: Inland 1 TB SATA SSD
+    class: ssd
+    role: Data disk
+    in_service: '2026-12-05'
+    status: in service
+    notes: "Reports 0 power-on hours, so its hours cannot be read (discovery, 2026-12-06)"
   - id: '`dv02rpi001p01`'
     site: mobile
     model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
@@ -120,7 +212,10 @@ units:
     model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
     class: single_board
     role: Pi bank
+    manufactured: '2021'
+    manufactured_approx: true
     status: in service
+    notes: "8 GB, board revision 1.4 (code d03114), made 2020–21 (discovery, 2026-12-06)"
   - id: '`dv02rpi003p01`'
     site: mobile
     model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
@@ -143,7 +238,7 @@ units:
     condition: used
     manufactured: '2000-04'
     status: legacy
-    notes: Bought used; date decoded from its serial number on 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))
+    notes: "Bought used; date decoded from its serial number on 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))"
   - id: home-ups-2
     site: home
     model: APC SU1400RM2U
@@ -152,7 +247,7 @@ units:
     condition: used
     manufactured: '2001-09'
     status: legacy
-    notes: Bought used; date decoded from its serial number on 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))
+    notes: "Bought used; date decoded from its serial number on 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))"
   - id: home-ups-1-battery
     site: home
     in: home-ups-1
@@ -178,7 +273,7 @@ units:
     role: Access switch, temporary
     in_service: '2026-12-06'
     status: legacy
-    notes: Unmanaged cold spare, put in when the UniFi switch failed ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/)); to be replaced by a managed switch
+    notes: "Unmanaged cold spare, put in when the UniFi switch failed ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/)); to be replaced by a managed switch"
   - id: home-router
     site: home
     model: Not yet recorded
@@ -198,7 +293,7 @@ units:
     class: hdd
     role: Second disk
     status: legacy
-    notes: Very old; details to come
+    notes: "Very old; details to come"
   - id: home-hypervisor
     site: home
     model: Not yet recorded
@@ -213,4 +308,4 @@ units:
     class: network
     role: Access switch
     status: retired
-    notes: Failed 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))
+    notes: "Failed 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))"
