@@ -32,7 +32,8 @@ Serial numbers and service tags are deliberately not published here.
 | [Raspberry Pi 4 Model B](compute/raspberry-pi-4/) | Pi bank | 4 | `dv02rpi001p01` to `dv02rpi004p01` | `gi1/0/3`, `gi1/0/5`, `gi1/0/14` |
 
 The full switch port map is on the [SG2218](network/tp-link-sg2218/#port-map) page. Each unit's
-age, and when it is due for replacement, is in the [Hardware Register](register/).
+age, and when it is due for replacement, is in the [Hardware Register](register/). Each microSD
+card, by the ID written on it, is in the [MicroSD Registry](microsd-registry/).
 
 ---
 

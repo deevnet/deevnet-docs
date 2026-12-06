@@ -236,6 +236,15 @@ units:
     manufactured_approx: true
     status: in service
     notes: "8 GB, board revision 1.4 (code d03114), made 2020–21 (discovery, 2026-12-06)"
+  - id: '`dv02rpi003p02`'
+    site: mobile
+    model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
+    class: single_board
+    role: Pi bank
+    manufactured: '2021'
+    manufactured_approx: true
+    status: in service
+    notes: "The original Pi Builder, in slot 3 since 2026-12-06. 8 GB, board revision 1.4 (code d03114); made 2020–21 by its network address's maker prefix, shared with the other lab Pis. Held 1.8 GHz under full load with no undervoltage, but throttles at about 80 °C with no heatsink (2026-12-06)"
   - id: '`dv02rpi004p01`'
     site: mobile
     model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
