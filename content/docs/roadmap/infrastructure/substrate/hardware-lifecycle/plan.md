@@ -3,8 +3,8 @@ title: "Hardware Lifecycle: Project Plan"
 linkTitle: "Project Plan"
 weight: 5
 tasks_completed: 10
-tasks_in_progress: 2
-tasks_planned: 8
+tasks_in_progress: 3
+tasks_planned: 7
 ---
 
 # Hardware Lifecycle: Project Plan
@@ -165,7 +165,8 @@ The proposal's open questions, settled before the build.
   {{< added "2026-12-06" >}}
 - ✅ The `hardware-register` shortcode shows hours and signs of wear with the day read, flags
   untrustworthy counters, and applies the new due rules {{< added "2026-12-06" >}}
-- ⏳ A change record deploys the collector to the Builder and records its first run
+- 🔄 A change record deploys the collector to the Builder and records its first run
+  ([CHG-0114](/docs/changes/2026/0114-hardware-discovery/))
   {{< added "2026-12-06" >}}
 
 ## v2: Record by hand
