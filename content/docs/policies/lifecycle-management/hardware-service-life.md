@@ -1,9 +1,11 @@
 ---
-title: "Service Life"
+title: "Hardware Service Life"
+aliases:
+  - /docs/policies/lifecycle-management/service-life/
 weight: 3
 ---
 
-# Service Life
+# Hardware Service Life
 
 **Physical hardware wears out on a calendar, whether or not anything has failed, so every unit's age
 is tracked and its replacement is planned before it is due.** This is part of stage 4 of

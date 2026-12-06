@@ -1,7 +1,7 @@
 {{- /* The Hardware Register, drawn from data/hardware_register.yaml: one row per
        physical unit, with its two dates and when it is due for replacement.
        Due is the earlier of manufactured + its class's design life and
-       in service + its service life (content/docs/policies/lifecycle-management/service-life.md).
+       in service + its service life (content/docs/policies/lifecycle-management/hardware-service-life.md).
        Ages are as of the build.
   Usage: {{< hardware-register show="classes" >}}         the classes' lives
          {{< hardware-register site="home" >}}             units not retired

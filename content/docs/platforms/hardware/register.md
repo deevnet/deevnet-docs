@@ -6,7 +6,7 @@ weight: 3
 # Hardware Register
 
 Every physical unit Deevnet runs on, one row each: when it was made, when it went into service, and
-when it is due for replacement under [Service Life](/docs/policies/lifecycle-management/service-life/).
+when it is due for replacement under [Hardware Service Life](/docs/policies/lifecycle-management/hardware-service-life/).
 A unit is due at the earlier of its manufacture date plus its class's design life, and its
 in-service date plus its service life. Both dates matter because most units are bought refurbished
 or used. Parts with their own lifecycle, such as UPS batteries and drives, are listed beneath the
