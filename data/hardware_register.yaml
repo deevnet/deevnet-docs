@@ -1,0 +1,216 @@
+# The Hardware Register's rows: content/docs/platforms/hardware/register.md draws
+# them with {{< hardware-register >}}. One row per physical unit, never per model.
+# The policy is content/docs/policies/lifecycle-management/service-life.md.
+#
+# Dates are YYYY, YYYY-MM or YYYY-MM-DD; leave one out when it is not known.
+# Set manufactured_approx / in_service_approx when a date is estimated. A year
+# alone counts from 1 July, a year-month from its first day.
+# status: in service | legacy (in use, not yet Deevnet-built) | spare | retired
+# in: the id of the unit a part is installed in (a UPS battery, a drive), without
+#   backticks. The part keeps its own dates when it moves: in_service is when it
+#   first went into service here, not when it moved. Change `in`, and say where it
+#   came from in its notes.
+# condition: new | refurbished | used
+#
+# NO SERIAL NUMBERS: this repository is public. Decode a manufacture date from a
+# serial number, and record only the date.
+classes:
+  ups:
+    title: UPS
+    design_life: 12     # years from manufacture
+    service_life: 8     # years from in service
+  ups_battery:
+    title: UPS battery
+    design_life: 5
+    service_life: 4
+  ssd:
+    title: SSD
+    design_life: 8
+    service_life: 6
+  hdd:
+    title: Hard drive
+    design_life: 6
+    service_life: 5
+  network:
+    title: Network
+    design_life: 10
+    service_life: 7
+  compute:
+    title: Compute
+    design_life: 10
+    service_life: 6
+  single_board:
+    title: Single-board
+    design_life: 8
+    service_life: 6
+
+units:
+  # --- mobile ---
+  - id: '`dv02edg001p01`'
+    site: mobile
+    model: '[GL-iNet GL-AXT1800 Slate AX](/docs/platforms/hardware/network/gl-inet-slate-ax/)'
+    class: network
+    role: Edge router
+    status: in service
+  - id: '`dv02cor002p01`'
+    site: mobile
+    model: '[ZimaBoard 832](/docs/platforms/hardware/network/zimaboard-832/)'
+    class: single_board
+    role: Core router
+    status: in service
+  - id: '`dv02acc001p01`'
+    site: mobile
+    model: '[TP-Link Omada SG2218](/docs/platforms/hardware/network/tp-link-sg2218/)'
+    class: network
+    role: Access switch
+    status: in service
+  - id: '`dv02wap001p01`'
+    site: mobile
+    model: '[TP-Link Omada EAP650-Outdoor](/docs/platforms/hardware/network/tp-link-eap650-outdoor/)'
+    class: network
+    role: Wireless access point
+    status: in service
+  - id: '`dv00bld001p01`'
+    site: mobile
+    model: '[AOOSTAR N1 PRO](/docs/platforms/hardware/compute/aoostar-n1-pro/)'
+    class: compute
+    role: Builder
+    status: in service
+  - id: dv00bld001p01-disk
+    site: mobile
+    in: dv00bld001p01
+    model: 1 TB NVMe SSD (WD_BLACK SN770M)
+    class: ssd
+    role: System disk
+    status: in service
+  - id: '`dv02hyp001p01`'
+    site: mobile
+    model: '[Dell OptiPlex 7050 Micro](/docs/platforms/hardware/compute/dell-optiplex-7050-mff/)'
+    class: compute
+    role: Management hypervisor
+    status: in service
+  - id: dv02hyp001p01-os
+    site: mobile
+    in: dv02hyp001p01
+    model: 512 GB M.2 SATA SSD
+    class: ssd
+    role: OS disk
+    status: in service
+  - id: dv02hyp001p01-data
+    site: mobile
+    in: dv02hyp001p01
+    model: 2 TB SATA SSD
+    class: ssd
+    role: VM data disk
+    status: in service
+  - id: '`dv02hyp002p02`'
+    site: mobile
+    model: '[Dell OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/)'
+    class: compute
+    role: Tenant hypervisor
+    status: in service
+  - id: '`dv02rpi001p01`'
+    site: mobile
+    model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
+    class: single_board
+    role: Pi bank
+    status: in service
+  - id: '`dv02rpi002p01`'
+    site: mobile
+    model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
+    class: single_board
+    role: Pi bank
+    status: in service
+  - id: '`dv02rpi003p01`'
+    site: mobile
+    model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
+    class: single_board
+    role: Pi bank
+    status: in service
+  - id: '`dv02rpi004p01`'
+    site: mobile
+    model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
+    class: single_board
+    role: Pi bank
+    status: in service
+
+  # --- home: legacy, in use before the home site is built ---
+  - id: home-ups-1
+    site: home
+    model: APC SU700RM2U
+    class: ups
+    role: Rack UPS
+    condition: used
+    manufactured: '2000-04'
+    status: legacy
+    notes: Bought used; date decoded from its serial number on 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))
+  - id: home-ups-2
+    site: home
+    model: APC SU1400RM2U
+    class: ups
+    role: Rack UPS
+    condition: used
+    manufactured: '2001-09'
+    status: legacy
+    notes: Bought used; date decoded from its serial number on 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))
+  - id: home-ups-1-battery
+    site: home
+    in: home-ups-1
+    model: Replacement battery pack
+    class: ups_battery
+    role: UPS battery
+    condition: new
+    in_service: '2026-03-30'
+    status: legacy
+  - id: home-ups-2-battery
+    site: home
+    in: home-ups-2
+    model: Replacement battery pack
+    class: ups_battery
+    role: UPS battery
+    condition: new
+    in_service: '2025-12-21'
+    status: legacy
+  - id: home-switch-1
+    site: home
+    model: Netgear JGS524
+    class: network
+    role: Access switch, temporary
+    in_service: '2026-12-06'
+    status: legacy
+    notes: Unmanaged cold spare, put in when the UniFi switch failed ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/)); to be replaced by a managed switch
+  - id: home-router
+    site: home
+    model: Not yet recorded
+    class: network
+    role: Core router
+    status: legacy
+  - id: media-server
+    site: home
+    model: Not yet recorded
+    class: compute
+    role: Media server
+    status: legacy
+  - id: media-server-disk-2
+    site: home
+    in: media-server
+    model: 2 TB hard drive, not yet recorded
+    class: hdd
+    role: Second disk
+    status: legacy
+    notes: Very old; details to come
+  - id: home-hypervisor
+    site: home
+    model: Not yet recorded
+    class: compute
+    role: Hypervisor
+    status: legacy
+
+  # --- retired ---
+  - id: home-switch-unifi
+    site: home
+    model: Ubiquiti UniFi USW-24-G2
+    class: network
+    role: Access switch
+    status: retired
+    notes: Failed 2026-12-06 ([INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/))
