@@ -71,56 +71,71 @@
     {{- if $due -}}
       {{- $dueShown = $due.Format "2006-01" -}}{{- $key = $due.Format "2006-01-02" -}}
       {{- if $due.Before $now -}}{{- $badge = `<span class="status-badge inc-red">Overdue</span>` -}}{{- $state = "overdue" -}}
-      {{- else if $due.Before $soon -}}{{- $badge = `<span class="status-badge inc-orange">Due within a year</span>` -}}{{- $state = "soon" -}}
+      {{- else if $due.Before $soon -}}{{- $badge = `<span class="status-badge inc-orange" title="Due within a year">Due soon</span>` -}}{{- $state = "soon" -}}
       {{- else -}}{{- $badge = `<span class="status-badge inc-green">OK</span>` -}}{{- $state = "ok" -}}
       {{- end -}}
     {{- end -}}
     {{- if eq $u.status "retired" -}}{{- $badge = "Retired" -}}{{- end -}}
-    {{- $cells := slice $u.id $u.model $cl.title $u.role ($u.condition | default "—") $dates.manufactured.shown $age $dates.in_service.shown $dueShown $badge ($u.notes | default "") -}}
-    {{- $rows = $rows | append (dict "key" (printf "%s %s" $key $u.id) "id" (replace $u.id "`" "") "in" $in "state" $state "cells" $cells) -}}
+    {{- $meta := slice $u.model $u.role -}}{{- if ne (lower $u.role) (lower $cl.title) -}}{{- $meta = $meta | append $cl.title -}}{{- end -}}{{- with $u.condition -}}{{- $meta = $meta | append . -}}{{- end -}}
+    {{- $rows = $rows | append (dict "key" (printf "%s %s" $key $u.id) "id" (replace $u.id "`" "") "in" $in "state" $state
+          "unit" $u.id "meta" (delimit $meta " · ") "notes" ($u.notes | default "")
+          "made" $dates.manufactured.shown "age" $age "insvc" $dates.in_service.shown "due" $dueShown "badge" $badge) -}}
   {{- end -}}
 {{- end -}}
-{{- $heads := slice "Unit" "Model" "Class" "Role" "Condition" "Manufactured" "Age" "In service" "Due" "Status" "Notes" -}}
 {{- if not $rows -}}
   {{- .Page.RenderString (dict "display" "block") "*No units.*" -}}
 {{- else -}}
 {{- /* A unit, then the parts installed in it, each list in due order. A part
        whose unit is not in this table (another site, or retired) stands alone. */ -}}
 {{- $shownIds := slice -}}{{- range $rows -}}{{- $shownIds = $shownIds | append .id -}}{{- end -}}
-<div class="hw-register-wrap"><table class="hw-register">
-<thead><tr>{{ range $heads }}<th>{{ . }}</th>{{ end }}</tr></thead>
-<tbody>
+{{- $order := slice -}}
 {{- range $r := sort $rows "key" -}}
   {{- if or (eq $r.in "") (not (in $shownIds $r.in)) -}}
     {{- $parts := sort (where $rows "in" $r.id) "key" -}}
-<tr class="hw-unit">
-    {{- range $i, $c := $r.cells -}}
-<td>
-      {{- if and (eq $i 0) $parts -}}<button type="button" class="hw-toggle" aria-expanded="true" data-unit="{{ $r.id }}" title="Show or hide the parts inside">▾</button> {{ end -}}
-      {{- $.Page.RenderString (string $c) -}}
-      {{- if and (eq $i 0) $parts -}}
-        {{- /* Closed parts must not hide an alarm: say how many are overdue or due soon. */ -}}
-        {{- $late := len (where $parts "state" "overdue") -}}{{- $soonN := len (where $parts "state" "soon") -}}
-<span class="hw-count">{{ len $parts }} part{{ if gt (len $parts) 1 }}s{{ end }}
-        {{- if $late }} · <span class="hw-alarm">{{ $late }} overdue</span>{{ end -}}
-        {{- if $soonN }} · <span class="hw-soon">{{ $soonN }} due within a year</span>{{ end -}}
-</span>
-      {{- end -}}
-</td>
-    {{- end -}}
-</tr>
-    {{- range $p := $parts -}}
-<tr class="hw-part" data-in="{{ $r.id }}">
-      {{- range $c := $p.cells -}}<td>{{ $.Page.RenderString (string $c) }}</td>{{- end -}}
-</tr>
-    {{- end -}}
+    {{- $order = $order | append (dict "r" $r "part" false "parts" $parts) -}}
+    {{- range $parts -}}{{- $order = $order | append (dict "r" . "part" true "parts" slice) -}}{{- end -}}
   {{- end -}}
 {{- end -}}
-</tbody></table></div>
-{{- if not (.Page.Store.Get "hw-register-js") -}}
-{{- .Page.Store.Set "hw-register-js" true -}}
+{{- /* Three columns, status first, so nothing scrolls sideways and an overdue row is
+       the first thing seen. Model, role, class, condition and notes stack under the
+       unit's name. */ -}}
+<table class="hw-register">
+<thead><tr><th>Status</th><th>Unit</th><th>Dates</th></tr></thead>
+<tbody>
+{{- range $e := $order -}}
+  {{- $r := $e.r -}}
+<tr class="{{ if $e.part }}hw-part{{ else }}hw-unit{{ end }}"{{ if $e.part }} data-in="{{ $r.in }}"{{ end }}>
+<td class="hw-status">{{ $r.badge | safeHTML }}</td>
+<td class="hw-name">
+  {{- if $e.parts -}}<button type="button" class="hw-toggle" aria-expanded="true" data-unit="{{ $r.id }}" title="Show or hide the parts inside">▾</button> {{ end -}}
+  {{- $.Page.RenderString $r.unit -}}
+  {{- with $e.parts -}}
+    {{- /* Closed parts must not hide an alarm: say how many are overdue or due soon. */ -}}
+    {{- $late := len (where . "state" "overdue") -}}{{- $soonN := len (where . "state" "soon") -}}
+<span class="hw-count">{{ len . }} part{{ if gt (len .) 1 }}s{{ end }}
+    {{- if $late }} · <span class="hw-alarm">{{ $late }} overdue</span>{{ end -}}
+    {{- if $soonN }} · <span class="hw-soon">{{ $soonN }} due within a year</span>{{ end -}}
+</span>
+  {{- end -}}
+<div class="hw-meta">{{ $.Page.RenderString $r.meta }}</div>
+  {{- with $r.notes -}}<div class="hw-notes">{{ $.Page.RenderString . }}</div>{{- end -}}
+</td>
+<td class="hw-dates">
+  {{- /* Due first: it is what the status is about. A line with nothing known is left out. */ -}}
+  {{- if ne $r.due "—" }}<div class="hw-due">Due <span class="hw-nw">{{ $r.due }}</span></div>{{ end -}}
+  {{- if ne $r.made "—" }}<div>Made <span class="hw-nw">{{ $r.made }}</span>{{ if ne $r.age "—" }}<span class="hw-meta hw-nw"> · {{ $r.age }}</span>{{ end }}</div>{{ end -}}
+  {{- if ne $r.insvc "—" }}<div>In service <span class="hw-nw">{{ $r.insvc }}</span></div>{{ end -}}
+  {{- if and (eq $r.due "—") (eq $r.made "—") (eq $r.insvc "—") }}—{{ end -}}
+</td>
+</tr>
+{{- end -}}
+</tbody></table>
+{{- /* Emitted with each table: a page-level "already emitted" flag survives
+       hugo server's rebuilds and drops the script. The script guards itself. */ -}}
 <script>
 (function () {
+  if (window.hwRegisterInit) return;
+  window.hwRegisterInit = true;
   // Parts start closed. Without this script they stay open, so nothing is ever hidden.
   function init() {
     document.querySelectorAll(".hw-register .hw-toggle").forEach(function (b) {
@@ -137,6 +152,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
 </script>
-{{- end -}}
 {{- end -}}
 {{- end -}}
