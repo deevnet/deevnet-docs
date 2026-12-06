@@ -69,7 +69,7 @@ Reach these by SSH as `a_autoprov`.
 | Host | By name | By IP | What it is |
 |---|---|---|---|
 | Builder (roaming) | `dv00bld001p01.mobile.deevnet.net` | `10.20.99.95` | Control node: Ansible and the artifact server. Also holds the stopped cold-spare Omada controller. |
-| SDR Pi | `dv02rpi001p01.mobile.deevnet.net` (also `sdr.`) | `10.20.30.11` | IoT; no HTTP answered on 2026-09-11 |
+| SDR Pi | `dv00rpi001p02.mobile.deevnet.net` (also `sdr.`) | `10.20.30.15` | IoT; no HTTP answered on 2026-09-11 |
 | Bell gateway | `ma-bell-gw-01.mabell.mobile.deevnet.net` | `10.20.30.25`, reserved by its tenant | IoT (ESP32); the `mabell` tenant's device |
 
 ## Documentation and code

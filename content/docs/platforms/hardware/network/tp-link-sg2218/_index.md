@@ -57,7 +57,7 @@ The authority is the switch's `switch_ports` in the inventory
 | `gi1/0/5` | Access | 30 | `dv02rpi004p01` |
 | `gi1/0/6` to `gi1/0/12` | Undeclared | VLAN 1, not routed | — |
 | `gi1/0/13` | Trunk | native 99; 50, 51 | [Tenant hypervisor](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/) |
-| `gi1/0/14` | Access | 30 | `dv02rpi001p01` |
+| `gi1/0/14` | Access | 30 | `dv02rpi001p01`; the SDR Pi, `dv00rpi001p02`, for now |
 | `gi1/0/15` | Trunk | native 99; 25, 35 | [Management hypervisor](/docs/platforms/hardware/compute/dell-optiplex-7050-mff/) |
 | `gi1/0/16` | Access | 99 | [Builder](/docs/platforms/hardware/compute/aoostar-n1-pro/) |
 
