@@ -6,7 +6,7 @@ title: "Self-Updating Hardware Register"
 
 | | |
 |---|---|
-| **Status** | Proposal, not decided and not built |
+| **Status** | Accepted (2026-12-06). Planned as [Hardware Lifecycle](/docs/roadmap/infrastructure/substrate/hardware-lifecycle/), whose [plan](/docs/roadmap/infrastructure/substrate/hardware-lifecycle/plan/) holds the versions. In planning, the Omada devices' hardware versions moved from v2 to Later |
 | **Date** | 2026-12-06 |
 | **Where** | `make discover` in `ansible-collection-deevnet.mgmt`, run from the Builder; the register's data in `deevnet-docs` |
 | **Would extend** | [Hardware Register](/docs/platforms/hardware/register/), [Hardware Service Life](/docs/policies/lifecycle-management/hardware-service-life/), [Discovery](/docs/policies/lifecycle-management/discovery/), [Substrate Job Runner](/docs/architecture/proposals/substrate-job-runner/) (proposal) |
