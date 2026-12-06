@@ -236,18 +236,36 @@ units:
     manufactured_approx: true
     status: in service
     notes: "8 GB, board revision 1.4 (code d03114), made 2020–21 (discovery, 2026-12-06)"
-  - id: '`dv02rpi003p01`'
-    site: mobile
-    model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
-    class: single_board
-    role: Pi bank
-    status: in service
   - id: '`dv02rpi004p01`'
     site: mobile
     model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
     class: single_board
     role: Pi bank
     status: in service
+
+  # --- home: factory-built, for a first-party tenant (ADR-0057) ---
+  - id: '`dv02rpi003p01`'
+    site: home
+    model: '[Raspberry Pi 4 Model B](/docs/platforms/hardware/compute/raspberry-pi-4/)'
+    class: single_board
+    role: EdS backend (production)
+    manufactured: '2023'
+    manufactured_approx: true
+    in_service: '2025-12'
+    in_service_approx: true
+    status: in service
+    notes: "Runs as `eds-backend`, the EdS tenant's backend at home; it graduated from the mobile site's Pi bank. 8 GB, board revision 1.4 (code d03114). Made: the owner's estimate. In service: its first record in the inventory, 2025-12-22, and possibly earlier. Read with the factory's maintenance key ([ADR-0057](/docs/architecture/decisions/tenant-model/0057-factory-maintains-first-party-tenants/)), 2026-12-06"
+  - id: dv02rpi003p01-card
+    site: home
+    in: dv02rpi003p01
+    model: 32 GB microSD card
+    class: microsd
+    role: System card
+    condition: new
+    manufactured: '2025-10'
+    in_service: '2026-10-26'
+    status: in service
+    notes: "Made date read from the card itself. In service the day it was flashed, by the files the image put on it"
 
   # --- home: legacy, in use before the home site is built ---
   - id: home-ups-1
