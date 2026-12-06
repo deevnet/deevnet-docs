@@ -1,0 +1,132 @@
+# Written by hardware discovery (deevnet.mgmt playbooks/discover.yml, ADR-0056).
+# Do not edit by hand: the next run rewrites it. The Hardware Register joins
+# each drive here to its row in hardware_register.yaml by `drive:`.
+#
+# A drive's id is a keyed hash of its model and serial number. No serial number
+# is ever written here.
+
+boards:
+  dv00bld001p01:
+    bios_date: 04/18/2025
+    board: N1 PRO
+    model: N1 PRO
+    vendor: TianBei
+  dv02hyp001p01:
+    bios_date: 09/18/2023
+    board: 0D24M8
+    model: OptiPlex 7050
+    revision: A01
+    vendor: Dell Inc.
+  dv02hyp002p02:
+    bios_date: 09/03/2024
+    board: 0KYJ8C
+    model: OptiPlex 7060
+    revision: A00
+    vendor: Dell Inc.
+  dv02hyp003p01:
+    bios_date: 09/03/2024
+    board: 0KYJ8C
+    model: OptiPlex 7060
+    revision: A02
+    vendor: Dell Inc.
+  dv02hyp004p01:
+    bios_date: 09/03/2024
+    board: 0KYJ8C
+    model: OptiPlex 7060
+    revision: A02
+    vendor: Dell Inc.
+  dv02rpi002p01:
+    model: Raspberry Pi 4 Model B Rev 1.4
+    revision: d03114
+    vendor: Raspberry Pi
+drives:
+  d-2cb2d6a801:
+    device: /dev/nvme0n1
+    endurance_used: 0
+    host: dv02hyp004p01
+    hours: 94
+    kind: ssd
+    model: SKHynix_HFS001TDE9X081N
+    read: '2026-12-06'
+    trusted: true
+    wear_due: false
+  d-5a4ecd360c:
+    device: /dev/sda
+    host: dv02hyp003p01
+    hours: 0
+    kind: ssd
+    model: Inland SATA SSD
+    note: Reports no power-on hours, so its counters cannot be trusted
+    read: '2026-12-06'
+    trusted: false
+    wear_due: false
+  d-70d266688b:
+    device: /dev/sda
+    endurance_used: 0
+    host: dv02hyp002p02
+    hours: 8034
+    kind: ssd
+    model: CT2000BX500SSD1
+    read: '2026-12-06'
+    trusted: true
+    wear_due: false
+  d-74639199c7:
+    device: /dev/sdb
+    endurance_used: 10
+    host: dv02hyp001p01
+    hours: 36415
+    kind: ssd
+    model: SAMSUNG SSD PM871b M.2 2280 512GB
+    read: '2026-12-06'
+    trusted: true
+    wear_due: false
+  d-7ce00f3603:
+    device: /dev/sda
+    host: dv02hyp004p01
+    hours: 0
+    kind: ssd
+    model: Inland SATA SSD
+    note: Reports no power-on hours, so its counters cannot be trusted
+    read: '2026-12-06'
+    trusted: false
+    wear_due: false
+  d-91167cbebf:
+    device: /dev/nvme0n1
+    endurance_used: 0
+    host: dv00bld001p01
+    hours: 2994
+    kind: ssd
+    model: WD_BLACK SN770M 1TB
+    read: '2026-12-06'
+    trusted: true
+    wear_due: false
+  d-a591d62114:
+    device: /dev/nvme0n1
+    endurance_used: 11
+    host: dv02hyp003p01
+    hours: 15456
+    kind: ssd
+    model: KXG60ZNV1T02 KIOXIA
+    read: '2026-12-06'
+    trusted: true
+    wear_due: false
+  d-b328d33368:
+    device: /dev/sda
+    endurance_used: 1
+    host: dv02hyp001p01
+    hours: 9095
+    kind: ssd
+    model: CT2000BX500SSD1
+    read: '2026-12-06'
+    trusted: true
+    wear_due: false
+  d-f2f94cfa54:
+    device: /dev/sdb
+    endurance_used: 1
+    host: dv02hyp002p02
+    hours: 48816
+    kind: ssd
+    model: SK hynix SC311 SATA 512GB
+    read: '2026-12-06'
+    trusted: true
+    wear_due: false
