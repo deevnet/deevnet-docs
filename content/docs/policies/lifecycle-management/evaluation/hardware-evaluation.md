@@ -45,12 +45,6 @@ was done and what was seen. How the columns work is in [Evaluation](/docs/polici
 | H10 | **Role minimums** | Required | It meets every minimum its role's page states: ports, NICs, RAM, storage | Compare the spec sheet and the running system with the role page |
 | H11 | **Longevity** | Required | The vendor has shipped a firmware update in the last **24 months**, and the model can still be bought or a spare is held | The vendor's download page, and a retailer or the spares shelf |
 
-**Where these came from.** H4 is [INC-0004](/docs/incidents/2026/0004-core-router-lost/), a Realtek
-NIC that timed out in service. H2 and H3 are the switch and AP, which have no console and are
-recovered by factory reset ([Resiliency](/docs/policies/risk-management/resiliency/)). H6 is the
-AP's firmware chain, one step of which could not be undone
-([CHG-0005](/docs/changes/2026/0005-wireless-ap-firmware-and-adoption/)).
-
 ---
 
 ## Process

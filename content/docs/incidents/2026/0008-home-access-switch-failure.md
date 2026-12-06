@@ -172,7 +172,7 @@ Worth recording, because some of it will not stay true:
 | 8 | Before home gets VLANs: record its switch port assignments, back up the switch configuration, keep a managed cold spare that can take that configuration, and rehearse the swap | home; the runbook | {{< action-status "Open" >}} |
 | 9 | Keep the recovery documentation readable with the network down: an offline copy at home | the docs | {{< action-status "Open" >}} |
 | 10 | UPS telemetry and power-event alerts, over USB with Network UPS Tools (NUT) into VictoriaMetrics and the alerting already in place, and a graceful shutdown of the Proxmox hosts on low battery | observability, home | {{< action-status "Open" >}} |
-| 11 | Bring physical infrastructure into lifecycle management: UPS units, switches and power supplies recorded with their age, and replaced on a plan rather than on failure | lifecycle | {{< action-status "In Progress" >}} the [Hardware Register](/docs/platforms/hardware/register/) and the [Service Life](/docs/policies/lifecycle-management/service-life/) policy; unit dates still to fill in |
+| 11 | Bring physical infrastructure into lifecycle management: UPS units, switches and power supplies recorded with their age, and replaced on a plan rather than on failure | lifecycle | {{< action-status "In Progress" >}} the [Hardware Register](/docs/platforms/hardware/register/) and the [Hardware Service Life](/docs/policies/lifecycle-management/hardware-service-life/) policy; unit dates still to fill in |
 
 ## Follow-ups
 

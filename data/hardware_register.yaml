@@ -1,6 +1,6 @@
 # The Hardware Register's rows: content/docs/platforms/hardware/register.md draws
 # them with {{< hardware-register >}}. One row per physical unit, never per model.
-# The policy is content/docs/policies/lifecycle-management/service-life.md.
+# The policy is content/docs/policies/lifecycle-management/hardware-service-life.md.
 #
 # Dates are YYYY, YYYY-MM or YYYY-MM-DD; leave one out when it is not known.
 # Set manufactured_approx / in_service_approx when a date is estimated. A year

@@ -1,19 +1,17 @@
 ---
-title: "Service Life"
+title: "Hardware Service Life"
+aliases:
+  - /docs/policies/lifecycle-management/service-life/
 weight: 3
 ---
 
-# Service Life
+# Hardware Service Life
 
 **Physical hardware wears out on a calendar, whether or not anything has failed, so every unit's age
 is tracked and its replacement is planned before it is due.** This is part of stage 4 of
 [Lifecycle Management](/docs/policies/lifecycle-management/): discovery watches software for
 releases and end of life, and this page does the same for hardware's age. The record is the
 [Hardware Register](/docs/platforms/hardware/register/).
-
-[INC-0008](/docs/incidents/2026/0008-home-access-switch-failure/) is why this exists. A switch
-failed at a site whose UPS units were 25 and 26 years old, after two earlier power-side failures
-there, and nothing had recorded the age of any of it.
 
 ---
 
