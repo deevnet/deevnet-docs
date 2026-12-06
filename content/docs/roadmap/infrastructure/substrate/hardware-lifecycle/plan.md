@@ -2,9 +2,9 @@
 title: "Hardware Lifecycle: Project Plan"
 linkTitle: "Project Plan"
 weight: 5
-tasks_completed: 17
+tasks_completed: 18
 tasks_in_progress: 0
-tasks_planned: 3
+tasks_planned: 2
 ---
 
 # Hardware Lifecycle: Project Plan
@@ -173,5 +173,9 @@ The proposal's open questions, settled before the build.
 
 - ⏳ Run a self-test on both home UPS units and record each battery's date and result
   {{< added "2026-12-06" >}}
-- ⏳ Add the production Pis (tenant backends) and their cards to the register, with install dates
+- ✅ Add the production Pis (tenant backends) and their cards to the register, with install dates
   {{< added "2026-12-06" >}}
+
+  Done 2026-12-06: the one production Pi, EdS's `eds-backend` (`dv02rpi003p01`, moved from the
+  Pi bank to home), and its card, read with the factory's maintenance key
+  ([ADR-0057](/docs/architecture/decisions/tenant-model/0057-factory-maintains-first-party-tenants/)).
