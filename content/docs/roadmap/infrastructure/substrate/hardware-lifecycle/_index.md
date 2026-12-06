@@ -15,13 +15,16 @@ waypoints:
     date: "2026-12-06"
   - title: "The site's software scan also reads every drive's wear counters and board revision, writing no serial numbers"
     added: "2026-12-06"
-    status: planned
+    status: done
+    date: "2026-12-06"
   - title: "The hardware scan proposes updates to the register itself when a drive is added, removed, moved or becomes due"
     added: "2026-12-06"
-    status: planned
+    status: done
+    date: "2026-12-06"
   - title: "SSDs, hard drives and UPS batteries become due on their own signs of wear, not only their age"
     added: "2026-12-06"
-    status: planned
+    status: done
+    date: "2026-12-06"
   - title: "Hardware lifecycle v2 done: each drive, UPS battery and production Pi's card is tracked by how worn it is, not only how old"
     added: "2026-12-06"
     milestone: true

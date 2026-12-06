@@ -10,7 +10,7 @@ weight: -114
 | **Date** | 2026-12-06 |
 | **Change type** | Deployment |
 | **Classification** | Routine |
-| **Status** | **In Progress.** Opened 2026-12-06; steps 1–5 done 20:15–20:25 UTC. Waiting on discovery's pull request, [docs#588](https://github.com/deevnet/deevnet-docs/pull/588), to merge |
+| **Status** | **Complete, 2026-12-06.** Discovery's first pull request, [docs#588](https://github.com/deevnet/deevnet-docs/pull/588), merged, and a second run at 20:21 UTC opened none |
 | **Window** | A few minutes, operator at the Builder. No outage: one package installed, and a read-only discovery run |
 | **Site** | mobile |
 | **Systems** | `dv00bld001p01` (smartmontools installed; discovery runs here). Read only: `dv02hyp001p01`, `dv02hyp002p02`, `dv02hyp003p01`, `dv02hyp004p01`, the Pis |
@@ -69,6 +69,7 @@ numbers.
 | 3. The pull request | `data/hardware_observed.yaml`, new, and one proposed register row: the Builder's disk, whose row had no ID yet. The eight hypervisor drives matched their rows. The site builds with it |
 | 4. Serial numbers | The 18 serial numbers of the drives and boards read, gathered fresh into memory, found in none of the run's four files, the pull request's two files, or its title and body |
 | 5. The Builder's disk | Its existing row given `drive: d-91167cbebf` in the pull request, and the proposed duplicate removed |
+| 6. A second run, 20:21–20:22 UTC, after docs#588 merged | The same 9 drives and 6 boards, the same three Pis unreachable: "nothing that matters changed; no pull request" |
 
 What the register now reads, for the drives with trusted counters:
 
@@ -97,19 +98,22 @@ request. The rest only reads.
 - [x] Step 1: smartmontools on `dv00bld001p01`
 - [x] Step 2: `make discover` run, and its pull request opened
 - [x] Step 4: no serial number in any file the run wrote, or in the pull request
-- [ ] Discovery's pull request merged, and the Builder's disk linked to its row
-- [ ] A second `make discover`, after the merge, opens no pull request
+- [x] Discovery's pull request merged, and the Builder's disk linked to its row
+- [x] A second `make discover`, after the merge, opens no pull request
 
 ## Outcome
 
-To be recorded.
+**Hardware discovery is in service.** Each `make discover` now reads every reachable drive's hours
+and wear and each physical host's board, and the [Hardware Register](/docs/platforms/hardware/register/)
+shows them beside each drive's dates. It opens a pull request only when something that matters
+changes: it opened one on its first run, and none on the second. No serial number reached any
+file. No drive is due on its wear; the most worn is `dv02hyp003p01`'s OS disk, at 11%.
 
 ## Follow-ups
 
-- **Run discovery again only after docs#588 merges.** Until then, `origin/main` has no
-  `hardware_observed.yaml`, so a run rebuilds the `hardware-discovery` branch from main and
-  force-pushes it, dropping the hand commit that linked the Builder's disk. Discovery should build
-  on its open pull request's branch instead.
+- **Discovery rebuilds its branch from main on every run.** While one of its pull requests is open,
+  a second run force-pushes over it, and drops any hand edit made there (as the Builder's disk link
+  was). It should build on its open pull request's branch instead.
 - **A first read lists every drive as new**, even those whose rows already name them, and a drive
   whose host already has an unlinked row of the same kind is proposed as a new row, as the
   Builder's disk was. Discovery could say "first read" for a linked drive, and offer the existing
