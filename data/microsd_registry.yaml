@@ -62,9 +62,14 @@ cards:
     status: unknown
     updated: "2026-12-06"
   - id: "06"
-    contents: Pi HAT SDR
-    status: unknown
-    updated: "2026-12-06"
+    manufacturer: SanDisk Ultra PLUS (V10, A1)
+    capacity: 128 GB
+    contents: "The CaribouLite SDR system, on Raspberry Pi OS Lite 2025-11-24"
+    purpose: "Pi HAT SDR: the [CaribouLite SDR](/docs/completed/cariboulite-sdr/)"
+    device: "`dv00rpi001p02`, the SDR Pi (`sdr`)"
+    status: deployed
+    updated: "2026-12-07"
+    notes: "Running in the SDR Pi, checked 2026-12-06: the HAT detected, about 3.6 GB used. User `pisdr`, with the factory's maintenance key added 2026-12-06; no automation account"
   - id: "07"
     capacity: 32 GB
     contents: Blank (FAT32)
@@ -72,12 +77,14 @@ cards:
     updated: "2026-12-07"
     notes: New; never used
   - id: "08"
+    manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
     notes: Wiped 2026-12-07. Held the CaribouLite SDR image used for the on-air check on 2026-01-15; its spectrum captures were kept
   - id: "09"
+    manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
