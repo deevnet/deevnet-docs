@@ -62,9 +62,13 @@ cards:
     updated: "2026-12-07"
     notes: The Pi Builder until about December 2025, when the build server moved to dedicated hardware (an AOOSTAR N1 PRO); a scratch server for experiments since, and still is. Last booted in June 2026 before the card sort. Booted 447 times
   - id: "05"
-    contents: EdS Prod v2
-    status: unknown
-    updated: "2026-12-06"
+    capacity: 32 GB
+    contents: "EdS's `eds-pi-backend` system (hostname `eds-backend`), on the factory's `pi-backend` base and Raspberry Pi OS Lite 2025-11-24"
+    purpose: EdS Prod v2, EdS's production backend
+    device: "`dv01rpi001p01`, at home"
+    status: deployed
+    updated: "2026-12-07"
+    notes: "In production since 2026-10-26; its age and due date are in the [Hardware Register](/docs/platforms/hardware/register/) as `dv01rpi001p01-card`. Read in the card reader 2026-12-07, then returned. A tenant's card: it holds EdS's settings and credentials, so it is wiped, not just set aside, when it is retired"
   - id: "06"
     manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB

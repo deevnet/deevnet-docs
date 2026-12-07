@@ -38,7 +38,7 @@ hardware projects.
 | `dv02rpi001p01` | `gi1/0/14`, access, VLAN 30 | |
 | `dv00rpi001p02` | `gi1/0/14` for now, access, VLAN 30 | The `sdr` host, with the [CaribouLite SDR](/docs/completed/cariboulite-sdr/) HAT. `dv00`: it belongs to no site, and plugs in at mobile or home |
 | `dv02rpi002p01` | `gi1/0/3`, access, VLAN 30 | |
-| `dv02rpi003p02` | `gi1/0/11`, access, VLAN 30 | The original Pi Builder, in slot 3 since 2026-12-06. `dv02rpi003p01` moved home as EdS's backend |
+| `dv02rpi003p02` | `gi1/0/11`, access, VLAN 30 | The original Pi Builder, in slot 3 since 2026-12-06. `dv02rpi003p01` moved home as EdS's backend, `dv01rpi001p01` |
 | `dv02rpi004p01` | `gi1/0/5`, access, VLAN 30 | |
 
 How the bank is used is the [Raspberry Pi](/docs/platforms/tenant-compute/raspberry-pi/) page and
