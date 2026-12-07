@@ -4,17 +4,26 @@
   {{< microsd-registry >}}         the cards: one line each, the rest opening beneath
   {{< microsd-registry legend >}}  the statuses, as the pills the grid uses
   {{< microsd-registry next >}}    the next ID to assign, worked out from the highest
-  {{< microsd-registry cases >}}   each storage case: slots, cards in it, slots free
+  {{< microsd-registry cases >}}   each storage case: slots, cards, free, and a map of
+                                   its slots (lid, then base), naming each slot's card
 
   Fails the build on a malformed or duplicate ID, an unknown status, a bad date, an
-  unknown case, a card with both a device and a case, or a case over its slots.
+  unknown case, a card with both a device and a case, a slot without a case or
+  outside its case, two cards in one slot, or a case over its slots.
 */ -}}
 {{- $d := site.Data.microsd_registry -}}
 {{- $keys := slice -}}
 {{- range $d.statuses }}{{ $keys = $keys | append .key }}{{ end -}}
 {{- $caseIDs := slice -}}
-{{- range $d.cases }}{{ $caseIDs = $caseIDs | append .id }}{{ end -}}
+{{- $size := dict -}}
+{{- range $d.cases -}}
+  {{- $caseIDs = $caseIDs | append .id -}}
+  {{- if not (and .rows .columns) }}{{ errorf "microsd-registry: storage case %s needs rows and columns" .id }}{{ end -}}
+  {{- if gt (int (.lid_rows | default 0)) (int .rows) }}{{ errorf "microsd-registry: storage case %s has more lid rows than rows" .id }}{{ end -}}
+  {{- $size = merge $size (dict .id (mul (int .rows) (int .columns))) -}}
+{{- end -}}
 {{- $inCase := dict -}}
+{{- $inSlot := dict -}}
 {{- $seen := dict -}}
 {{- $max := 0 -}}
 {{- range $d.cards -}}
@@ -30,13 +39,21 @@
     {{- $inCase = merge $inCase (dict . (add (index $inCase . | default 0) 1)) -}}
   {{- end -}}
   {{- if and .case .device }}{{ errorf "microsd-registry: card %s has both a device and a case" $id }}{{ end -}}
+  {{- if .slot -}}
+    {{- if not .case }}{{ errorf "microsd-registry: card %s has a slot but no case" $id }}{{ end -}}
+    {{- $n := int .slot -}}
+    {{- if or (lt $n 1) (gt $n (index $size .case | default 0)) }}{{ errorf "microsd-registry: card %s's slot %v is outside case %s" $id .slot .case }}{{ end -}}
+    {{- $k := printf "%s/%d" .case $n -}}
+    {{- with index $inSlot $k }}{{ errorf "microsd-registry: cards %s and %s share a slot" . $id }}{{ end -}}
+    {{- $inSlot = merge $inSlot (dict $k $id) -}}
+  {{- end -}}
   {{- if findRE `^[0-9A-F]{2}$` $id -}}
     {{- $n := int (printf "0x%s" $id) -}}
     {{- if gt $n $max }}{{ $max = $n }}{{ end -}}
   {{- end -}}
 {{- end -}}
 {{- range $d.cases -}}
-  {{- if gt (index $inCase .id | default 0) (int .slots) }}{{ errorf "microsd-registry: storage case %s holds %d cards but has %d slots" .id (index $inCase .id) .slots }}{{ end -}}
+  {{- if gt (index $inCase .id | default 0) (index $size .id) }}{{ errorf "microsd-registry: storage case %s holds %d cards but has %d slots" .id (index $inCase .id) (index $size .id) }}{{ end -}}
 {{- end -}}
 {{- $mode := .Get 0 | default "cards" -}}
 
@@ -48,9 +65,39 @@
 <tbody>
 {{- range $d.cases }}
 {{- $used := index $inCase .id | default 0 }}
-<tr><td><code>{{ .id }}</code></td><td>{{ .slots }}</td><td>{{ $used }}</td><td>{{ sub (int .slots) $used }}</td></tr>
+<tr><td><code>{{ .id }}</code></td><td>{{ index $size .id }}</td><td>{{ $used }}</td><td>{{ sub (index $size .id) $used }}</td></tr>
 {{- end }}
 </tbody></table>
+{{- range $d.cases }}
+{{- $c := . }}
+{{- $cols := int .columns }}
+{{- $lid := int (.lid_rows | default 0) }}
+{{- $placed := 0 }}{{ range $k, $v := $inSlot }}{{ if hasPrefix $k (printf "%s/" $c.id) }}{{ $placed = add $placed 1 }}{{ end }}{{ end }}
+<div class="msdr-case">
+{{- range $half := slice "Lid" "Base" }}
+{{- $from := cond (eq $half "Lid") 0 $lid }}
+{{- $to := cond (eq $half "Lid") $lid (int $c.rows) }}
+{{- if lt $from $to }}
+<div class="msdr-half"><div class="msdr-half-name"><code>{{ $c.id }}</code> {{ lower $half }}</div>
+<table class="msdr-slots"><tbody>
+{{- range $r := seq $from (sub $to 1) }}
+<tr>
+{{- range $col := seq 1 $cols }}
+{{- $n := add (mul $r $cols) $col }}
+{{- $card := index $inSlot (printf "%s/%d" $c.id $n) }}
+<td class="{{ if $card }}msdr-filled{{ end }}"><span class="msdr-slotno">{{ printf "%02d" $n }}</span>{{ with $card }}<code>{{ . }}</code>{{ end }}</td>
+{{- end }}
+</tr>
+{{- end }}
+</tbody></table></div>
+{{- end }}
+{{- end }}
+</div>
+{{- $loose := sub (index $inCase .id | default 0) $placed }}
+{{- if gt $loose 0 }}
+<p class="msdr-loose">{{ $loose }} card{{ if ne $loose 1 }}s{{ end }} in <code>{{ .id }}</code> {{ if ne $loose 1 }}have{{ else }}has{{ end }} no slot recorded.</p>
+{{- end }}
+{{- end }}
 {{- else if eq $mode "legend" -}}
 <table class="msdr-legend">
 <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
@@ -67,13 +114,15 @@
 {{- $id := printf "%v" .id -}}
 {{- $holds := .purpose | default .contents | default "" -}}
 {{- $where := .device | default "" -}}
-{{- with .case }}{{ $where = printf "Storage case `%s`" . }}{{ end -}}
+{{- $whereShort := $where -}}
+{{- with .case }}{{ $where = printf "Storage case `%s`" . }}{{ $whereShort = printf "`%s`" . }}{{ end -}}
+{{- if .slot }}{{ $where = printf "%s, slot %02d" $where (int .slot) }}{{ $whereShort = printf "%s, slot %02d" $whereShort (int .slot) }}{{ else if .case }}{{ $whereShort = $where }}{{ end -}}
 <tr class="msdr-row">
 <td class="msdr-id"><button type="button" class="msdr-toggle" aria-expanded="true" data-card="{{ $id }}" title="Show or hide this card's details">▾</button><code>{{ $id }}</code></td>
 <td class="msdr-st"><span class="status-badge msdr-{{ .status }}">{{ .status }}</span></td>
 <td class="msdr-cap">{{ .capacity | default "—" }}</td>
 <td class="msdr-cut" title="{{ $holds | plainify }}">{{ with $holds }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
-<td class="msdr-cut msdr-dev">{{ with $where }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
+<td class="msdr-cut msdr-dev">{{ with $whereShort }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
 <td class="msdr-upd">{{ .updated }}</td>
 </tr>
 <tr class="msdr-detail" data-card="{{ $id }}"><td colspan="6"><dl>

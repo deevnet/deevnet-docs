@@ -8,8 +8,12 @@
 # updated: YYYY-MM-DD, changed with every change to the row.
 # device: where the card runs. case: the storage case it is kept in, one of
 #   `cases`, when it is in no device. A card has one or the other, not both.
-# cases: each storage case and its number of card slots; the page shows how
-#   full each is, and the build fails if one holds more cards than slots.
+# slot: optional, with case: the card's position in it, 1 onward. Slots are
+#   numbered left to right, top to bottom, the lid's rows first: in SC01 the lid
+#   holds 01-15 and the base 16-30. Give one to every card whose contents are kept.
+# cases: each storage case's rows and columns of slots, and how many of the rows
+#   are in its lid. The page shows how full each is and maps its slots; the build
+#   fails if a case holds more cards than slots, or two cards share a slot.
 # Leave out what is not known; never guess. No serial numbers: this repository
 # is public.
 #
@@ -32,7 +36,9 @@ statuses:
 
 cases:
   - id: SC01
-    slots: 30
+    rows: 6
+    columns: 5
+    lid_rows: 3
 
 cards:
   - id: "01"
@@ -59,6 +65,7 @@ cards:
     contents: "EdS's first production backend system (hostname `dv02rpi003p01`)"
     purpose: EdS Prod v1
     case: SC01
+    slot: 1
     status: retired
     updated: "2026-12-07"
     notes: "Replaced in production by card 05. Booted in the Pi lab during the 2026-12-06 audit, with the factory's maintenance key under `eds`. A tenant's card: it holds EdS's settings and credentials, so wipe it before any reuse"
@@ -167,6 +174,7 @@ cards:
     contents: "The take-home Pi for `tdemo` (hostname `tdemo-pi`), on Raspberry Pi OS Lite 2025-11-24: the Deevnet kit's metrics, logs, alerting, Grafana, MQTT, ntfy and object storage, set up about 2026-11-16"
     purpose: "tdemo, deployed as a Pi: the [take-home kit](/docs/roadmap/infrastructure/tenant-services/take-home-media/)"
     case: SC01
+    slot: 2
     status: retired
     updated: "2026-12-07"
     notes: "Out of use; kept with its contents for now, and a candidate for reuse. Last running 2026-12-06. It holds the kit's accounts, certificates and settings for tdemo, so wipe it before reuse"

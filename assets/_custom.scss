@@ -783,3 +783,38 @@ ul.acc-list {
   }
 }
 
+// MicroSD Registry storage case map: each case's lid and base, its slots
+// numbered left to right, top to bottom, a filled slot naming its card.
+.markdown .msdr-case {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: 0.5rem 0 1rem;
+  .msdr-half-name {
+    font-size: 0.85em;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  table.msdr-slots {
+    display: table;
+    margin: 0;
+    td {
+      width: 3.4em;
+      height: 2.6em;
+      padding: 0.15em 0.3em;
+      text-align: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      border: 1px solid var(--border-color, #d1d5db);
+    }
+    .msdr-slotno {
+      display: block;
+      font-size: 0.72em;
+      color: var(--text-muted);
+    }
+    td.msdr-filled { background: var(--bg-subtle); }
+    td.msdr-filled code { font-weight: 600; }
+  }
+}
+.markdown p.msdr-loose { font-size: 0.85em; color: var(--text-muted); }
+
