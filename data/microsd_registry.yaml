@@ -45,9 +45,13 @@ cards:
     updated: "2026-12-07"
     notes: "A tenant's card: it holds EdS's settings and credentials, so it is wiped, not just set aside, when it is retired. Has the automation account. Checked 2026-12-07"
   - id: "03"
-    contents: EdS Prod v1
-    status: unknown
-    updated: "2026-12-06"
+    manufacturer: Lexar (V10, A1)
+    capacity: 32 GB
+    contents: "EdS's first production backend system (hostname `dv02rpi003p01`)"
+    purpose: EdS Prod v1
+    status: retired
+    updated: "2026-12-07"
+    notes: "Replaced in production by card 05. Booted in the Pi lab during the 2026-12-06 audit, with the factory's maintenance key under `eds`. A tenant's card: it holds EdS's settings and credentials, so wipe it before any reuse"
   - id: "04"
     manufacturer: Samsung EVO (U3)
     capacity: 128 GB
