@@ -1,0 +1,50 @@
+# The USB Drive Registry's drives: content/docs/platforms/hardware/usb-registry.md
+# draws them with {{< usb-registry >}}, as the MicroSD Registry draws its cards.
+#
+# id: U and two uppercase hex digits, written on the drive, U01 to UFF. Never
+#   reused; the next ID is worked out from the highest one here. U00 is reserved
+#   for a drive that has not been given an ID.
+# status: available | assigned | deployed | retired | failed | unknown
+# updated: YYYY-MM-DD, changed with every change to the row.
+# manufacturer, capacity and spec: as marked on the drive (spec e.g. "USB 3.2").
+# contents: what is on it, with the image and its version for an installer.
+# use: the use class of the job it does now, from the USB Drives page of the
+#   Storage Media standard: key | transfer | installer | scratch.
+# device / stored: where it is, as in the MicroSD Registry; stored is a storage
+#   case address, CASE.HALF or CASE.HALF.SLOT.
+#
+# A key drive is never plugged into a networked machine, not even to read it: its
+# row is written from its label and the ceremony's own record. Leave out what is
+# not known; never guess. No serial numbers: this repository is public.
+
+statuses:
+  - key: available
+    meaning: Confirmed free to reuse, blank or its contents no longer wanted
+  - key: assigned
+    meaning: Holds something kept for a purpose, not in a device
+  - key: deployed
+    meaning: In the device or location named
+  - key: retired
+    meaning: Taken out of use on purpose; kept as a record
+  - key: failed
+    meaning: Stopped working; kept as a record
+  - key: unknown
+    meaning: Not yet confirmed by a physical check
+
+cases: []
+
+drives:
+  - id: "U01"
+    contents: "The Deevnet Root CA's and Site CAs' passphrase-encrypted keys, and their certificates, on a LUKS2 volume"
+    purpose: "PKI key drive: the only copy of the offline keys ([root of trust ceremony](/docs/runbook/root-of-trust/ceremony/))"
+    use: key
+    status: unknown
+    updated: "2026-12-07"
+    notes: "Made at the Deevnet Root CA ceremony on 2026-10-04 ([CHG-0033](/docs/changes/2026/0033-deevnet-pki/)). No backup key drive has been made, so each offline key exists only here. Only ever plugged into the offline ceremony Pi. ID proposed; not yet written on the drive"
+  - id: "U02"
+    contents: "Plain FAT32, labelled `TRANSFER`: certificates out of a ceremony, signing requests in, never a key"
+    purpose: PKI transfer drive
+    use: transfer
+    status: unknown
+    updated: "2026-12-07"
+    notes: "Used at the Deevnet Root CA ceremony on 2026-10-04 ([CHG-0033](/docs/changes/2026/0033-deevnet-pki/)). The only drive that crosses between the offline Pi and the Builder. ID proposed; not yet written on the drive"

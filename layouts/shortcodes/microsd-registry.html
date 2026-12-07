@@ -149,8 +149,8 @@
   {{- with $where }}<dt>Device or location</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
   {{- with .manufacturer }}<dt>Manufacturer</dt><dd>{{ . }}</dd>{{ end -}}
   {{- with .spec }}<dt>Spec</dt><dd>{{ . }}</dd>{{ end -}}
-  {{- with .use }}<dt>Use class</dt><dd><a href="/docs/standards/microsd-cards/#{{ . }}">{{ title . }}</a>{{ if not (in $fit .) }} <span class="msdr-below">below this class's minimum</span>{{ else if and (eq . "production") (not $endur) }} <span class="msdr-meta">meets the minimum; not endurance-rated</span>{{ end }}</dd>{{ end -}}
-  {{- if .spec }}<dt>Fit for</dt><dd>{{ if $fit }}{{ range $i, $f := $fit }}{{ if $i }}, {{ end }}<a href="/docs/standards/microsd-cards/#{{ $f }}">{{ $f }}</a>{{ end }}{{ else }}<a href="/docs/standards/microsd-cards/#not-a-system-card">not a system card</a>{{ end }}</dd>{{ end -}}
+  {{- with .use }}<dt>Use class</dt><dd><a href="/docs/standards/storage-media/microsd-cards/#{{ . }}">{{ title . }}</a>{{ if not (in $fit .) }} <span class="msdr-below">below this class's minimum</span>{{ else if and (eq . "production") (not $endur) }} <span class="msdr-meta">meets the minimum; not endurance-rated</span>{{ end }}</dd>{{ end -}}
+  {{- if .spec }}<dt>Fit for</dt><dd>{{ if $fit }}{{ range $i, $f := $fit }}{{ if $i }}, {{ end }}<a href="/docs/standards/storage-media/microsd-cards/#{{ $f }}">{{ $f }}</a>{{ end }}{{ else }}<a href="/docs/standards/storage-media/microsd-cards/#not-a-system-card">not a system card</a>{{ end }}</dd>{{ end -}}
   {{- with .notes }}<dt>Notes</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
   <dt>Last updated</dt><dd>{{ .updated }}</dd>
 </dl></td></tr>
