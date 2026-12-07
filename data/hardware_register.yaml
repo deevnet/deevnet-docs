@@ -91,6 +91,8 @@ units:
     role: Builder
     manufactured: '2025'
     manufactured_approx: true
+    in_service: '2025-12'
+    in_service_approx: true
     status: in service
     notes: "Still on its first BIOS, dated 2025-04-18 (discovery, 2026-12-06)"
   - id: dv00bld001p01-disk
