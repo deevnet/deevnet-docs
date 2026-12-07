@@ -45,7 +45,7 @@ More cards exist, and are added as the physical inventory is reviewed.
 
 - **Reimaging or reassigning a card** updates its row (contents, purpose, device, status and the
   date), never its ID.
-- **A card not in a device is in a numbered storage case**, `SC01` and onward. Each case's rows and columns are recorded, so the page shows how much room is left and maps its slots. Slots are numbered left to right, top to bottom, the lid's rows first: in `SC01` the lid holds `01`–`15` and the base `16`–`30`. **A card whose contents are kept has its slot recorded**; a blank card may go in any free slot.
+- **A card not in a device is in a numbered storage case**, `SC01` and onward, and its address says where: `SC01.1.2` is case `SC01`, half 1 (the lid; 2 is the base), slot 2. Slots are numbered from 1 in each half, left to right, top to bottom. **A card whose contents are kept has its slot recorded**; a blank card needs only its half (`SC01.2`).
 - **A card is marked available only when that is confirmed**, not because it looks unused.
 - **An attribute not yet known is left out**, never guessed. Rows are filled in as the physical
   inventory is done.

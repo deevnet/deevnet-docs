@@ -6,19 +6,14 @@
 #   the next ID is worked out from the highest one here.
 # status: available | assigned | deployed | retired | failed | unknown
 # updated: YYYY-MM-DD, changed with every change to the row.
-# device: where the card runs. case: the storage case it is kept in, one of
-#   `cases`, when it is in no device. A card has one or the other, not both.
-# slot: optional, with case: the card's position in it, 1 onward. Slots are
-#   numbered left to right, top to bottom, the lid's rows first: in SC01 the lid
-#   holds 01-15 and the base 16-30. Give one to every card whose contents are kept.
-# cases: each storage case's rows and columns of slots, and how many of the rows
-#   are in its lid. The page shows how full each is and maps its slots; the build
-#   fails if a case holds more cards than slots, or two cards share a slot.
-# Leave out what is not known; never guess. No serial numbers: this repository
-# is public.
-#
-# The grid shows id, status, capacity, purpose (or contents, when there is no
-# purpose) and device; contents, manufacturer and notes open beneath the row.
+# device: where the card runs. stored: where it is kept when it is in no device,
+#   as CASE.HALF or CASE.HALF.SLOT: half 1 is the lid and 2 the base, and slots
+#   are numbered from 1 in each half, left to right, top to bottom. A card whose
+#   contents are kept gets a slot (SC01.1.1); a blank card needs only its half
+#   (SC01.2). A card has a device or an address, not both.
+# cases: each storage case's rows and columns of slots, and how many rows are in
+#   its lid. The page shows how full each is and maps its halves; the build fails
+#   on a half holding more cards than slots, or two cards in one slot.
 
 statuses:
   - key: available
@@ -64,8 +59,7 @@ cards:
     capacity: 32 GB
     contents: "EdS's first production backend system (hostname `dv02rpi003p01`)"
     purpose: EdS Prod v1
-    case: SC01
-    slot: 1
+    stored: SC01.1.1
     status: retired
     updated: "2026-12-07"
     notes: "Replaced in production by card 05. Booted in the Pi lab during the 2026-12-06 audit, with the factory's maintenance key under `eds`. A tenant's card: it holds EdS's settings and credentials, so wipe it before any reuse"
@@ -100,7 +94,7 @@ cards:
     manufacturer: Lexar (V10, A1)
     capacity: 32 GB
     contents: Blank (FAT32)
-    case: SC01
+    stored: SC01.2
     status: available
     updated: "2026-12-07"
     notes: New; never used
@@ -108,7 +102,7 @@ cards:
     manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB
     contents: Blank (FAT32)
-    case: SC01
+    stored: SC01.2
     status: available
     updated: "2026-12-07"
     notes: Wiped 2026-12-07. Held the CaribouLite SDR image used for the on-air check on 2026-01-15; its spectrum captures were kept
@@ -116,7 +110,7 @@ cards:
     manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB
     contents: Blank (FAT32)
-    case: SC01
+    stored: SC01.2
     status: available
     updated: "2026-12-07"
     notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), a Pi lab card managed by the old Ansible account
@@ -124,7 +118,7 @@ cards:
     manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
-    case: SC01
+    stored: SC01.2
     status: available
     updated: "2026-12-07"
     notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
@@ -132,7 +126,7 @@ cards:
     manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
-    case: SC01
+    stored: SC01.2
     status: available
     updated: "2026-12-07"
     notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
@@ -140,7 +134,7 @@ cards:
     manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
-    case: SC01
+    stored: SC01.2
     status: available
     updated: "2026-12-07"
     notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
@@ -148,7 +142,7 @@ cards:
     manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
-    case: SC01
+    stored: SC01.2
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero; the `pi-pki` image (4 GiB) does not fit as built
@@ -156,7 +150,7 @@ cards:
     manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
-    case: SC01
+    stored: SC01.2
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero
@@ -164,7 +158,7 @@ cards:
     manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
-    case: SC01
+    stored: SC01.2
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero
@@ -173,8 +167,7 @@ cards:
     capacity: 64 GB
     contents: "The take-home Pi for `tdemo` (hostname `tdemo-pi`), on Raspberry Pi OS Lite 2025-11-24: the Deevnet kit's metrics, logs, alerting, Grafana, MQTT, ntfy and object storage, set up about 2026-11-16"
     purpose: "tdemo, deployed as a Pi: the [take-home kit](/docs/roadmap/infrastructure/tenant-services/take-home-media/)"
-    case: SC01
-    slot: 2
+    stored: SC01.1.2
     status: retired
     updated: "2026-12-07"
     notes: "Out of use; kept with its contents for now, and a candidate for reuse. Last running 2026-12-06. It holds the kit's accounts, certificates and settings for tdemo, so wipe it before reuse"
