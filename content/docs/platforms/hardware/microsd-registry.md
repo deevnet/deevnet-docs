@@ -24,7 +24,7 @@ and when it is due; this registry tracks which card is which, across every Pi, l
 - **Allocated in order and never reused.** A retired or failed card keeps its ID and its row.
 - **`00` is reserved** for a card that has not been given an ID.
 - **In conversation, an ID may be written with an `x`**: `x01` is card `01`.
-- **The next ID to assign is `07`.** It moves on each time a card is labelled.
+- **The next ID to assign is `10`.** It moves on each time a card is labelled.
 
 ## Statuses
 
@@ -56,6 +56,15 @@ More cards exist and are added as the physical inventory is reviewed.
 | `01` | | | Deevnet Offline CD | | | unknown | 2026-12-06 | |
 | `02` | | | EdS Mobile Lab Relay | | | unknown | 2026-12-06 | |
 | `03` | | | EdS Prod v1 | | | unknown | 2026-12-06 | |
-| `04` | | | Pi Builder Prototype | | | unknown | 2026-12-06 | |
+| `04` | | 128 GB | Raspberry Pi OS with desktop (the 2023-12-05 release): the original Pi Builder's system, with its `deevnet-infra` checkout and network-boot files | Pi Builder Prototype | | retired | 2026-12-07 | Out of use since mid-2026; kept with its contents. Booted 447 times |
 | `05` | | | EdS Prod v2 | | | unknown | 2026-12-06 | |
 | `06` | | | Pi HAT SDR | | | unknown | 2026-12-06 | |
+| `07` | | 32 GB | Blank (FAT32) | | | available | 2026-12-07 | New; never used |
+| `08` | | 128 GB | Blank (FAT32) | | | available | 2026-12-07 | Wiped 2026-12-07. Held the CaribouLite SDR image used for the on-air check on 2026-01-15; its spectrum captures were kept |
+| `09` | | 128 GB | Blank (FAT32) | | | available | 2026-12-07 | Wiped 2026-12-07. Held Ubuntu 23.10 (2023), a Pi lab card managed by the old Ansible account |
+| `0A` | | 128 GB | Blank (FAT32) | | | available | 2026-12-07 | Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once |
+| `0B` | | 128 GB | Blank (FAT32) | | | available | 2026-12-07 | Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once |
+| `0C` | | 128 GB | Blank (FAT32) | | | available | 2026-12-07 | Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once |
+| `0D` | | 4 GB | Blank (FAT32) | | | available | 2026-12-07 | Never used. Small enough for a Pi Zero; the `pi-pki` image (4 GiB) does not fit as built |
+| `0E` | | 4 GB | Blank (FAT32) | | | available | 2026-12-07 | Never used. Small enough for a Pi Zero |
+| `0F` | | 4 GB | Blank (FAT32) | | | available | 2026-12-07 | Never used. Small enough for a Pi Zero |
