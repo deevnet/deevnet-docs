@@ -79,6 +79,7 @@ cards:
     updated: "2026-12-07"
     notes: "Running in the SDR Pi, checked 2026-12-06: the HAT detected, about 3.6 GB used. User `pisdr`, with the factory's maintenance key added 2026-12-06; no automation account"
   - id: "07"
+    manufacturer: Lexar (V10, A1)
     capacity: 32 GB
     contents: Blank (FAT32)
     status: available
@@ -120,18 +121,21 @@ cards:
     updated: "2026-12-07"
     notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
   - id: "0D"
+    manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero; the `pi-pki` image (4 GiB) does not fit as built
   - id: "0E"
+    manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero
   - id: "0F"
+    manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
     status: available
