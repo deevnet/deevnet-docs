@@ -88,21 +88,21 @@ cards:
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
-    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled
+    notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
   - id: "0B"
     manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
-    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled
+    notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
   - id: "0C"
     manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
-    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled
+    notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
   - id: "0D"
     capacity: 4 GB
     contents: Blank (FAT32)
