@@ -62,6 +62,7 @@ cards:
     updated: "2026-12-07"
     notes: The Pi Builder until about December 2025, when the build server moved to dedicated hardware (an AOOSTAR N1 PRO); a scratch server for experiments since, and still is. Last booted in June 2026 before the card sort. Booted 447 times
   - id: "05"
+    manufacturer: Lexar (V10, A1)
     capacity: 32 GB
     contents: "EdS's `eds-pi-backend` system (hostname `eds-backend`), on the factory's `pi-backend` base and Raspberry Pi OS Lite 2025-11-24"
     purpose: EdS Prod v2, EdS's production backend
