@@ -142,3 +142,11 @@ cards:
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero
+  - id: "10"
+    manufacturer: SanDisk Extreme PLUS (V30, U3, A2)
+    capacity: 64 GB
+    contents: "The take-home Pi for `tdemo` (hostname `tdemo-pi`), on Raspberry Pi OS Lite 2025-11-24: the Deevnet kit's metrics, logs, alerting, Grafana, MQTT, ntfy and object storage, set up about 2026-11-16"
+    purpose: "tdemo, deployed as a Pi: the [take-home kit](/docs/roadmap/infrastructure/tenant-services/take-home-media/)"
+    status: retired
+    updated: "2026-12-07"
+    notes: "Out of use; kept with its contents for now, and a candidate for reuse. Last running 2026-12-06. It holds the kit's accounts, certificates and settings for tdemo, so wipe it before reuse"
