@@ -36,9 +36,14 @@ cards:
     updated: "2026-12-07"
     notes: "Made the Deevnet Root CA on 2026-10-04 ([CHG-0033](/docs/changes/2026/0033-deevnet-pki/)). Not written since: its root is read-only under a RAM overlay. Checked 2026-12-07: user `pki` only, Wi-Fi and Bluetooth off, no SSH server, no automation account. Never holds a key"
   - id: "02"
-    contents: EdS Mobile Lab Relay
-    status: unknown
-    updated: "2026-12-06"
+    manufacturer: Lexar (V10, A1)
+    capacity: 32 GB
+    contents: "EdS's `eds-pi-agent` image, built 2026-10-11, on Raspberry Pi OS Lite 2025-11-24: the now-playing agent and song recognition"
+    purpose: EdS Mobile Lab Relay
+    device: "`dv02rpi002p01` (Pi 2, the mobile Pi lab)"
+    status: deployed
+    updated: "2026-12-07"
+    notes: "A tenant's card: it holds EdS's settings and credentials, so it is wiped, not just set aside, when it is retired. Has the automation account. Checked 2026-12-07"
   - id: "03"
     contents: EdS Prod v1
     status: unknown
