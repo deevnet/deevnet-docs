@@ -4,12 +4,17 @@
   {{< microsd-registry >}}         the cards: one line each, the rest opening beneath
   {{< microsd-registry legend >}}  the statuses, as the pills the grid uses
   {{< microsd-registry next >}}    the next ID to assign, worked out from the highest
+  {{< microsd-registry cases >}}   each storage case: slots, cards in it, slots free
 
-  Fails the build on a malformed or duplicate ID, an unknown status, or a bad date.
+  Fails the build on a malformed or duplicate ID, an unknown status, a bad date, an
+  unknown case, a card with both a device and a case, or a case over its slots.
 */ -}}
 {{- $d := site.Data.microsd_registry -}}
 {{- $keys := slice -}}
 {{- range $d.statuses }}{{ $keys = $keys | append .key }}{{ end -}}
+{{- $caseIDs := slice -}}
+{{- range $d.cases }}{{ $caseIDs = $caseIDs | append .id }}{{ end -}}
+{{- $inCase := dict -}}
 {{- $seen := dict -}}
 {{- $max := 0 -}}
 {{- range $d.cards -}}
@@ -20,15 +25,32 @@
   {{- $seen = merge $seen (dict $id true) -}}
   {{- if not (in $keys .status) }}{{ errorf "microsd-registry: card %s has unknown status %q" $id .status }}{{ end -}}
   {{- if not (findRE `^\d{4}-\d{2}-\d{2}$` (printf "%v" .updated)) }}{{ errorf "microsd-registry: card %s's updated %q is not YYYY-MM-DD" $id .updated }}{{ end -}}
+  {{- with .case -}}
+    {{- if not (in $caseIDs .) }}{{ errorf "microsd-registry: card %s is in unknown storage case %q" $id . }}{{ end -}}
+    {{- $inCase = merge $inCase (dict . (add (index $inCase . | default 0) 1)) -}}
+  {{- end -}}
+  {{- if and .case .device }}{{ errorf "microsd-registry: card %s has both a device and a case" $id }}{{ end -}}
   {{- if findRE `^[0-9A-F]{2}$` $id -}}
     {{- $n := int (printf "0x%s" $id) -}}
     {{- if gt $n $max }}{{ $max = $n }}{{ end -}}
   {{- end -}}
 {{- end -}}
+{{- range $d.cases -}}
+  {{- if gt (index $inCase .id | default 0) (int .slots) }}{{ errorf "microsd-registry: storage case %s holds %d cards but has %d slots" .id (index $inCase .id) .slots }}{{ end -}}
+{{- end -}}
 {{- $mode := .Get 0 | default "cards" -}}
 
 {{- if eq $mode "next" -}}
 <code>{{ printf "%02X" (add $max 1) }}</code>
+{{- else if eq $mode "cases" -}}
+<table class="msdr-legend">
+<thead><tr><th>Case</th><th>Slots</th><th>Cards</th><th>Free</th></tr></thead>
+<tbody>
+{{- range $d.cases }}
+{{- $used := index $inCase .id | default 0 }}
+<tr><td><code>{{ .id }}</code></td><td>{{ .slots }}</td><td>{{ $used }}</td><td>{{ sub (int .slots) $used }}</td></tr>
+{{- end }}
+</tbody></table>
 {{- else if eq $mode "legend" -}}
 <table class="msdr-legend">
 <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
@@ -44,18 +66,20 @@
 {{- range $d.cards }}
 {{- $id := printf "%v" .id -}}
 {{- $holds := .purpose | default .contents | default "" -}}
+{{- $where := .device | default "" -}}
+{{- with .case }}{{ $where = printf "Storage case `%s`" . }}{{ end -}}
 <tr class="msdr-row">
 <td class="msdr-id"><button type="button" class="msdr-toggle" aria-expanded="true" data-card="{{ $id }}" title="Show or hide this card's details">▾</button><code>{{ $id }}</code></td>
 <td class="msdr-st"><span class="status-badge msdr-{{ .status }}">{{ .status }}</span></td>
 <td class="msdr-cap">{{ .capacity | default "—" }}</td>
 <td class="msdr-cut" title="{{ $holds | plainify }}">{{ with $holds }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
-<td class="msdr-cut msdr-dev">{{ with .device }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
+<td class="msdr-cut msdr-dev">{{ with $where }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
 <td class="msdr-upd">{{ .updated }}</td>
 </tr>
 <tr class="msdr-detail" data-card="{{ $id }}"><td colspan="6"><dl>
   {{- with .contents }}<dt>Contents</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
   {{- with .purpose }}<dt>Purpose</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
-  {{- with .device }}<dt>Device or location</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
+  {{- with $where }}<dt>Device or location</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
   {{- with .manufacturer }}<dt>Manufacturer</dt><dd>{{ . }}</dd>{{ end -}}
   {{- with .notes }}<dt>Notes</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
   <dt>Last updated</dt><dd>{{ .updated }}</dd>

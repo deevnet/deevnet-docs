@@ -10,6 +10,10 @@ the card's contents and notes. The next ID to assign is {{< microsd-registry nex
 
 {{< microsd-registry >}}
 
+**Storage cases:** cards not in a device are kept in numbered cases.
+
+{{< microsd-registry cases >}}
+
 ---
 
 ## What it is
@@ -41,7 +45,7 @@ More cards exist, and are added as the physical inventory is reviewed.
 
 - **Reimaging or reassigning a card** updates its row (contents, purpose, device, status and the
   date), never its ID.
-- **A card not in a device is in a numbered storage case**, `SC01` and onward, named as its device.
+- **A card not in a device is in a numbered storage case**, `SC01` and onward. Each case's slots are recorded, so the page shows how much room is left; a new case is added to the data with its slot count.
 - **A card is marked available only when that is confirmed**, not because it looks unused.
 - **An attribute not yet known is left out**, never guessed. Rows are filled in as the physical
   inventory is done.
