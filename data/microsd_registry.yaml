@@ -53,7 +53,8 @@ cards:
     capacity: 128 GB
     contents: "Raspberry Pi OS with desktop (the 2023-12-05 release): the original Pi Builder's system, with its `deevnet-infra` checkout and network-boot files"
     purpose: Scratch server for experiments; formerly the Pi Builder Prototype
-    status: assigned
+    device: "`dv02rpi003p02` (Pi 3, the mobile Pi lab)"
+    status: deployed
     updated: "2026-12-07"
     notes: The Pi Builder until about December 2025, when the build server moved to dedicated hardware (an AOOSTAR N1 PRO); a scratch server for experiments since, and still is. Last booted in June 2026 before the card sort. Booted 447 times
   - id: "05"
