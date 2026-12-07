@@ -1,0 +1,86 @@
+{{- /*
+  The MicroSD Registry, from data/microsd_registry.yaml.
+
+  {{< microsd-registry >}}         the cards: one line each, the rest opening beneath
+  {{< microsd-registry legend >}}  the statuses, as the pills the grid uses
+  {{< microsd-registry next >}}    the next ID to assign, worked out from the highest
+
+  Fails the build on a malformed or duplicate ID, an unknown status, or a bad date.
+*/ -}}
+{{- $d := site.Data.microsd_registry -}}
+{{- $keys := slice -}}
+{{- range $d.statuses }}{{ $keys = $keys | append .key }}{{ end -}}
+{{- $seen := dict -}}
+{{- $max := 0 -}}
+{{- range $d.cards -}}
+  {{- $id := printf "%v" .id -}}
+  {{- if not (findRE `^[0-9A-F]{2}$` $id) }}{{ errorf "microsd-registry: card ID %q is not two uppercase hex digits" $id }}{{ end -}}
+  {{- if eq $id "00" }}{{ errorf "microsd-registry: ID 00 is reserved for a card with no ID" }}{{ end -}}
+  {{- if isset $seen $id }}{{ errorf "microsd-registry: card ID %s appears twice" $id }}{{ end -}}
+  {{- $seen = merge $seen (dict $id true) -}}
+  {{- if not (in $keys .status) }}{{ errorf "microsd-registry: card %s has unknown status %q" $id .status }}{{ end -}}
+  {{- if not (findRE `^\d{4}-\d{2}-\d{2}$` (printf "%v" .updated)) }}{{ errorf "microsd-registry: card %s's updated %q is not YYYY-MM-DD" $id .updated }}{{ end -}}
+  {{- if findRE `^[0-9A-F]{2}$` $id -}}
+    {{- $n := int (printf "0x%s" $id) -}}
+    {{- if gt $n $max }}{{ $max = $n }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $mode := .Get 0 | default "cards" -}}
+
+{{- if eq $mode "next" -}}
+<code>{{ printf "%02X" (add $max 1) }}</code>
+{{- else if eq $mode "legend" -}}
+<table class="msdr-legend">
+<thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+{{- range $d.statuses }}
+<tr><td><span class="status-badge msdr-{{ .key }}">{{ .key }}</span></td><td>{{ .meaning }}</td></tr>
+{{- end }}
+</tbody></table>
+{{- else -}}
+<table class="msdr-register">
+<thead><tr><th class="msdr-id">ID</th><th class="msdr-st">Status</th><th class="msdr-cap">Size</th><th>Holds</th><th class="msdr-dev">Device or location</th><th class="msdr-upd">Updated</th></tr></thead>
+<tbody>
+{{- range $d.cards }}
+{{- $id := printf "%v" .id -}}
+{{- $holds := .purpose | default .contents | default "" -}}
+<tr class="msdr-row">
+<td class="msdr-id"><button type="button" class="msdr-toggle" aria-expanded="true" data-card="{{ $id }}" title="Show or hide this card's details">▾</button><code>{{ $id }}</code></td>
+<td class="msdr-st"><span class="status-badge msdr-{{ .status }}">{{ .status }}</span></td>
+<td class="msdr-cap">{{ .capacity | default "—" }}</td>
+<td class="msdr-cut" title="{{ $holds | plainify }}">{{ with $holds }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
+<td class="msdr-cut msdr-dev">{{ with .device }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
+<td class="msdr-upd">{{ .updated }}</td>
+</tr>
+<tr class="msdr-detail" data-card="{{ $id }}"><td colspan="6"><dl>
+  {{- with .contents }}<dt>Contents</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
+  {{- with .purpose }}<dt>Purpose</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
+  {{- with .device }}<dt>Device or location</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
+  {{- with .manufacturer }}<dt>Manufacturer</dt><dd>{{ . }}</dd>{{ end -}}
+  {{- with .notes }}<dt>Notes</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
+  <dt>Last updated</dt><dd>{{ .updated }}</dd>
+</dl></td></tr>
+{{- end }}
+</tbody></table>
+{{- /* Emitted with the table; it guards itself, as the Hardware Register's does.
+       Without it every row's details stay open, so nothing is ever hidden. */ -}}
+<script>
+(function () {
+  if (window.msdrInit) return;
+  window.msdrInit = true;
+  function init() {
+    document.querySelectorAll(".msdr-register .msdr-toggle").forEach(function (b) {
+      var row = b.closest("table").querySelector('tr.msdr-detail[data-card="' + b.dataset.card + '"]');
+      var set = function (open) {
+        b.setAttribute("aria-expanded", open ? "true" : "false");
+        b.textContent = open ? "▾" : "▸";
+        if (row) row.hidden = !open;
+      };
+      set(false);
+      b.addEventListener("click", function () { set(b.getAttribute("aria-expanded") !== "true"); });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+{{- end -}}

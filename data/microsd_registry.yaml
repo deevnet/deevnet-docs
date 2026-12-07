@@ -1,0 +1,110 @@
+# The MicroSD Registry's cards: content/docs/platforms/hardware/microsd-registry.md
+# draws them with {{< microsd-registry >}}, and its status legend with
+# {{< microsd-registry legend >}}.
+#
+# id: the two uppercase hex digits written on the card, 01 to FF. Never reused;
+#   the next ID is worked out from the highest one here.
+# status: available | assigned | deployed | retired | failed | unknown
+# updated: YYYY-MM-DD, changed with every change to the row.
+# Leave out what is not known; never guess. No serial numbers: this repository
+# is public.
+#
+# The grid shows id, status, capacity, purpose (or contents, when there is no
+# purpose) and device; contents, manufacturer and notes open beneath the row.
+
+statuses:
+  - key: available
+    meaning: Confirmed free to reuse, blank or its contents no longer wanted
+  - key: assigned
+    meaning: Imaged for a purpose, not yet running in a device
+  - key: deployed
+    meaning: Running in the device or location named
+  - key: retired
+    meaning: Taken out of use on purpose; kept as a record
+  - key: failed
+    meaning: Stopped working; kept as a record
+  - key: unknown
+    meaning: Not yet confirmed by a physical check
+
+cards:
+  - id: "01"
+    contents: Deevnet Offline CD
+    status: unknown
+    updated: "2026-12-06"
+  - id: "02"
+    contents: EdS Mobile Lab Relay
+    status: unknown
+    updated: "2026-12-06"
+  - id: "03"
+    contents: EdS Prod v1
+    status: unknown
+    updated: "2026-12-06"
+  - id: "04"
+    capacity: 128 GB
+    contents: "Raspberry Pi OS with desktop (the 2023-12-05 release): the original Pi Builder's system, with its `deevnet-infra` checkout and network-boot files"
+    purpose: Pi Builder Prototype
+    status: retired
+    updated: "2026-12-07"
+    notes: Out of use since mid-2026; kept with its contents. Booted 447 times
+  - id: "05"
+    contents: EdS Prod v2
+    status: unknown
+    updated: "2026-12-06"
+  - id: "06"
+    contents: Pi HAT SDR
+    status: unknown
+    updated: "2026-12-06"
+  - id: "07"
+    capacity: 32 GB
+    contents: Blank (FAT32)
+    status: available
+    updated: "2026-12-07"
+    notes: New; never used
+  - id: "08"
+    capacity: 128 GB
+    contents: Blank (FAT32)
+    status: available
+    updated: "2026-12-07"
+    notes: Wiped 2026-12-07. Held the CaribouLite SDR image used for the on-air check on 2026-01-15; its spectrum captures were kept
+  - id: "09"
+    capacity: 128 GB
+    contents: Blank (FAT32)
+    status: available
+    updated: "2026-12-07"
+    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), a Pi lab card managed by the old Ansible account
+  - id: "0A"
+    capacity: 128 GB
+    contents: Blank (FAT32)
+    status: available
+    updated: "2026-12-07"
+    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once
+  - id: "0B"
+    capacity: 128 GB
+    contents: Blank (FAT32)
+    status: available
+    updated: "2026-12-07"
+    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once
+  - id: "0C"
+    capacity: 128 GB
+    contents: Blank (FAT32)
+    status: available
+    updated: "2026-12-07"
+    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once
+  - id: "0D"
+    capacity: 4 GB
+    contents: Blank (FAT32)
+    status: available
+    updated: "2026-12-07"
+    notes: Never used. Small enough for a Pi Zero; the `pi-pki` image (4 GiB) does not fit as built
+  - id: "0E"
+    capacity: 4 GB
+    contents: Blank (FAT32)
+    status: available
+    updated: "2026-12-07"
+    notes: Never used. Small enough for a Pi Zero
+  - id: "0F"
+    capacity: 4 GB
+    contents: Blank (FAT32)
+    status: available
+    updated: "2026-12-07"
+    notes: Never used. Small enough for a Pi Zero
