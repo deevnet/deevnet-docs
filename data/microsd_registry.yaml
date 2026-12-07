@@ -28,9 +28,13 @@ statuses:
 
 cards:
   - id: "01"
-    contents: Deevnet Offline CD
-    status: unknown
-    updated: "2026-12-06"
+    manufacturer: SanDisk Ultra PLUS (V10, A1)
+    capacity: 128 GB
+    contents: "The `pi-pki` image (Raspberry Pi OS Lite 2025-11-24, offline by construction), written 2026-10-04"
+    purpose: "Deevnet Offline CD: the [root of trust ceremony](/docs/runbook/root-of-trust/ceremony/) machine"
+    status: assigned
+    updated: "2026-12-07"
+    notes: "Made the Deevnet Root CA on 2026-10-04 ([CHG-0033](/docs/changes/2026/0033-deevnet-pki/)). Not written since: its root is read-only under a RAM overlay. Checked 2026-12-07: user `pki` only, Wi-Fi and Bluetooth off, no SSH server, no automation account. Never holds a key"
   - id: "02"
     contents: EdS Mobile Lab Relay
     status: unknown
