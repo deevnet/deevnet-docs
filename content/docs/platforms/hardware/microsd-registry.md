@@ -6,9 +6,14 @@ weight: 4
 # MicroSD Registry
 
 Every microSD card Deevnet uses, by the ID written on it (**DVNT-MSDR**). Open a row with its ▸ for
-the card's contents and notes. The next ID to assign is {{< microsd-registry next >}}.
+the card's contents, spec and notes; which card suits which job is the
+[MicroSD Cards](/docs/standards/microsd-cards/) standard. The next ID to assign is {{< microsd-registry next >}}.
 
 {{< microsd-registry >}}
+
+**Storage cases:** cards not in a device are kept in numbered cases.
+
+{{< microsd-registry cases >}}
 
 ---
 
@@ -41,6 +46,7 @@ More cards exist, and are added as the physical inventory is reviewed.
 
 - **Reimaging or reassigning a card** updates its row (contents, purpose, device, status and the
   date), never its ID.
+- **A card not in a device is in a numbered storage case**, `SC01` and onward, and its address says where: `SC01.1.2` is case `SC01`, half 1 (the lid; 2 is the base), slot 2. Slots are numbered from 1 in each half, left to right, top to bottom. **A card whose contents are kept has its slot recorded**; a blank card needs only its half (`SC01.2`).
 - **A card is marked available only when that is confirmed**, not because it looks unused.
 - **An attribute not yet known is left out**, never guessed. Rows are filled in as the physical
   inventory is done.

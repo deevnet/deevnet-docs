@@ -4,12 +4,32 @@
   {{< microsd-registry >}}         the cards: one line each, the rest opening beneath
   {{< microsd-registry legend >}}  the statuses, as the pills the grid uses
   {{< microsd-registry next >}}    the next ID to assign, worked out from the highest
+  {{< microsd-registry cases >}}   each storage case: slots, cards, free, and a map of
+                                   its two halves, naming the card in each slot
 
-  Fails the build on a malformed or duplicate ID, an unknown status, or a bad date.
+  A stored card's address is CASE.HALF or CASE.HALF.SLOT: half 1 the lid, 2 the base,
+  slots numbered from 1 in each half, left to right, top to bottom.
+
+  A card's spec decides which use classes of the MicroSD Cards standard it is fit
+  for: an A rating (A1, A2) makes it fit for production, lab and offline; a speed
+  mark alone (Class 10, U1, U3, V10, V30), offline; anything else, none. A card
+  whose use class it is not fit for is flagged in its details.
+
+  Fails the build on a malformed or duplicate ID, an unknown use class, an unknown status, a bad date, a
+  malformed address or an unknown case, a card with both a device and an address, a
+  slot outside its half, two cards in one slot, or a half holding more cards than slots.
 */ -}}
 {{- $d := site.Data.microsd_registry -}}
 {{- $keys := slice -}}
 {{- range $d.statuses }}{{ $keys = $keys | append .key }}{{ end -}}
+{{- $halfSize := dict -}}
+{{- range $d.cases -}}
+  {{- if not (and .rows .columns .lid_rows) }}{{ errorf "microsd-registry: storage case %s needs rows, columns and lid_rows" .id }}{{ end -}}
+  {{- if ge (int .lid_rows) (int .rows) }}{{ errorf "microsd-registry: storage case %s needs fewer lid rows than rows" .id }}{{ end -}}
+  {{- $halfSize = merge $halfSize (dict (printf "%s.1" .id) (mul (int .lid_rows) (int .columns)) (printf "%s.2" .id) (mul (sub (int .rows) (int .lid_rows)) (int .columns))) -}}
+{{- end -}}
+{{- $inHalf := dict -}}
+{{- $inSlot := dict -}}
 {{- $seen := dict -}}
 {{- $max := 0 -}}
 {{- range $d.cards -}}
@@ -20,15 +40,72 @@
   {{- $seen = merge $seen (dict $id true) -}}
   {{- if not (in $keys .status) }}{{ errorf "microsd-registry: card %s has unknown status %q" $id .status }}{{ end -}}
   {{- if not (findRE `^\d{4}-\d{2}-\d{2}$` (printf "%v" .updated)) }}{{ errorf "microsd-registry: card %s's updated %q is not YYYY-MM-DD" $id .updated }}{{ end -}}
+  {{- with .use }}{{ if not (in (slice "production" "lab" "offline") .) }}{{ errorf "microsd-registry: card %s has unknown use class %q" $id . }}{{ end }}{{ end -}}
+  {{- with .stored -}}
+    {{- $m := findRESubmatch `^([A-Z]+[0-9]+\.[12])(?:\.([0-9]+))?$` (printf "%v" .) -}}
+    {{- if not $m }}{{ errorf "microsd-registry: card %s's address %q is not CASE.HALF or CASE.HALF.SLOT" $id . }}{{ end -}}
+    {{- $h := index (index $m 0) 1 -}}
+    {{- if not (isset $halfSize $h) }}{{ errorf "microsd-registry: card %s is in unknown storage case %q" $id . }}{{ end -}}
+    {{- $inHalf = merge $inHalf (dict $h (add (index $inHalf $h | default 0) 1)) -}}
+    {{- with index (index $m 0) 2 -}}
+      {{- $n := int . -}}
+      {{- if or (lt $n 1) (gt $n (index $halfSize $h)) }}{{ errorf "microsd-registry: card %s's slot %d is outside %s" $id $n $h }}{{ end -}}
+      {{- $k := printf "%s.%d" $h $n -}}
+      {{- with index $inSlot $k }}{{ errorf "microsd-registry: cards %s and %s share slot %s" . $id $k }}{{ end -}}
+      {{- $inSlot = merge $inSlot (dict $k $id) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and .stored .device }}{{ errorf "microsd-registry: card %s has both a device and a storage address" $id }}{{ end -}}
   {{- if findRE `^[0-9A-F]{2}$` $id -}}
     {{- $n := int (printf "0x%s" $id) -}}
     {{- if gt $n $max }}{{ $max = $n }}{{ end -}}
   {{- end -}}
 {{- end -}}
+{{- range $h, $n := $halfSize -}}
+  {{- if gt (index $inHalf $h | default 0) $n }}{{ errorf "microsd-registry: %s holds %d cards but has %d slots" $h (index $inHalf $h) $n }}{{ end -}}
+{{- end -}}
 {{- $mode := .Get 0 | default "cards" -}}
 
 {{- if eq $mode "next" -}}
 <code>{{ printf "%02X" (add $max 1) }}</code>
+{{- else if eq $mode "cases" -}}
+<table class="msdr-legend">
+<thead><tr><th>Case</th><th>Slots</th><th>Cards</th><th>Free</th></tr></thead>
+<tbody>
+{{- range $d.cases }}
+{{- $slots := add (index $halfSize (printf "%s.1" .id)) (index $halfSize (printf "%s.2" .id)) }}
+{{- $used := add (index $inHalf (printf "%s.1" .id) | default 0) (index $inHalf (printf "%s.2" .id) | default 0) }}
+<tr><td><code>{{ .id }}</code></td><td>{{ $slots }}</td><td>{{ $used }}</td><td>{{ sub $slots $used }}</td></tr>
+{{- end }}
+</tbody></table>
+{{- range $d.cases }}
+{{- $c := . }}
+{{- $cols := int .columns }}
+<div class="msdr-case">
+{{- range $half := slice 1 2 }}
+{{- $h := printf "%s.%d" $c.id $half }}
+{{- $rows := cond (eq $half 1) (int $c.lid_rows) (sub (int $c.rows) (int $c.lid_rows)) }}
+{{- $placed := 0 }}{{ range $k, $v := $inSlot }}{{ if hasPrefix $k (printf "%s." $h) }}{{ $placed = add $placed 1 }}{{ end }}{{ end }}
+{{- $loose := sub (index $inHalf $h | default 0) $placed }}
+<div class="msdr-half"><div class="msdr-half-name"><code>{{ $h }}</code> {{ cond (eq $half 1) "lid" "base" }}</div>
+<table class="msdr-slots"><tbody>
+{{- range $r := seq 0 (sub $rows 1) }}
+<tr>
+{{- range $col := seq 1 $cols }}
+{{- $n := add (mul $r $cols) $col }}
+{{- $card := index $inSlot (printf "%s.%d" $h $n) }}
+<td class="{{ if $card }}msdr-filled{{ end }}"><span class="msdr-slotno">{{ $n }}</span>{{ with $card }}<code>{{ . }}</code>{{ end }}</td>
+{{- end }}
+</tr>
+{{- end }}
+</tbody></table>
+{{- if gt $loose 0 }}
+<p class="msdr-loose">and {{ $loose }} card{{ if ne $loose 1 }}s{{ end }} in no particular slot</p>
+{{- end }}
+</div>
+{{- end }}
+</div>
+{{- end }}
 {{- else if eq $mode "legend" -}}
 <table class="msdr-legend">
 <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
@@ -44,19 +121,36 @@
 {{- range $d.cards }}
 {{- $id := printf "%v" .id -}}
 {{- $holds := .purpose | default .contents | default "" -}}
+{{- $where := .device | default "" -}}
+{{- $whereShort := $where -}}
+{{- with .stored -}}
+  {{- $p := split (printf "%v" .) "." -}}
+  {{- $whereShort = printf "`%s`" . -}}
+  {{- $where = printf "Storage case `%s`, %s" (index $p 0) (cond (eq (index $p 1) "1") "the lid" "the base") -}}
+  {{- if gt (len $p) 2 }}{{ $where = printf "%s, slot %s" $where (index $p 2) }}{{ else }}{{ $where = printf "%s, in no particular slot" $where }}{{ end -}}
+  {{- $where = printf "%s (`%s`)" $where . -}}
+{{- end -}}
+{{- $sp := printf " %s," (.spec | default "") }}
+{{- $fit := slice }}
+{{- if findRE `[ ,]A[12],` $sp }}{{ $fit = slice "production" "lab" "offline" }}
+{{- else if findRE `[ ,](Class 10|U1|U3|V10|V30),` $sp }}{{ $fit = slice "offline" }}{{ end }}
+{{- $endur := findRE `(?i)endurance` (.manufacturer | default "") }}
 <tr class="msdr-row">
 <td class="msdr-id"><button type="button" class="msdr-toggle" aria-expanded="true" data-card="{{ $id }}" title="Show or hide this card's details">▾</button><code>{{ $id }}</code></td>
 <td class="msdr-st"><span class="status-badge msdr-{{ .status }}">{{ .status }}</span></td>
 <td class="msdr-cap">{{ .capacity | default "—" }}</td>
 <td class="msdr-cut" title="{{ $holds | plainify }}">{{ with $holds }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
-<td class="msdr-cut msdr-dev">{{ with .device }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
+<td class="msdr-cut msdr-dev">{{ with $whereShort }}{{ $.Page.RenderString . }}{{ else }}—{{ end }}</td>
 <td class="msdr-upd">{{ .updated }}</td>
 </tr>
 <tr class="msdr-detail" data-card="{{ $id }}"><td colspan="6"><dl>
   {{- with .contents }}<dt>Contents</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
   {{- with .purpose }}<dt>Purpose</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
-  {{- with .device }}<dt>Device or location</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
+  {{- with $where }}<dt>Device or location</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
   {{- with .manufacturer }}<dt>Manufacturer</dt><dd>{{ . }}</dd>{{ end -}}
+  {{- with .spec }}<dt>Spec</dt><dd>{{ . }}</dd>{{ end -}}
+  {{- with .use }}<dt>Use class</dt><dd><a href="/docs/standards/microsd-cards/#{{ . }}">{{ title . }}</a>{{ if not (in $fit .) }} <span class="msdr-below">below this class's minimum</span>{{ else if and (eq . "production") (not $endur) }} <span class="msdr-meta">meets the minimum; not endurance-rated</span>{{ end }}</dd>{{ end -}}
+  {{- if .spec }}<dt>Fit for</dt><dd>{{ if $fit }}{{ range $i, $f := $fit }}{{ if $i }}, {{ end }}<a href="/docs/standards/microsd-cards/#{{ $f }}">{{ $f }}</a>{{ end }}{{ else }}<a href="/docs/standards/microsd-cards/#not-a-system-card">not a system card</a>{{ end }}</dd>{{ end -}}
   {{- with .notes }}<dt>Notes</dt><dd>{{ $.Page.RenderString . }}</dd>{{ end -}}
   <dt>Last updated</dt><dd>{{ .updated }}</dd>
 </dl></td></tr>
