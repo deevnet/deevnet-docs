@@ -11,7 +11,7 @@ weight: -8
 | **Site** | home |
 | **Systems** | The home network's access switch, a Ubiquiti UniFi USW-24-G2 (failed; its old hardware page survives only in the [`archive/home-site-2026-09`](https://github.com/deevnet/deevnet-docs/blob/archive/home-site-2026-09/content/docs/platforms/network/access-switch/_index.md) tag); its core router; the cold-spare Netgear JGS524 now in its place; the `eds` tenant's backend Raspberry Pi and devices. Home is not yet built as a Deevnet site, so none of these has an inventory name |
 | **Severity** | Total loss of the home network and its internet, from an unknown time overnight until about 07:25. `eds` lost its backend and its console; the mobile kit, parked at home, lost its internet upstream. Recovery took about ten minutes from first sighting, two trips to the basement, and needed a cold-spare switch and no service restarts. No data lost |
-| **Status** | **Open · Mitigated.** Service runs on the cold-spare Netgear JGS524, an unmanaged switch. Why the UniFi switch failed is not established, the shared UPS is unexamined, and the spare is not the switch home should run on |
+| **Status** | **Open · Mitigated.** Service runs on the cold-spare Netgear JGS524, an unmanaged switch. Why the UniFi switch failed is not established, the shared UPS is unexamined, and the spare is not the switch home should run on. Its replacement, a TP-Link TL-SG3428, is on order (action 1) |
 | **Times** | EST (UTC−5), approximate: from the operator's recollection, not from logs |
 
 ---
@@ -157,7 +157,7 @@ Worth recording, because some of it will not stay true:
 
 | # | Action | Where | Status |
 |---|--------|-------|--------|
-| 1 | Replace the temporary Netgear JGS524 with a permanent managed switch (see follow-up 12 for which) | home, the rack | {{< action-status "Open" >}} |
+| 1 | Replace the temporary Netgear JGS524 with a permanent managed switch (see follow-up 12 for which) | home, the rack | {{< action-status "In Progress" >}} ordered 2026-12-07: a TP-Link TL-SG3428, a JetStream 24-port Gigabit L2+ managed switch from the Omada family. It goes in when it arrives; on arrival, check its hardware version supports Omada management |
 | 2 | Check substrate and tenant health after the outage, including whether iTunes and `cover-screen-01` in `eds` should be connected | home; `eds` | {{< action-status "Open" >}} |
 | 3 | Examine the failed UniFi switch, where safe and practical: its power supply first, then whether it powers on alone, off the UPS | the failed switch | {{< action-status "Open" >}} |
 | 4 | Record the make, model and manufacture date of every UPS unit in the rack, and which devices each one feeds, including what fed the ESXi host and the core router when they failed | home, the rack | {{< action-status "In Progress" >}} models and manufacture dates recorded 2026-12-06 ([Contributing factors](#contributing-factors)); which devices each feeds is still to record |
@@ -171,14 +171,14 @@ Worth recording, because some of it will not stay true:
 | 7 | Monitor the access switch itself, and alert on it, as part of building home, with alerts that say "the network is down" separately from a tenant's "my backend is down" | observability, home | {{< action-status "Open" >}} |
 | 8 | Before home gets VLANs: record its switch port assignments, back up the switch configuration, keep a managed cold spare that can take that configuration, and rehearse the swap | home; the runbook | {{< action-status "Open" >}} |
 | 9 | Keep the recovery documentation readable with the network down: an offline copy at home | the docs | {{< action-status "Open" >}} |
-| 10 | UPS telemetry and power-event alerts, over USB with Network UPS Tools (NUT) into VictoriaMetrics and the alerting already in place, and a graceful shutdown of the Proxmox hosts on low battery | observability, home | {{< action-status "Open" >}} |
+| 10 | UPS telemetry and power-event alerts, over USB with Network UPS Tools (NUT), and a graceful shutdown of the Proxmox hosts on low battery. Home has no metrics, logs or alerting yet: VictoriaMetrics, VictoriaLogs and the alerting run only on the mobile kit, so this waits on home getting its own, as part of [building home](/docs/roadmap/site-work/home-site/) | observability, home | {{< action-status "Open" >}} |
 | 11 | Bring physical infrastructure into lifecycle management: UPS units, switches and power supplies recorded with their age, and replaced on a plan rather than on failure | lifecycle | {{< action-status "Done" >}} 2026-12-06: the [Hardware Register](/docs/platforms/hardware/register/) and the [Hardware Service Life](/docs/policies/lifecycle-management/hardware-service-life/) policy ([#579](https://github.com/deevnet/deevnet-docs/pull/579)); what follows is planned in [Hardware Lifecycle](/docs/roadmap/infrastructure/substrate/hardware-lifecycle/) |
 
 ## Follow-ups
 
 | # | Follow-up | Where | Status |
 |---|-----------|-------|--------|
-| 12 | Decide whether home's access switching follows mobile's, TP-Link Omada ([ADR-0050](/docs/architecture/decisions/substrate/0050-omada-network-devices/)): one configuration model and automation, one firmware lifecycle, and spares that fit either site | an ADR, or an amendment to ADR-0050 | {{< action-status "Open" >}} |
+| 12 | Decide whether home's access switching follows mobile's, TP-Link Omada ([ADR-0050](/docs/architecture/decisions/substrate/0050-omada-network-devices/)): one configuration model and automation, one firmware lifecycle, and spares that fit either site. The switch ordered for action 1 is from the Omada family, so home can follow mobile; the decision is still to be written | an ADR, or an amendment to ADR-0050 | {{< action-status "Open" >}} |
 | 13 | Choose the replacement UPS. A candidate is the CyberPower CP1500PFCRM2U: 1500 VA / 1000 W, rack-mount, pure sine wave, automatic voltage regulation, USB for NUT, advertised at $359.99 each. Two units, one for network and one for compute, each sized to carry the whole rack alone: a smaller failure domain, room to grow, and if one fails everything moves to the other. Not chosen until action 5's measurement | home, the rack | {{< action-status "Open" >}} |
 
 ## Lessons learned
