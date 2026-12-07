@@ -32,7 +32,8 @@ cards:
     capacity: 128 GB
     contents: "The `pi-pki` image (Raspberry Pi OS Lite 2025-11-24, offline by construction), written 2026-10-04"
     purpose: "Deevnet Offline CD: the [root of trust ceremony](/docs/runbook/root-of-trust/ceremony/) machine"
-    status: assigned
+    device: "`dv02rpi001p01` (Pi 1), kept with no network cable"
+    status: deployed
     updated: "2026-12-07"
     notes: "Made the Deevnet Root CA on 2026-10-04 ([CHG-0033](/docs/changes/2026/0033-deevnet-pki/)). Not written since: its root is read-only under a RAM overlay. Checked 2026-12-07: user `pki` only, Wi-Fi and Bluetooth off, no SSH server, no automation account. Never holds a key"
   - id: "02"
@@ -49,6 +50,7 @@ cards:
     capacity: 32 GB
     contents: "EdS's first production backend system (hostname `dv02rpi003p01`)"
     purpose: EdS Prod v1
+    device: Storage case `SC01`
     status: retired
     updated: "2026-12-07"
     notes: "Replaced in production by card 05. Booted in the Pi lab during the 2026-12-06 audit, with the factory's maintenance key under `eds`. A tenant's card: it holds EdS's settings and credentials, so wipe it before any reuse"
@@ -83,6 +85,7 @@ cards:
     manufacturer: Lexar (V10, A1)
     capacity: 32 GB
     contents: Blank (FAT32)
+    device: Storage case `SC01`
     status: available
     updated: "2026-12-07"
     notes: New; never used
@@ -90,6 +93,7 @@ cards:
     manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB
     contents: Blank (FAT32)
+    device: Storage case `SC01`
     status: available
     updated: "2026-12-07"
     notes: Wiped 2026-12-07. Held the CaribouLite SDR image used for the on-air check on 2026-01-15; its spectrum captures were kept
@@ -97,6 +101,7 @@ cards:
     manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB
     contents: Blank (FAT32)
+    device: Storage case `SC01`
     status: available
     updated: "2026-12-07"
     notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), a Pi lab card managed by the old Ansible account
@@ -104,6 +109,7 @@ cards:
     manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
+    device: Storage case `SC01`
     status: available
     updated: "2026-12-07"
     notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
@@ -111,6 +117,7 @@ cards:
     manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
+    device: Storage case `SC01`
     status: available
     updated: "2026-12-07"
     notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
@@ -118,6 +125,7 @@ cards:
     manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
+    device: Storage case `SC01`
     status: available
     updated: "2026-12-07"
     notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
@@ -125,6 +133,7 @@ cards:
     manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
+    device: Storage case `SC01`
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero; the `pi-pki` image (4 GiB) does not fit as built
@@ -132,6 +141,7 @@ cards:
     manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
+    device: Storage case `SC01`
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero
@@ -139,6 +149,7 @@ cards:
     manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
+    device: Storage case `SC01`
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero
@@ -147,6 +158,7 @@ cards:
     capacity: 64 GB
     contents: "The take-home Pi for `tdemo` (hostname `tdemo-pi`), on Raspberry Pi OS Lite 2025-11-24: the Deevnet kit's metrics, logs, alerting, Grafana, MQTT, ntfy and object storage, set up about 2026-11-16"
     purpose: "tdemo, deployed as a Pi: the [take-home kit](/docs/roadmap/infrastructure/tenant-services/take-home-media/)"
+    device: Storage case `SC01`
     status: retired
     updated: "2026-12-07"
     notes: "Out of use; kept with its contents for now, and a candidate for reuse. Last running 2026-12-06. It holds the kit's accounts, certificates and settings for tdemo, so wipe it before reuse"

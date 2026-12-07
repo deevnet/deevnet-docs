@@ -41,6 +41,7 @@ More cards exist, and are added as the physical inventory is reviewed.
 
 - **Reimaging or reassigning a card** updates its row (contents, purpose, device, status and the
   date), never its ID.
+- **A card not in a device is in a numbered storage case**, `SC01` and onward, named as its device.
 - **A card is marked available only when that is confirmed**, not because it looks unused.
 - **An attribute not yet known is left out**, never guessed. Rows are filled in as the physical
   inventory is done.
