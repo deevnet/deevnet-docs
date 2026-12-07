@@ -9,7 +9,7 @@ bookCollapseSection: true
 | | |
 |---|---|
 | **Role** | Core router, replacing the [ZimaBoard 832](/docs/platforms/hardware/network/zimaboard-832/) |
-| **Current** | {{< status-badge "deprecated" "Not pursued" >}} The [Core Router Uplift](/docs/roadmap/site-work/mobile/core-router-uplift/) chose a different appliance on 2026-12-07: a VNOPN F12 (Intel J3710, four Intel i226 ports). This page is kept as the requirements it was weighed against |
+| **Current** | {{< status-badge "deprecated" "Not pursued" >}} The [Core Router Uplift](/docs/roadmap/site-work/mobile/core-router-uplift/) chose a different appliance on 2026-12-07: a VNOPN F12 (Intel J3710, four Intel i226 ports). N100 and N150 appliances cost too much; the F12 still has good Intel network ports. This page is kept as the requirements it was weighed against |
 
 A future hardware evaluation. The current core router (ZimaBoard 832) is a general-purpose SBC repurposed as a router. Purpose-built Intel N100 router appliances offer better performance, more Ethernet ports, and a form factor designed for the role.
 
