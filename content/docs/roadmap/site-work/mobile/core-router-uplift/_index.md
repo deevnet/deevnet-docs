@@ -4,9 +4,10 @@ bookCollapseSection: true
 weight: 2
 value: [no-surprises]
 waypoints:
-  - title: "Replacement core router hardware chosen (the N100 Router Appliance is the candidate)"
+  - title: "Replacement core router hardware chosen and ordered: a fanless firewall appliance with four Intel network ports"
     added: "2026-11-01"
-    status: planned
+    status: done
+    date: "2026-12-07"
   - title: "New core router built from code and swapped in, the old ZimaBoard kept to put back"
     added: "2026-11-01"
     status: planned
