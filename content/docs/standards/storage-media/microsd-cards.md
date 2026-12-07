@@ -1,13 +1,16 @@
 ---
 title: "MicroSD Cards"
-weight: 9
+weight: 3
+aliases:
+  - /docs/standards/microsd-cards/
 ---
 
 # MicroSD Cards
 
 **A Pi's microSD card is chosen for the job it does: a card that runs a service all day needs a
-better grade than one that boots a read-only system.** This standard says what the markings on a
-card mean, the four use classes and what each needs, and what to check when buying. Every card
+better grade than one that boots a read-only system.** This page says what the markings on a
+card mean, the four use classes and what each needs, and what to check when buying. It is part of
+the [Storage Media](/docs/standards/storage-media/) standard. Every card
 Deevnet has is in the [MicroSD Registry](/docs/platforms/hardware/microsd-registry/), with its
 spec and its use class.
 

@@ -8,7 +8,7 @@
 # updated: YYYY-MM-DD, changed with every change to the row.
 # manufacturer and spec: as marked on the card. spec lists the capacity family
 #   and the marks, e.g. "SDHC, UHS-I U1, V10, A1"; the page works out which use
-#   classes of the MicroSD Cards standard (standards/microsd-cards.md) it is fit for.
+#   classes of the MicroSD Cards standard (standards/storage-media/microsd-cards.md) it is fit for.
 # use: the use class of the job it does now: production | lab | offline. Left out
 #   for a card with no job (available, retired, failed).
 # device: where the card runs. stored: where it is kept when it is in no device,

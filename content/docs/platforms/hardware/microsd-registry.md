@@ -7,7 +7,7 @@ weight: 4
 
 Every microSD card Deevnet uses, by the ID written on it (**DVNT-MSDR**). Open a row with its ▸ for
 the card's contents, spec and notes; which card suits which job is the
-[MicroSD Cards](/docs/standards/microsd-cards/) standard. The next ID to assign is {{< microsd-registry next >}}.
+[MicroSD Cards](/docs/standards/storage-media/microsd-cards/) standard. The next ID to assign is {{< microsd-registry next >}}.
 
 {{< microsd-registry >}}
 

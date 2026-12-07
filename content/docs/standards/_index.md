@@ -37,9 +37,9 @@ If a project conflicts with standards, **standards win**.
     <h3>Hypervisor Storage</h3>
     <p>Which disk holds what on a hypervisor, pool and storage names, and the reserved space.</p>
   </a>
-  <a class="section-card" href="microsd-cards/">
-    <h3>MicroSD Cards</h3>
-    <p>What a card's markings mean, which grade each job needs, and what to check when buying.</p>
+  <a class="section-card" href="storage-media/">
+    <h3>Storage Media</h3>
+    <p>Which grade of drive, card or USB stick each job needs, what the markings mean, and what to check when buying.</p>
   </a>
   <a class="section-card" href="project-workflows/">
     <h3>Project Workflows</h3>

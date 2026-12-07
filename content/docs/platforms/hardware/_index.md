@@ -33,7 +33,7 @@ Serial numbers and service tags are deliberately not published here.
 
 The full switch port map is on the [SG2218](network/tp-link-sg2218/#port-map) page. Each unit's
 age, and when it is due for replacement, is in the [Hardware Register](register/). Each microSD
-card, by the ID written on it, is in the [MicroSD Registry](microsd-registry/).
+card, by the ID written on it, is in the [MicroSD Registry](microsd-registry/). Every USB drive, by its `U` ID, is in the [USB Drive Registry](usb-registry/).
 
 ---
 
