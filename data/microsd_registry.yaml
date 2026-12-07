@@ -28,83 +28,125 @@ statuses:
 
 cards:
   - id: "01"
-    contents: Deevnet Offline CD
-    status: unknown
-    updated: "2026-12-06"
-  - id: "02"
-    contents: EdS Mobile Lab Relay
-    status: unknown
-    updated: "2026-12-06"
-  - id: "03"
-    contents: EdS Prod v1
-    status: unknown
-    updated: "2026-12-06"
-  - id: "04"
+    manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB
-    contents: "Raspberry Pi OS with desktop (the 2023-12-05 release): the original Pi Builder's system, with its `deevnet-infra` checkout and network-boot files"
-    purpose: Pi Builder Prototype
+    contents: "The `pi-pki` image (Raspberry Pi OS Lite 2025-11-24, offline by construction), written 2026-10-04"
+    purpose: "Deevnet Offline CD: the [root of trust ceremony](/docs/runbook/root-of-trust/ceremony/) machine"
+    status: assigned
+    updated: "2026-12-07"
+    notes: "Made the Deevnet Root CA on 2026-10-04 ([CHG-0033](/docs/changes/2026/0033-deevnet-pki/)). Not written since: its root is read-only under a RAM overlay. Checked 2026-12-07: user `pki` only, Wi-Fi and Bluetooth off, no SSH server, no automation account. Never holds a key"
+  - id: "02"
+    manufacturer: Lexar (V10, A1)
+    capacity: 32 GB
+    contents: "EdS's `eds-pi-agent` image, built 2026-10-11, on Raspberry Pi OS Lite 2025-11-24: the now-playing agent and song recognition"
+    purpose: EdS Mobile Lab Relay
+    device: "`dv02rpi002p01` (Pi 2, the mobile Pi lab)"
+    status: deployed
+    updated: "2026-12-07"
+    notes: "A tenant's card: it holds EdS's settings and credentials, so it is wiped, not just set aside, when it is retired. Has the automation account. Checked 2026-12-07"
+  - id: "03"
+    manufacturer: Lexar (V10, A1)
+    capacity: 32 GB
+    contents: "EdS's first production backend system (hostname `dv02rpi003p01`)"
+    purpose: EdS Prod v1
     status: retired
     updated: "2026-12-07"
-    notes: Out of use since mid-2026; kept with its contents. Booted 447 times
+    notes: "Replaced in production by card 05. Booted in the Pi lab during the 2026-12-06 audit, with the factory's maintenance key under `eds`. A tenant's card: it holds EdS's settings and credentials, so wipe it before any reuse"
+  - id: "04"
+    manufacturer: Samsung EVO (U3)
+    capacity: 128 GB
+    contents: "Raspberry Pi OS with desktop (the 2023-12-05 release): the original Pi Builder's system, with its `deevnet-infra` checkout and network-boot files"
+    purpose: Scratch server for experiments; formerly the Pi Builder Prototype
+    device: "`dv02rpi003p02` (Pi 3, the mobile Pi lab)"
+    status: deployed
+    updated: "2026-12-07"
+    notes: The Pi Builder until about December 2025, when the build server moved to dedicated hardware (an AOOSTAR N1 PRO); a scratch server for experiments since, and still is. Last booted in June 2026 before the card sort. Booted 447 times
   - id: "05"
-    contents: EdS Prod v2
-    status: unknown
-    updated: "2026-12-06"
+    manufacturer: Lexar (V10, A1)
+    capacity: 32 GB
+    contents: "EdS's `eds-pi-backend` system (hostname `eds-backend`), on the factory's `pi-backend` base and Raspberry Pi OS Lite 2025-11-24"
+    purpose: EdS Prod v2, EdS's production backend
+    device: "`dv01rpi001p01`, at home"
+    status: deployed
+    updated: "2026-12-07"
+    notes: "In production since 2026-10-26; its age and due date are in the [Hardware Register](/docs/platforms/hardware/register/) as `dv01rpi001p01-card`. Read in the card reader 2026-12-07, then returned. A tenant's card: it holds EdS's settings and credentials, so it is wiped, not just set aside, when it is retired"
   - id: "06"
-    contents: Pi HAT SDR
-    status: unknown
-    updated: "2026-12-06"
+    manufacturer: SanDisk Ultra PLUS (V10, A1)
+    capacity: 128 GB
+    contents: "The CaribouLite SDR system, on Raspberry Pi OS Lite 2025-11-24"
+    purpose: "Pi HAT SDR: the [CaribouLite SDR](/docs/completed/cariboulite-sdr/)"
+    device: "`dv00rpi001p02`, the SDR Pi (`sdr`)"
+    status: deployed
+    updated: "2026-12-07"
+    notes: "Running in the SDR Pi, checked 2026-12-06: the HAT detected, about 3.6 GB used. User `pisdr`, with the factory's maintenance key added 2026-12-06; no automation account"
   - id: "07"
+    manufacturer: Lexar (V10, A1)
     capacity: 32 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
     notes: New; never used
   - id: "08"
+    manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
     notes: Wiped 2026-12-07. Held the CaribouLite SDR image used for the on-air check on 2026-01-15; its spectrum captures were kept
   - id: "09"
+    manufacturer: SanDisk Ultra PLUS (V10, A1)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
     notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), a Pi lab card managed by the old Ansible account
   - id: "0A"
+    manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
-    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once
+    notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
   - id: "0B"
+    manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
-    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once
+    notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
   - id: "0C"
+    manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
-    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once
+    notes: "Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled"
   - id: "0D"
+    manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero; the `pi-pki` image (4 GiB) does not fit as built
   - id: "0E"
+    manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero
   - id: "0F"
+    manufacturer: Cloudisk (microSDHC)
     capacity: 4 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
     notes: Never used. Small enough for a Pi Zero
+  - id: "10"
+    manufacturer: SanDisk Extreme PLUS (V30, U3, A2)
+    capacity: 64 GB
+    contents: "The take-home Pi for `tdemo` (hostname `tdemo-pi`), on Raspberry Pi OS Lite 2025-11-24: the Deevnet kit's metrics, logs, alerting, Grafana, MQTT, ntfy and object storage, set up about 2026-11-16"
+    purpose: "tdemo, deployed as a Pi: the [take-home kit](/docs/roadmap/infrastructure/tenant-services/take-home-media/)"
+    status: retired
+    updated: "2026-12-07"
+    notes: "Out of use; kept with its contents for now, and a candidate for reuse. Last running 2026-12-06. It holds the kit's accounts, certificates and settings for tdemo, so wipe it before reuse"

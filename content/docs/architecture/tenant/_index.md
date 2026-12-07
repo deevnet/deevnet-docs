@@ -42,7 +42,7 @@ A tenant that is not the owner's never can.
 
 | Tenant | First-party | Maintenance key added |
 |---|---|---|
-| `eds` | Yes | On `eds-backend` (`dv02rpi003p01`), 2026-12-06 |
+| `eds` | Yes | On `eds-backend` (`dv01rpi001p01`), 2026-12-06 |
 | `tdemo` | Yes | Not yet |
 
 ---
