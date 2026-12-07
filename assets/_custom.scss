@@ -704,3 +704,82 @@ ul.acc-list {
     }
   }
 }
+
+// MicroSD Registry (microsd-registry shortcode): every row one line, at any
+// width. The long columns cut off with an ellipsis; a row's toggle opens its
+// details beneath it. On a narrow screen Device and Updated drop out of the grid;
+// both are in the details.
+.status-badge {
+  &.msdr-available { background: var(--badge-complete); color: #ffffff; }
+  &.msdr-assigned  { background: var(--badge-planned); color: #ffffff; }
+  &.msdr-deployed  { background: var(--badge-active); color: #ffffff; }
+  &.msdr-retired   { background: var(--text-muted); color: #ffffff; }
+  &.msdr-failed    { background: var(--badge-deprecated); color: #ffffff; }
+  &.msdr-unknown   {
+    background: transparent;
+    color: var(--text-muted);
+    box-shadow: inset 0 0 0 1.5px var(--text-muted);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .status-badge {
+    &.msdr-available, &.msdr-assigned, &.msdr-deployed, &.msdr-retired, &.msdr-failed {
+      color: #0f172a;
+    }
+  }
+}
+
+.markdown table.msdr-register {
+  // The theme makes every table a scrolling block; this one fits instead, so it
+  // must be a real table for the fixed column widths to hold.
+  display: table;
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  th, td { white-space: nowrap; }
+  .msdr-id  { width: 4.2em; }
+  .msdr-st  { width: 7.2em; }
+  .msdr-cap { width: 5.2em; }
+  .msdr-upd { width: 6.8em; }
+  .msdr-dev { width: 24%; }
+  .msdr-cut {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    p { display: inline; margin: 0; }
+  }
+  .msdr-toggle {
+    border: 0;
+    background: none;
+    padding: 0 0.3em 0 0;
+    font: inherit;
+    color: var(--accent-color);
+    cursor: pointer;
+  }
+  tr.msdr-detail {
+    background: var(--bg-subtle);
+    > td {
+      white-space: normal;
+      padding-left: 1.8em;
+      border-left: 3px solid var(--accent-light);
+      font-size: 0.9em;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 0.2em 1em;
+      margin: 0.2em 0;
+    }
+    dt, dd { margin: 0; padding: 0; line-height: 1.45; }
+    dt { font-weight: 600; }
+    dd > p { margin: 0; }
+  }
+  @media (max-width: 40em) {
+    .msdr-dev, .msdr-upd { display: none; }
+    th, td { padding: 0.45em 0.4em; }
+    .msdr-id  { width: 3.4em; }
+    .msdr-st  { width: 6.4em; }
+    .msdr-cap { width: 4.4em; }
+  }
+}
+
