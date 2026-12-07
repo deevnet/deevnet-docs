@@ -49,6 +49,7 @@ cards:
     status: unknown
     updated: "2026-12-06"
   - id: "04"
+    manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: "Raspberry Pi OS with desktop (the 2023-12-05 release): the original Pi Builder's system, with its `deevnet-infra` checkout and network-boot files"
     purpose: Scratch server for experiments; formerly the Pi Builder Prototype
@@ -82,23 +83,26 @@ cards:
     updated: "2026-12-07"
     notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), a Pi lab card managed by the old Ansible account
   - id: "0A"
+    manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
-    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once
+    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled
   - id: "0B"
+    manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
-    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once
+    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled
   - id: "0C"
+    manufacturer: Samsung EVO (U3)
     capacity: 128 GB
     contents: Blank (FAT32)
     status: available
     updated: "2026-12-07"
-    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once
+    notes: Wiped 2026-12-07. Held Ubuntu 23.10 (2023), booted once. One of three identical Samsung cards (0A, 0B, 0C), now indistinguishable: any of them may take any of these IDs when labelled
   - id: "0D"
     capacity: 4 GB
     contents: Blank (FAT32)
