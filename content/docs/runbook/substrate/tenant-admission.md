@@ -52,9 +52,15 @@ person.
 
 **`~/<name>-setup-bundle.zip` is the same handover, packed for the tenant.** It holds
 `<name>-setup-bundle/` with `setup-walkthrough.txt` (a welcome, the tenant's details from the
-admission file, and the tenant's first steps, linking these docs) and `deevnet-root-ca.pem` (the
-Root CA itself, so the tenant's first download on site is verified without `-k`). It is a plain zip: it is handed over in
-person, and the token in it works once, for 72 hours.
+admission file, and the tenant's first steps, linking these docs), `deevnet-root-ca.pem` (the
+Root CA itself, so the tenant's first download on site is verified without `-k`), and `<name>/`, a
+starting point for the tenant's project laid out as [First
+Apply](/docs/runbook/tenant/getting-started/first-apply/#lay-out-a-repository) suggests:
+`firmware/` and `app/` with a short README each, and `infra/`, the reference tenant
+[tdemo](https://github.com/deevnet/deevnet-tenant-tdemo) made the tenant's as `make new` would, with
+the Root CA beside it. `make admit` takes tdemo from the checkout beside `deevnet.mgmt`, and checks
+it is there before it admits anyone. It is a plain zip: it is handed over in person, and the token
+in it works once, for 72 hours.
 
 The Wi-Fi key is the tenant's own `DVNTM-TD` key
 ([ADR-0029](/docs/architecture/decisions/tenant-networking/0029-tenant-developer-network-keys/)): a
@@ -98,6 +104,15 @@ It shows the card or stick and asks before it writes. It writes only to a FAT or
 on a removable or USB disk of 256 GB at most that is not mounted. It labels the filesystem with the
 tenant's name in capitals (`MABELL`), so the card says whose it is, adds the one zip, checks the copy
 and unmounts it; it never formats.
+
+**Beside the zip, `bundle-copy` keeps a `tools/` folder, so the tenant installs without
+downloading.** It holds the versions the [tenant
+downloads](/docs/runbook/tenant/getting-started/before-you-start/#tenant-downloads) serve, taken from
+the Builder's tree: Terraform, the deevnet provider and its install scripts, for macOS, Linux and
+Windows on amd64 and arm64, about 250 MB, laid out like the downloads site with a
+`README.txt` saying how to install from it. Only what changed is written, and every file is then
+checked against its checksums on the card. `TOOLS=0` leaves it out, for a small card or a tenant who
+has the tools already. The tools are not secret, so `bundle-clear` leaves them for the next tenant.
 
 **A tenant's own card or stick is theirs to keep; a site card comes back and is cleaned.**
 
