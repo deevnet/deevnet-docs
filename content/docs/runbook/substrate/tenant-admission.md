@@ -51,9 +51,9 @@ and fingerprint, and the tenant's first three steps. It is written to be read an
 person.
 
 **`~/<name>-setup-bundle.zip` is the same handover, packed for the tenant.** It holds
-`<name>-setup-bundle/` with `credentials.txt` (the admission file), `deevnet-root-ca.pem` (the Root
-CA itself, so the tenant's first download on site is verified without `-k`) and `README.txt` (a
-welcome and the tenant's first steps, linking these docs). It is a plain zip: it is handed over in
+`<name>-setup-bundle/` with `setup-walkthrough.txt` (a welcome, the tenant's details from the
+admission file, and the tenant's first steps, linking these docs) and `deevnet-root-ca.pem` (the
+Root CA itself, so the tenant's first download on site is verified without `-k`). It is a plain zip: it is handed over in
 person, and the token in it works once, for 72 hours.
 
 The Wi-Fi key is the tenant's own `DVNTM-TD` key
@@ -95,9 +95,10 @@ make bundle-copy NAME=<name>              # DEV=sdb if more than one card or sti
 ```
 
 It shows the card or stick and asks before it writes. It writes only to a FAT or exFAT filesystem
-on a removable or USB disk of 256 GB at most that is not mounted, adds the one zip, checks the copy
+on a removable or USB disk of 256 GB at most that is not mounted. It labels the filesystem with the
+tenant's name in capitals (`MABELL`), so the card says whose it is, adds the one zip, checks the copy
 and unmounts it; it never formats. When a site card comes back, `make bundle-clear` deletes every
-setup bundle on it, and its registry row goes back to `assigned` as it was.
+setup bundle on it and removes the label.
 
 {{< hint warning >}}
 **Delivery is by hand today.** ADR-0012 §9 says the token is delivered age-encrypted to the

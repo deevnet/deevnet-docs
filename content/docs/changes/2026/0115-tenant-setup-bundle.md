@@ -27,8 +27,9 @@ weight: -115
 **Admitting a tenant now also makes a setup bundle the tenant can carry away on a card or stick.**
 Until now `make admit` wrote `~/<name>-admission.txt`, a handover file for the operator to read
 out or pass on, and the tenant fetched the Deevnet Root CA from the site with `curl -k`. After this
-change, `make admit` also writes `~/<name>-setup-bundle.zip`: `README.txt` (a welcome and the
-first steps, linking the docs), `credentials.txt` (the handover details) and `deevnet-root-ca.pem`.
+change, `make admit` also writes `~/<name>-setup-bundle.zip`: `setup-walkthrough.txt` (a
+welcome, the tenant's details from the handover, and the first steps, linking the docs) and
+`deevnet-root-ca.pem`.
 `make bundle-copy` puts it on a card or stick plugged into the Builder: the tenant's own, or one of
 the site's handover cards, 4 GB microSD cards [0E and 0F](/docs/platforms/hardware/microsd-registry/).
 With the root in hand, the tenant's first download on site is verified, with no `-k`.
@@ -38,8 +39,8 @@ for 72 hours, and `make unadmit` revokes the admission if a card goes astray.
 
 ## Goal
 
-- `make admit` writes `~/<name>-setup-bundle.zip`, mode 0600, holding `README.txt`,
-  `credentials.txt` and `deevnet-root-ca.pem` under `<name>-setup-bundle/`
+- `make admit` writes `~/<name>-setup-bundle.zip`, mode 0600, holding
+  `setup-walkthrough.txt` and `deevnet-root-ca.pem` under `<name>-setup-bundle/`
 - `make bundle-copy NAME=<name>` copies it to card 0E, and the copy opens on another computer
 - `make bundle-clear` deletes it from the card, and `make unadmit` deletes the zip on the Builder
 
@@ -56,7 +57,7 @@ install scripts in the bundle; encrypting the bundle; inventorying USB sticks (t
 | Risk | Where | Guard |
 |---|---|---|
 | Writing to the wrong disk | `bundle-copy`, `bundle-clear` | Only an unmounted FAT or exFAT filesystem on a removable or USB disk of 256 GB at most; shown and confirmed before writing; nothing formatted. The Builder's internal EFI partition was confirmed excluded in testing |
-| A lost card carrying a live token | the handover | Single-use token, 72-hour expiry, `make unadmit`; the README tells the tenant to delete `credentials.txt` after the first apply |
+| A lost card carrying a live token | the handover | Single-use token, 72-hour expiry, `make unadmit`; the walkthrough tells the tenant to delete it after the first apply |
 | A test admission left live | Step 2 | Step 2 ends with `make unadmit` |
 
 ## Prerequisites
@@ -105,7 +106,7 @@ make unadmit NAME=bndltest
 
 1. `make admit` prints a `setup bundle:` line, and `ls -l ~/bndltest-setup-bundle.zip` shows `-rw-------`
 2. `make bundle-copy` names 0E's reader, asks, and reports the copy checked and unmounted
-3. On the second computer, the zip opens to the three files, and the root's fingerprint matches the one in `credentials.txt`
+3. On the second computer, the zip opens to the two files, and the root's fingerprint matches the one in `setup-walkthrough.txt`
 4. `make bundle-clear` deletes one bundle; `make unadmit` reports the admission revoked, and `~/bndltest-*` are gone
 
 **Undo:** [Undo Step 2](#undo-step-2)
