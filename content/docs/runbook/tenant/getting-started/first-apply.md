@@ -10,11 +10,12 @@ aliases:
 
 ## Lay out a repository
 
-**Keep your firmware, your app and your tenant's Terraform in one repository, so a feature that
-touches all three is one pull request.** The tenant goes under `infra/`, beside the code it runs.
-EdS and Ma Bell are laid out this way: the device, the service it hands its work to and the
-infrastructure they both depend on change together, with no pull requests across repositories to
-keep in step. The repository's name is yours; nothing depends on it.
+**You're free to organize your project however you like, in one repository or several; one
+convention we've found works well is to keep your firmware, your app and your tenant's Terraform
+together.** With the tenant under `infra/`, beside the code it runs, a feature that touches the
+device, the service it hands its work to and the infrastructure under both is one pull request,
+with nothing to keep in step across repositories. EdS and Ma Bell are laid out this way. Name the
+repository whatever suits your project; nothing depends on it.
 
 ```
 <your-project>/
@@ -28,18 +29,17 @@ keep in step. The repository's name is yours; nothing depends on it.
     └── tenant.ps1              # optional; tdemo's Makefile for Windows PowerShell
 ```
 
-**Start `infra/` from the reference tenant,
-[`deevnet-tenant-tdemo`](https://github.com/deevnet/deevnet-tenant-tdemo).** Copy in its `.tf`
-files, `Makefile`, `tenant.ps1` and `.gitignore`, then run `make new NAME=<your name>` there (on
-Windows, `powershell -ExecutionPolicy Bypass -File tenant.ps1 new -Name <your name>`), and copy
+**However you lay it out, the reference tenant,
+[`deevnet-tenant-tdemo`](https://github.com/deevnet/deevnet-tenant-tdemo), makes a good start for
+your tenant's directory.** Copy in its `.tf` files, `Makefile`, `tenant.ps1` and `.gitignore` (or
+clone it whole, if you'd rather keep the tenant in a repository of its own), run
+`make new NAME=<your name>` there (on Windows,
+`powershell -ExecutionPolicy Bypass -File tenant.ps1 new -Name <your name>`), and copy
 `deevnet-root-ca.pem` beside them. That makes the copy yours, and tdemo's README takes you from
 here to a device, a workload and your state in the store.
 
-**A repository for the tenant alone works just as well**, if your firmware and app live elsewhere
-or you have none yet: clone tdemo whole, under any name, and do the same there. Either way the
-tenant is code in a repository of its own
-([ADR-0006](/docs/architecture/decisions/tenant-model/0006-tenant-code-boundary/)), never a
-directory inside a Deevnet one.
+The one thing Deevnet asks is that your tenant lives in your own code, not inside a Deevnet
+repository ([ADR-0006](/docs/architecture/decisions/tenant-model/0006-tenant-code-boundary/)).
 
 ## The minimum: one resource
 
