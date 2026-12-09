@@ -108,8 +108,8 @@ and unmounts it; it never formats.
 **Beside the zip, `bundle-copy` keeps a `tools/` folder, so the tenant installs without
 downloading.** It holds the versions the [tenant
 downloads](/docs/runbook/tenant/getting-started/before-you-start/#tenant-downloads) serve, taken from
-the Builder's tree: Terraform, the deevnet and grafana providers, and their install scripts, for
-macOS, Linux and Windows on amd64 and arm64, about 420 MB, laid out like the downloads site with a
+the Builder's tree: Terraform, the deevnet provider and its install scripts, for macOS, Linux and
+Windows on amd64 and arm64, about 250 MB, laid out like the downloads site with a
 `README.txt` saying how to install from it. Only what changed is written, and every file is then
 checked against its checksums on the card. `TOOLS=0` leaves it out, for a small card or a tenant who
 has the tools already. The tools are not secret, so `bundle-clear` leaves them for the next tenant.
