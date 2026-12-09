@@ -10,8 +10,8 @@ weight: -115
 | **Date** | 2026-12-09 |
 | **Change type** | Deployment |
 | **Classification** | Routine |
-| **Status** | Planned |
-| **Window** | A few minutes, operator at the Builder with a handover card. No outage: a script change on the Builder, and one test admission revoked again |
+| **Status** | In progress. Steps 1 and 2 ran and verified on 2026-12-09; closes when the fixes made during Step 2 ([mgmt#162](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/162)) are merged and the Builder is back on `main` |
+| **Window** | Planned: a few minutes. Actual: 2026-12-09, 12:38 to 13:17 UTC, operator at the Builder with card 0E. No outage |
 | **Site** | mobile |
 | **Systems** | `dv00bld001p01` (the admission scripts run here). The Deevnet API takes one test admission and its revocation; nothing else changes |
 | **Automation** | `deevnet.mgmt`: `make admit`, `make unadmit`, and the new `make bundle-copy` and `make bundle-clear` (`scripts/tenant-admission.sh`, `scripts/tenant-bundle.sh`, [mgmt#161](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/161)) |
@@ -131,9 +131,10 @@ already written are deleted by hand.
 
 **This change closes when every item below is done.** One line each: the steps and the check.
 
-- [ ] Step 1: Update the Builder
-- [ ] Step 2: A test admission, onto card 0E and off again
-- [ ] Verification: the bundle opened on a second computer, and the test admission revoked
+- [x] Step 1: Update the Builder
+- [x] Step 2: A test admission, onto card 0E and off again
+- [x] Verification: the bundle opened on a second computer, and the test admission revoked
+- [ ] The fixes from Step 2 ([mgmt#162](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/162)) merged, and the Builder pulled back onto `main`
 
 ## Outcome
 
@@ -141,12 +142,33 @@ already written are deleted by hand.
 
 | When | Steps | What happened |
 |---|---|---|
-| | | |
+| 12:38 | Step 1 | mgmt#161 merged and pulled on the Builder; `make help` listed `bundle-copy` and `bundle-clear`. OpenBao opened by the owner |
+| 12:40 | Step 2 | `make admit NAME=bndltest` wrote the handover and `~/bndltest-setup-bundle.zip`, both mode 0600. `make bundle-copy` copied it to 0E (`/dev/sdb1`), checked and unmounted, but named the partition as its own disk: the PKNAME bug below |
+| 12:40–12:58 | Step 2 | Fixes made from the owner's review of the card (below), on the branch of [mgmt#162](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/162), which the Builder ran from then on |
+| 12:58 | Step 2 | `FORCE=1 make admit NAME=bndltest` made a fresh bundle: `setup-walkthrough.txt` and `deevnet-root-ca.pem`. `make bundle-copy` named `/dev/sdb1 on /dev/sdb (MassStorageClass, 4.0 GB, vfat)`, labelled it `BNDLTEST`, copied, checked and unmounted |
+| 13:15 | Verification | The owner opened the card on a second computer: it mounted as `BNDLTEST`, the zip held the two files, the root's fingerprint matched, and the walkthrough read as intended |
+| 13:16 | Step 2 | `make bundle-clear` deleted the bundle and the label; `make unadmit NAME=bndltest` revoked the admission and deleted `~/bndltest-*`. A read-only look at 0E found only the operating systems' own index files |
 
 ### Departures from the plan
 
--
+- **A bug in `bundle-copy`: a partition was judged as its own disk.** With `PKNAME` among its columns
+  `lsblk` lists devices flat, so the card's partition was checked by its own size and flags, not
+  its disk's. Harmless on 0E, where the partition is the whole card, but a small FAT partition on a
+  large USB drive could have passed the 256 GB limit. Fixed in mgmt#162 and re-run.
+- **The bundle changed during Step 2, from the owner's review.** The card is labelled with the
+  tenant's name (`BNDLTEST`, removed by `bundle-clear`); the first-apply step says `terraform init`,
+  `plan` and `apply` with all three variables, not `make`; a step on where Terraform state lives was
+  added; `README.txt` and `credentials.txt` became one `setup-walkthrough.txt`; step 4 points at
+  `infra/` ([docs#607](https://github.com/deevnet/deevnet-docs/pull/607)). All in mgmt#162. The
+  bundle was made again with `FORCE=1` to test them, which replaced the first test Wi-Fi key.
+- **The copies ran with `YES=1`**, since the prompt could not be answered from the operator's
+  session; the device was confirmed with `lsblk` first each time.
+- **The tools the bundle needs were on the Builder by chance.** `zip`, `dosfstools` and
+  `exfatprogs` are added to the Builder's `base` role in
+  [builder#82](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/82).
 
 ## Follow-ups
 
 - [ ] Two USB sticks set aside for handover, once USB sticks are inventoried
+- [ ] [builder#82](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/82) merged, so a rebuilt Builder has `zip`, `dosfstools` and `exfatprogs`
+- [ ] Next version of the bundle, if wanted: tdemo's starter files for `infra/` and the provider's install scripts
