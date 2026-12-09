@@ -140,14 +140,17 @@ already written are deleted by hand.
 
 *Completed after the change has run.*
 
+Times are UTC on 2026-12-09. The two admissions' times are exact, from their 72-hour expiries;
+the others are approximate, from the session.
+
 | When | Steps | What happened |
 |---|---|---|
-| 12:38 | Step 1 | mgmt#161 merged and pulled on the Builder; `make help` listed `bundle-copy` and `bundle-clear`. OpenBao opened by the owner |
+| ~12:38 | Step 1 | mgmt#161 merged and pulled on the Builder; `make help` listed `bundle-copy` and `bundle-clear`. OpenBao opened by the owner |
 | 12:40 | Step 2 | `make admit NAME=bndltest` wrote the handover and `~/bndltest-setup-bundle.zip`, both mode 0600. `make bundle-copy` copied it to 0E (`/dev/sdb1`), checked and unmounted, but named the partition as its own disk: the PKNAME bug below |
 | 12:40–12:58 | Step 2 | Fixes made from the owner's review of the card (below), on the branch of [mgmt#162](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/162), which the Builder ran from then on |
 | 12:58 | Step 2 | `FORCE=1 make admit NAME=bndltest` made a fresh bundle: `setup-walkthrough.txt` and `deevnet-root-ca.pem`. `make bundle-copy` named `/dev/sdb1 on /dev/sdb (MassStorageClass, 4.0 GB, vfat)`, labelled it `BNDLTEST`, copied, checked and unmounted |
-| 13:15 | Verification | The owner opened the card on a second computer: it mounted as `BNDLTEST`, the zip held the two files, the root's fingerprint matched, and the walkthrough read as intended |
-| 13:16 | Step 2 | `make bundle-clear` deleted the bundle and the label; `make unadmit NAME=bndltest` revoked the admission and deleted `~/bndltest-*`. A read-only look at 0E found only the operating systems' own index files |
+| before 13:16 | Verification | The owner opened the card on a second computer: it mounted as `BNDLTEST`, the zip held the two files, the root's fingerprint matched, and the walkthrough read as intended |
+| ~13:16 | Step 2 | `make bundle-clear` deleted the bundle and the label; `make unadmit NAME=bndltest` revoked the admission and deleted `~/bndltest-*`. A read-only look at 0E found only the operating systems' own index files |
 
 ### Departures from the plan
 
