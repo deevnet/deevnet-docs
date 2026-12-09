@@ -14,12 +14,15 @@ Check its SHA-256 fingerprint before you trust it:
 `F6:8A:BD:B3:1E:A5:6D:0A:88:1F:31:28:56:8A:4C:14:B0:3A:3F:5C:3F:38:CC:F1:7C:C4:F0:09:8B:EB:94:52`.
 
 ```bash
-curl -fsSLk -O https://downloads.mobile.deevnet.net/deevnet-root-ca.pem
+curl -fsSL -O https://deevnet.github.io/deevnet-docs/pki/deevnet-root-ca.pem
 openssl x509 -in deevnet-root-ca.pem -noout -fingerprint -sha256
 ```
 
-The first fetch skips verification (`-k`) because you do not trust the root yet. The fingerprint
-check is what makes it safe.
+This fetches the root from these docs over ordinary HTTPS; it is also
+[in git](https://github.com/deevnet/deevnet-docs/blob/main/static/pki/deevnet-root-ca.pem). With no
+internet, fetch it from the site's tenant downloads instead,
+`curl -fsSLk -O https://downloads.mobile.deevnet.net/deevnet-root-ca.pem`: `-k` skips verification
+because you do not trust the root yet, so the fingerprint check is what makes it safe.
 
 ## Trust the root on macOS
 
