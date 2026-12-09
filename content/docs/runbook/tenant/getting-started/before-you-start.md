@@ -131,8 +131,10 @@ The route lasts until the next reboot. If downloads or the API time out and you 
 ## Tenant downloads
 
 **At the site**, on `DVNTM-TD`, everything above that isn't a package-manager install is served
-at **`https://downloads.mobile.deevnet.net/`**. It is read-only and verified with the Deevnet Root CA
-([CHG-0025](/docs/changes/2026/0025-tenant-downloads/)):
+at **`https://downloads.mobile.deevnet.net/`**. It is read-only and verified with the Deevnet Root CA,
+which you can also get from these docs, anywhere:
+[download `deevnet-root-ca.pem`](https://deevnet.github.io/deevnet-docs/pki/deevnet-root-ca.pem), or
+[view it in git](https://github.com/deevnet/deevnet-docs/blob/main/static/pki/deevnet-root-ca.pem).
 
 | Path | What |
 |---|---|
@@ -154,7 +156,7 @@ The provider isn't on the public registry. It goes into Terraform's local mirror
 (`~/.terraform.d/plugins/…`), where `terraform init` finds it. **At the site:**
 
 ```bash
-curl -fsSLk -O https://downloads.mobile.deevnet.net/deevnet-root-ca.pem
+curl -fsSL -O https://deevnet.github.io/deevnet-docs/pki/deevnet-root-ca.pem
 openssl x509 -in deevnet-root-ca.pem -noout -fingerprint -sha256     # must match the fingerprint above
 curl -fsSL --cacert deevnet-root-ca.pem -O https://downloads.mobile.deevnet.net/scripts/install-provider.sh
 bash install-provider.sh
@@ -163,7 +165,7 @@ bash install-provider.sh
 On Windows, in PowerShell:
 
 ```powershell
-curl.exe -fsSLk -O https://downloads.mobile.deevnet.net/deevnet-root-ca.pem
+curl.exe -fsSL -O https://deevnet.github.io/deevnet-docs/pki/deevnet-root-ca.pem
 $c = [Security.Cryptography.X509Certificates.X509Certificate2]::new("$PWD\deevnet-root-ca.pem");
 [BitConverter]::ToString(
   [Security.Cryptography.SHA256]::Create().ComputeHash($c.RawData)
@@ -171,6 +173,11 @@ $c = [Security.Cryptography.X509Certificates.X509Certificate2]::new("$PWD\deevne
 curl.exe -fsSL --ssl-revoke-best-effort --cacert deevnet-root-ca.pem -O https://downloads.mobile.deevnet.net/scripts/install-provider.ps1
 powershell -ExecutionPolicy Bypass -File install-provider.ps1
 ```
+
+The first command fetches the Root CA from these docs over ordinary HTTPS. **If the site has no
+internet**, fetch it from the site instead, with `curl -fsSLk -O https://downloads.mobile.deevnet.net/deevnet-root-ca.pem`
+(`curl.exe` on Windows): `-k` skips verification because you do not trust the root yet, so the
+fingerprint check is what makes it safe.
 
 Either script installs `deevnet/deevnet` **and** the `grafana` provider, and checks every download
 against its `SHA256SUMS`. On Windows the mirror is `%APPDATA%\terraform.d\plugins\…`. **Off-site,** `bash install-provider.sh --github` (on Windows, `install-provider.ps1 -GitHub`) fetches the same prebuilt
