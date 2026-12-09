@@ -37,8 +37,8 @@ switch or anyone's vault — you declare resources with the `deevnet/deevnet` pr
 substrate builds them. Everything you get is rebuilt from your repository and your Terraform state,
 so the repository *is* the tenant.
 
-The design behind this is in [Tenant architecture](/docs/architecture/tenant/); you do not need to
-read it to use this guide.
+If you're interested in diving further into how it works, the design behind it is in
+[Tenant architecture](/docs/architecture/tenant/).
 
 ---
 
