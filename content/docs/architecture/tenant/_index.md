@@ -79,7 +79,7 @@ requires **no change to physical switching**. This is the model established by
 ### Code Is the Source of Truth
 
 Every tenant supplies the **IaC and CaC** needed to rebuild itself from scratch against the
-substrate, and it supplies them from **its own repository** — `deevnet-tenant-<name>`, not a
+substrate, and it supplies them from **its own repository**, under whatever name it chooses, not a
 directory inside a substrate repo
 ([ADR-0006](/docs/architecture/decisions/tenant-model/0006-tenant-code-boundary/)). Nothing about a tenant is
 precious hand-clicked state: its workloads and the names in front of them are declared in the
