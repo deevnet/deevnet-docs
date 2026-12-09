@@ -174,19 +174,21 @@ cards:
     spec: SDHC
     capacity: 4 GB
     contents: Blank (FAT32)
+    purpose: Tenant setup bundle handover, one of two set aside to carry a newly admitted tenant's setup bundle (README, credentials, Root CA)
     stored: SC01.2
-    status: available
-    updated: "2026-12-07"
-    notes: Never used. Small enough for a Pi Zero
+    status: assigned
+    updated: "2026-12-09"
+    notes: Never used. Not a system card; for moving files only. While handed out it holds a tenant's enrollment token and Wi-Fi key, so wipe it when it comes back
   - id: "0F"
     manufacturer: Cloudisk
     spec: SDHC
     capacity: 4 GB
     contents: Blank (FAT32)
+    purpose: Tenant setup bundle handover, one of two set aside to carry a newly admitted tenant's setup bundle (README, credentials, Root CA)
     stored: SC01.2
-    status: available
-    updated: "2026-12-07"
-    notes: Never used. Small enough for a Pi Zero
+    status: assigned
+    updated: "2026-12-09"
+    notes: Never used. Not a system card; for moving files only. While handed out it holds a tenant's enrollment token and Wi-Fi key, so wipe it when it comes back
   - id: "10"
     manufacturer: SanDisk Extreme PLUS
     spec: SDXC, UHS-I U3, V30, A2
