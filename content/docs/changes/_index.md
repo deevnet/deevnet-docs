@@ -26,6 +26,7 @@ New records start from the [change record template](/docs/runbook/substrate/chan
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0116 | 2026-12-09 | [Setup Bundle v2, a Skeleton Project and Tools on the Card](2026/0116-setup-bundle-v2/) | Deployment | mobile | Planned |
 | CHG-0115 | 2026-12-09 | [Tenant Setup Bundle at Admission](2026/0115-tenant-setup-bundle/) | Deployment | mobile | Complete |
 | CHG-0114 | 2026-12-06 | [Hardware Discovery Deployed, and Its First Run](2026/0114-hardware-discovery/) | Deployment | mobile | Complete |
 | CHG-0113 | 2026-12-05 | [The Core Router Updated to OPNsense 26.7.10p2](2026/0113-core-router-26-7-10p2/) | Upgrade | mobile | Complete |

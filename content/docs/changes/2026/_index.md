@@ -8,6 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0116 | 2026-12-09 | [Setup Bundle v2, a Skeleton Project and Tools on the Card](0116-setup-bundle-v2/) | Deployment | mobile | Planned |
 | CHG-0115 | 2026-12-09 | [Tenant Setup Bundle at Admission](0115-tenant-setup-bundle/) | Deployment | mobile | Complete |
 | CHG-0114 | 2026-12-06 | [Hardware Discovery Deployed, and Its First Run](0114-hardware-discovery/) | Deployment | mobile | Complete |
 | CHG-0113 | 2026-12-05 | [The Core Router Updated to OPNsense 26.7.10p2](0113-core-router-26-7-10p2/) | Upgrade | mobile | Complete |

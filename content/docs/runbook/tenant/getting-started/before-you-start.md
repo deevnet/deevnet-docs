@@ -135,6 +135,8 @@ at **`https://downloads.mobile.deevnet.net/`**. It is read-only and verified wit
 which you can also get from these docs, anywhere:
 [download `deevnet-root-ca.pem`](https://deevnet.github.io/deevnet-docs/pki/deevnet-root-ca.pem), or
 [view it in git](https://github.com/deevnet/deevnet-docs/blob/main/static/pki/deevnet-root-ca.pem).
+If the operator handed you a setup card or stick, it may carry Terraform and the providers in a
+`tools/` folder, for every platform, with a `README.txt` saying how to install them from it.
 
 | Path | What |
 |---|---|
