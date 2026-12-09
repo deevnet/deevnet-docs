@@ -131,8 +131,10 @@ The route lasts until the next reboot. If downloads or the API time out and you 
 ## Tenant downloads
 
 **At the site**, on `DVNTM-TD`, everything above that isn't a package-manager install is served
-at **`https://downloads.mobile.deevnet.net/`**. It is read-only and verified with the Deevnet Root CA
-([CHG-0025](/docs/changes/2026/0025-tenant-downloads/)):
+at **`https://downloads.mobile.deevnet.net/`**. It is read-only and verified with the Deevnet Root CA,
+which you can also get from these docs, anywhere:
+[download `deevnet-root-ca.pem`](https://deevnet.github.io/deevnet-docs/pki/deevnet-root-ca.pem), or
+[view it in git](https://github.com/deevnet/deevnet-docs/blob/main/static/pki/deevnet-root-ca.pem).
 
 | Path | What |
 |---|---|
