@@ -42,12 +42,19 @@ make admit NAME=mabell MAC=AA-BB-CC-00-11-22
 ```
 admitted mabell: expires 2026-09-26T…Z, Wi-Fi DVNTM-TD
 handover details: /home/<you>/mabell-admission.txt (mode 0600)
+setup bundle:     /home/<you>/mabell-setup-bundle.zip (mode 0600); make bundle-copy NAME=mabell puts it on a card or stick
 ```
 
 The terminal shows nothing secret. `~/<name>-admission.txt` holds everything the tenant is handed:
 the enrollment token and its expiry, the API endpoint, the `DVNTM-TD` Wi-Fi key, the Deevnet Root CA's URL
 and fingerprint, and the tenant's first three steps. It is written to be read and passed on by a
 person.
+
+**`~/<name>-setup-bundle.zip` is the same handover, packed for the tenant.** It holds
+`<name>-setup-bundle/` with `setup-walkthrough.txt` (a welcome, the tenant's details from the
+admission file, and the tenant's first steps, linking these docs) and `deevnet-root-ca.pem` (the
+Root CA itself, so the tenant's first download on site is verified without `-k`). It is a plain zip: it is handed over in
+person, and the token in it works once, for 72 hours.
 
 The Wi-Fi key is the tenant's own `DVNTM-TD` key
 ([ADR-0029](/docs/architecture/decisions/tenant-networking/0029-tenant-developer-network-keys/)): a
@@ -62,27 +69,43 @@ binds it to one laptop. When the tenant creates itself, the key becomes its own 
 | The token | single-use, expires after `DEEVNET_ENROLLMENT_TTL` (72h by default) |
 | A name already registered | answers `409`. Admission creates nothing but that key; it only authorizes |
 | Admitting the name again | issues a new key; the one handed over before stops working. `make admit` refuses while `~/<name>-admission.txt` exists; `FORCE=1` admits anyway |
-| An admission never used | `make unadmit NAME=<name>` revokes its key (`DELETE /v1/admissions/<name>`) and deletes the handover file. The token itself just expires |
+| An admission never used | `make unadmit NAME=<name>` revokes its key (`DELETE /v1/admissions/<name>`) and deletes the handover file and the setup bundle. The token itself just expires |
 
 ## 2. Hand over four things
 
 The tenant needs exactly these, and nothing else from the substrate. All four are in
-`~/<name>-admission.txt`:
+`~/<name>-admission.txt` and in the setup bundle:
 
 1. the **enrollment token**
 2. the **API endpoint**, `https://api.mobile.deevnet.net`
 3. the **`DVNTM-TD` Wi-Fi key** ([§3](#3-where-the-tenant-applies-from))
 4. the **Deevnet Root CA**, at `https://downloads.mobile.deevnet.net/deevnet-root-ca.pem`,
-   with its fingerprint
+   with its fingerprint; the setup bundle carries the certificate itself
 
 The token is bound to the name. Presenting it for a different name **spends** it and answers `401`,
 so a mistyped name costs a new admission.
+
+**The setup bundle goes over on a card or stick.** Plug the tenant's own card or USB stick into the
+Builder, or one of the site's handover cards, the 4 GB microSD cards
+[0E and 0F](/docs/platforms/hardware/microsd-registry/) (two USB sticks will join them once USB
+sticks are inventoried), and run:
+
+```bash
+make bundle-copy NAME=<name>              # DEV=sdb if more than one card or stick is plugged in
+```
+
+It shows the card or stick and asks before it writes. It writes only to a FAT or exFAT filesystem
+on a removable or USB disk of 256 GB at most that is not mounted. It labels the filesystem with the
+tenant's name in capitals (`MABELL`), so the card says whose it is, adds the one zip, checks the copy
+and unmounts it; it never formats. When a site card comes back, `make bundle-clear` deletes every
+setup bundle on it and removes the label.
 
 {{< hint warning >}}
 **Delivery is by hand today.** ADR-0012 §9 says the token is delivered age-encrypted to the
 tenant's own key; that tooling is not built. Until it is, hand the token over on a channel you would
 trust with a password, and admit close to when the tenant will apply — an unspent token is a
-credential for 72 hours. Delete `~/<name>-admission.txt` once it is handed over: after the first
+credential for 72 hours. Delete `~/<name>-admission.txt` and `~/<name>-setup-bundle.zip` once
+they are handed over: after the first
 apply the Wi-Fi key in it is the tenant's to keep, not yours.
 {{< /hint >}}
 
