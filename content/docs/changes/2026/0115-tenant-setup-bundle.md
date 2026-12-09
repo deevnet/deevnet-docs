@@ -174,5 +174,12 @@ the others are approximate, from the session.
 ## Follow-ups
 
 - [ ] Two USB sticks set aside for handover, once USB sticks are inventoried
+- [x] A USB stick tested after closing, 2026-12-09, with a dummy bundle and no admission: copy and
+  label worked as on 0E. The bundle had been unzipped onto the stick on a Mac, and
+  `make bundle-clear` left the unzipped folder (which for a real tenant holds the credentials),
+  macOS's `._` files and its Spotlight index. Fixed in
+  [mgmt#163](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/163) and the runbook in
+  [docs#608](https://github.com/deevnet/deevnet-docs/pull/608), which also records the owner's rule:
+  a tenant's own card or stick stays with them, a site card is handed back and cleared
 - [x] [builder#82](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/82) merged, so a rebuilt Builder has `zip`, `dosfstools` and `exfatprogs`
 - [ ] Next version of the bundle, if wanted: tdemo's starter files for `infra/` and the provider's install scripts
