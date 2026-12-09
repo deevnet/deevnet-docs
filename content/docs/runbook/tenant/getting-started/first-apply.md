@@ -12,7 +12,7 @@ aliases:
 
 **You're free to organize your project however you like, in one repository or several; one
 convention we've found works well is to keep your firmware, your app and your tenant's Terraform
-together.** With the tenant under `infra/`, beside the code it runs, a feature that touches the
+together in a single repository.** With the tenant under `infra/`, beside the code it runs, a feature that touches the
 device, the service it hands its work to and the infrastructure under both is one pull request,
 with nothing to keep in step across repositories. EdS and Ma Bell are laid out this way. Name the
 repository whatever suits your project; nothing depends on it.
