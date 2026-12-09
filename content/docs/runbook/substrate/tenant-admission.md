@@ -97,10 +97,17 @@ make bundle-copy NAME=<name>              # DEV=sdb if more than one card or sti
 It shows the card or stick and asks before it writes. It writes only to a FAT or exFAT filesystem
 on a removable or USB disk of 256 GB at most that is not mounted. It labels the filesystem with the
 tenant's name in capitals (`MABELL`), so the card says whose it is, adds the one zip, checks the copy
-and unmounts it; it never formats. When a site card comes back, `make bundle-clear` deletes every
-setup bundle on it, zipped or unzipped, with the files and index macOS leaves beside them, and
-removes the label. Deleted files on a FAT card can still be recovered, so wipe a card before it
-leaves the site for good.
+and unmounts it; it never formats.
+
+**A tenant's own card or stick is theirs to keep; a site card comes back and is cleaned.**
+
+| Whose card or stick | After the copy |
+|---|---|
+| **The tenant's own** | It goes with them and does not come back. What is on it is theirs to look after |
+| **The site's** (0E, 0F, and the USB sticks to come) | The tenant copies the bundle off and hands it back. Run `make bundle-clear`: it deletes every setup bundle on it, zipped or unzipped, with the files and index macOS leaves beside them, and removes the label. Then it goes back in its case |
+
+Deleted files on a FAT card can still be recovered, so wipe a site card before it leaves the site
+for good.
 
 {{< hint warning >}}
 **Delivery is by hand today.** ADR-0012 §9 says the token is delivered age-encrypted to the
