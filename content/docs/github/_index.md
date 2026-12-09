@@ -86,7 +86,6 @@ dvnt/
 ├── deevnet-log-bridge/
 ├── deevnet-tenant-fabric/
 ├── deevnet-tenant-tdemo/           the demo tenant
-├── deevnet-tenant-<name>/          one per tenant
 ├── deevnet-filesync/
 └── deevnet-docs/
 ```
@@ -99,9 +98,10 @@ All repositories are designed to be cloned into a common parent directory (typic
 
 ### Tenants get their own repositories
 
-A tenant is **not** a directory inside a substrate repo. Each one is
-`deevnet-tenant-<name>`, and that repository is the tenant: its network, its workloads and its DNS
-records are declared there and rebuilt from there
+A tenant is **not** a directory inside a substrate repo. Each one lives in a repository of its
+own, under whatever name it chooses, often under `infra/` beside the project's firmware and app,
+and that is the tenant: its network, its workloads and its DNS records are declared there and
+rebuilt from there
 ([ADR-0006](/docs/architecture/decisions/tenant-model/0006-tenant-code-boundary/)).
 
 The split is what makes the tenant contract real rather than aspirational — a tenant's recurring

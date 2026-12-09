@@ -10,29 +10,36 @@ aliases:
 
 ## Lay out a repository
 
-A tenant is code in its own repository
-([ADR-0006](/docs/architecture/decisions/tenant-model/0006-tenant-code-boundary/)). Two layouts work:
-
-- **A tenant repository of its own**, from the reference tenant
-  [`deevnet-tenant-tdemo`](https://github.com/deevnet/deevnet-tenant-tdemo): clone the whole
-  repository (all `.tf` files, the `Makefile`, `tenant.ps1` and the `.gitignore`), then
-  `make new NAME=<your name>` (on Windows,
-  `powershell -ExecutionPolicy Bypass -File tenant.ps1 new -Name <your name>`).
-  Copy `deevnet-root-ca.pem` into the same directory. That makes the copy yours, and its
-  README takes you from here to a device, a workload and your state in the store
-- **Inside your application's repository**, at `infra/deevnet-tenant-<name>/`, beside the firmware.
-  EdS and Ma Bell do this, so the device and the infrastructure it depends on change together
-
-Either way:
+**Keep your firmware, your app and your tenant's Terraform in one repository, so a feature that
+touches all three is one pull request.** The tenant goes under `infra/`, beside the code it runs.
+EdS and Ma Bell are laid out this way: the device, the service it hands its work to and the
+infrastructure they both depend on change together, with no pull requests across repositories to
+keep in step. The repository's name is yours; nothing depends on it.
 
 ```
-deevnet-tenant-<name>/
-├── main.tf
-├── deevnet-root-ca.pem        # from the operator; gitignored is fine, it is not secret
-├── .gitignore         # *.tfstate*, .terraform/
-├── Makefile           # optional; tdemo's sets the endpoint and CA, and guards the copy
-└── tenant.ps1         # optional; tdemo's Makefile for Windows PowerShell
+<your-project>/
+├── firmware/                   # what runs on the Pico W or ESP32
+├── app/                        # the service your device hands its heavier work to
+└── infra/                      # your tenant
+    ├── main.tf
+    ├── deevnet-root-ca.pem     # from your setup bundle; gitignored is fine, it is not secret
+    ├── .gitignore              # *.tfstate*, .terraform/
+    ├── Makefile                # optional; tdemo's sets the endpoint and CA, and guards the copy
+    └── tenant.ps1              # optional; tdemo's Makefile for Windows PowerShell
 ```
+
+**Start `infra/` from the reference tenant,
+[`deevnet-tenant-tdemo`](https://github.com/deevnet/deevnet-tenant-tdemo).** Copy in its `.tf`
+files, `Makefile`, `tenant.ps1` and `.gitignore`, then run `make new NAME=<your name>` there (on
+Windows, `powershell -ExecutionPolicy Bypass -File tenant.ps1 new -Name <your name>`), and copy
+`deevnet-root-ca.pem` beside them. That makes the copy yours, and tdemo's README takes you from
+here to a device, a workload and your state in the store.
+
+**A repository for the tenant alone works just as well**, if your firmware and app live elsewhere
+or you have none yet: clone tdemo whole, under any name, and do the same there. Either way the
+tenant is code in a repository of its own
+([ADR-0006](/docs/architecture/decisions/tenant-model/0006-tenant-code-boundary/)), never a
+directory inside a Deevnet one.
 
 ## The minimum: one resource
 
