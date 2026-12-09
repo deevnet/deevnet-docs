@@ -10,8 +10,8 @@ weight: -115
 | **Date** | 2026-12-09 |
 | **Change type** | Deployment |
 | **Classification** | Routine |
-| **Status** | In progress. Steps 1 and 2 ran and verified on 2026-12-09; closes when the fixes made during Step 2 ([mgmt#162](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/162)) are merged and the Builder is back on `main` |
-| **Window** | Planned: a few minutes. Actual: 2026-12-09, 12:38 to 13:17 UTC, operator at the Builder with card 0E. No outage |
+| **Status** | **Complete, 2026-12-09.** The test admission went onto card 0E and off again, and the Builder runs the result from `main` ([mgmt#162](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/162) merged) |
+| **Window** | Planned: a few minutes. Actual: 2026-12-09, 12:38 to 13:20 UTC, operator at the Builder with card 0E. No outage |
 | **Site** | mobile |
 | **Systems** | `dv00bld001p01` (the admission scripts run here). The Deevnet API takes one test admission and its revocation; nothing else changes |
 | **Automation** | `deevnet.mgmt`: `make admit`, `make unadmit`, and the new `make bundle-copy` and `make bundle-clear` (`scripts/tenant-admission.sh`, `scripts/tenant-bundle.sh`, [mgmt#161](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/161)) |
@@ -62,11 +62,11 @@ install scripts in the bundle; encrypting the bundle; inventorying USB sticks (t
 
 ## Prerequisites
 
-- [ ] [mgmt#161](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/161) merged
-- [ ] A work session open for Step 2: `ANSIBLE_ASK_VAULT_PASS=true make bao-open`, closed after
+- [x] [mgmt#161](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/161) merged
+- [x] A work session open for Step 2: `ANSIBLE_ASK_VAULT_PASS=true make bao-open`, closed after
   ([A work session](/docs/runbook/substrate/building-recovery/openbao-keys/#a-work-session))
-- [ ] Card 0E at hand, with a card reader for the Builder
-- [ ] A second computer to open the copy on
+- [x] Card 0E at hand, with a card reader for the Builder
+- [x] A second computer to open the copy on
 
 ## Procedure
 
@@ -134,7 +134,7 @@ already written are deleted by hand.
 - [x] Step 1: Update the Builder
 - [x] Step 2: A test admission, onto card 0E and off again
 - [x] Verification: the bundle opened on a second computer, and the test admission revoked
-- [ ] The fixes from Step 2 ([mgmt#162](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/162)) merged, and the Builder pulled back onto `main`
+- [x] The fixes from Step 2 ([mgmt#162](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/162)) merged, and the Builder pulled back onto `main`
 
 ## Outcome
 
@@ -151,6 +151,7 @@ the others are approximate, from the session.
 | 12:58 | Step 2 | `FORCE=1 make admit NAME=bndltest` made a fresh bundle: `setup-walkthrough.txt` and `deevnet-root-ca.pem`. `make bundle-copy` named `/dev/sdb1 on /dev/sdb (MassStorageClass, 4.0 GB, vfat)`, labelled it `BNDLTEST`, copied, checked and unmounted |
 | before 13:16 | Verification | The owner opened the card on a second computer: it mounted as `BNDLTEST`, the zip held the two files, the root's fingerprint matched, and the walkthrough read as intended |
 | ~13:16 | Step 2 | `make bundle-clear` deleted the bundle and the label; `make unadmit NAME=bndltest` revoked the admission and deleted `~/bndltest-*`. A read-only look at 0E found only the operating systems' own index files |
+| ~13:20 | Close | mgmt#162 and builder#82 merged; the Builder's `deevnet.mgmt` checkout switched back to `main` and pulled, with the walkthrough and the disk-lookup fix in it |
 
 ### Departures from the plan
 
@@ -173,5 +174,5 @@ the others are approximate, from the session.
 ## Follow-ups
 
 - [ ] Two USB sticks set aside for handover, once USB sticks are inventoried
-- [ ] [builder#82](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/82) merged, so a rebuilt Builder has `zip`, `dosfstools` and `exfatprogs`
+- [x] [builder#82](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/82) merged, so a rebuilt Builder has `zip`, `dosfstools` and `exfatprogs`
 - [ ] Next version of the bundle, if wanted: tdemo's starter files for `infra/` and the provider's install scripts
