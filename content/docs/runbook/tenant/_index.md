@@ -9,13 +9,19 @@ aliases:
 
 # Tenant Operations
 
-For whoever is **building something on Deevnet** — you know Terraform, you may not know Deevnet,
-and you want a device or a service running on the platform without learning how the platform is
-built.
+**Bring a microcontroller; Deevnet supplies the network, the Wi-Fi and the services to talk to,
+so you can go from idea to working prototype in one sitting.** You set up your tenant in a little
+Terraform. When you're ready, you can [take your whole tenant home](take-it-home/): flash your
+tenant services onto a microSD card or a USB stick, boot them on a Pi or a server of your own, and
+copy your app over. Your devices keep talking to it unchanged.
 
-A picture to keep in mind: the mobile kit is set up at a meetup of a local microcontroller and
-edge-compute group ([CARPE](https://carpe-tech.org/), for example), and you want a Pico W or an
-ESP32 on your bench to send messages to a backend. This section walks from "I have nothing" to that.
+Picture the mobile kit set up at a meetup of a local microcontroller and edge-compute group
+([CARPE](https://carpe-tech.org/), for example), with a Pico W or an ESP32 on your bench. Your
+device should do what it's good at and hand the heavier work to an app of your own. Deevnet gives
+you the pieces for that: Wi-Fi for the device, a TLS-secured MQTT account that only reaches your
+own topics, a VM for your app, and logs and dashboards to watch it all. You spend your time on the
+device and the app, not on wiring them together and keeping that wiring running. This section takes
+you from "I have an idea" to that.
 
 ---
 
