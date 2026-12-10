@@ -11,6 +11,12 @@ there: you build a container image, copy it over SSH, and run it under systemd w
 file, `kit.env`. No registry and no operator are involved. The same image and the same `kit.env`
 names later carry your app onto [a backend of your own](/docs/runbook/tenant/take-it-home/).
 
+**A project from your setup bundle does all of this with `make deploy`.** It builds `app/`, writes
+`kit.env` from your tenant, and runs steps 3 to 5 below against your backend workload; `make logs`
+follows the app, and `make deploy HOST=you@bench1.local` puts it on a backend of your own. You still
+need step 1, your key in `ssh_keys`. The steps below are what it does, for a project laid out
+another way.
+
 ---
 
 ## 1. Give the workload your key

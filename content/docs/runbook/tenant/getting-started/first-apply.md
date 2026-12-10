@@ -19,15 +19,22 @@ repository whatever suits your project; nothing depends on it.
 
 ```
 <your-project>/
-├── firmware/                   # what runs on the Pico W or ESP32
-├── app/                        # the service your device hands its heavier work to
-└── infra/                      # your tenant
+├── Makefile                    # make help: where each part runs, and the commands that put it there
+├── firmware/                   # what runs on the Pico W or ESP32: make flash
+├── app/                        # the service your device hands its heavier work to: make deploy
+└── infra/                      # your tenant: make tenant
     ├── main.tf
     ├── deevnet-root-ca.pem     # from your setup bundle; gitignored is fine, it is not secret
     ├── .gitignore              # *.tfstate*, .terraform/
     ├── Makefile                # optional; tdemo's sets the endpoint and CA, and guards the copy
     └── tenant.ps1              # optional; tdemo's Makefile for Windows PowerShell
 ```
+
+**A setup bundle from your admission already holds this layout, ready to run.** Its `<name>/`
+folder has the tenant in `infra/`, a starter Pico W program in `firmware/` and a starter app in
+`app/` that talk to each other as they are, and a `Makefile` (`project.ps1` on Windows) whose
+`make help` says where each part runs: your firmware on your device, your app on your tenant's
+backend workload at the site, your tenant in the Deevnet API.
 
 **However you lay it out, the reference tenant,
 [`deevnet-tenant-tdemo`](https://github.com/deevnet/deevnet-tenant-tdemo), makes a good start for

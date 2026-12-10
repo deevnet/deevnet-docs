@@ -10,7 +10,7 @@ weight: -116
 | **Date** | 2026-12-09 |
 | **Change type** | Deployment |
 | **Classification** | Routine |
-| **Status** | Planned |
+| **Status** | In Progress |
 | **Window** | Under an hour, operator at the Builder with card 0E, and a laptop to open it on. No outage: a script change on the Builder, and one test admission revoked again |
 | **Site** | mobile |
 | **Systems** | `dv00bld001p01` (the admission scripts run here; reads the tdemo checkout and the tenant downloads tree). The Deevnet API takes one test admission and its revocation; nothing else changes |
@@ -191,13 +191,13 @@ and `make stage`; `provider/0.13.1/` can stay, unused.
 
 **This change closes when every item below is done.** One line each: the steps and the check.
 
-- [ ] Step 1: Release and stage provider 0.13.1
-- [ ] Step 2: Update the Builder
-- [ ] Step 3: A test bundle onto card 0E
+- [x] Step 1: Release and stage provider 0.13.1
+- [x] Step 2: Update the Builder
+- [x] Step 3: A test bundle onto card 0E
 - [ ] Step 4: Install from the card on a laptop
 - [ ] Step 5: Clear the card and revoke the test
 - [ ] Verification: the deevnet provider installed from the card and `terraform validate` passing on a laptop
-- [ ] The Software Catalog's `terraform-provider-deevnet` row says v0.13.1
+- [x] The Software Catalog's `terraform-provider-deevnet` row says v0.13.1
 
 ## Outcome
 
@@ -205,12 +205,21 @@ and `make stage`; `provider/0.13.1/` can stay, unused.
 
 | When | Steps | What happened |
 |---|---|---|
-| | | |
+| 2026-12-09 | 1 | provider#41 renamed the changelog section; `v0.13.1` tagged, released on GitHub with the six zips, `SHA256SUMS` and the four scripts, and staged: the Builder's `install-provider.sh` defaults to 0.13.1 and skips a missing grafana |
+| 2026-12-09 | 2 | Nothing to pull: the Builder's `deevnet.mgmt` was already at mgmt#164's merge, and `make help` shows `bundle-copy` with `TOOLS=0` |
+| 2026-12-09 | 3 | `make admit NAME=bndltest` (OpenBao open); the zip holds `bndltest/infra/` with tdemo's files and no `backend.tf`. `bundle-copy` to 0E: labelled `BNDLTEST`, tools current and checked |
+| 2026-12-09 | 3 again | After the Terraform uplift below, `bundle-copy` again: Terraform 1.17.3 and provider 0.13.1, 258 MB, checked; 1.16.4 gone from the card |
 
 ### Departures from the plan
 
--
+- **Terraform 1.16.4 became 1.17.3 in the tenant downloads, at the owner's request.** The laptop for
+  Step 4 already had 1.17.3, HashiCorp's current release, and the card's 1.16.4 reported itself out
+  of date. [inventory#167](https://github.com/deevnet/ansible-inventory-deevnet/pull/167) moved the
+  pins and checksums; `deevnet.builder site.yml --tags fetched-artifacts` fetched 1.17.3 onto both
+  artifact servers, checked against HashiCorp's `SHA256SUMS`. tdemo asks for `>= 1.5`, and
+  `bundle-copy` takes the newest Terraform in the tree, so nothing else changed. The Software
+  Catalog's tenant Terraform rows say 1.17.3
 
 ## Follow-ups
 
-- [ ] The site's tenant downloads serve the 0.13.1 scripts after the next push of the Builder's tree (the `tenant_downloads` role); until then they serve 0.13.0's, which still install both providers
+- [ ] The site's tenant downloads serve the 0.13.1 scripts and Terraform 1.17.3 after the next push of the Builder's tree (the `tenant_downloads` role); until then they serve 0.13.0's scripts, which still install both providers, and Terraform 1.16.4
