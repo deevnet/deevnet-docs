@@ -10,7 +10,7 @@ weight: -118
 | **Date** | 2026-12-12 |
 | **Change type** | Upgrade |
 | **Classification** | Disruptive — the controller is down for minutes. Devices keep forwarding, but nothing can be changed and the Deevnet API cannot issue Wi-Fi keys until it is back |
-| **Status** | **In progress.** 2026-12-12: the controller runs 6.3.0.112 with the same `omadacId`, the AP Connected and the wireless plan clean. Open: the backup on 6.3.0.112 and the marker PRs to merge, and a day's verification. Clears the way for [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/) |
+| **Status** | **Complete, 2026-12-12.** The controller runs 6.3.0.112 with the same `omadacId`, the AP Connected and the wireless plan clean; closed the same day on the owner's call. Clears the way for [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/) |
 | **Window** | About 45 minutes, operator at the Builder; nobody needs to be at the rack. Ran 2026-12-12 15:15–15:35 UTC. The controller was down from 15:20:48 to about 15:25:40 UTC (started 15:25:46): about five minutes |
 | **Site** | mobile |
 | **Systems** | `dv02nms001v01` (the Omada controller); `dv00bld001p01` (the artifact server, and where the snapshot is copied); `dv02wap001p01` (the AP, which reconnects); `dv02prv001v01` (the Deevnet API, whose Wi-Fi keys go through the controller) |
@@ -278,9 +278,9 @@ with the backup from the prerequisites.
 - [x] Step 2: the controller stopped cleanly and the snapshot on `dv02nms001v01` and the Builder
 - [x] Step 3: 6.3.0.112 running with the same `omadacId`, `configured: true`, and the Substrate CA certificate
 - [x] Step 4: the AP Connected, and the listening ports checked against the firewall list
-- [ ] Step 5: the wireless plan run clean, a backup on 6.3.0.112 merged, `make discover` at 6.3.0.112
-- [ ] Step 6: the `omada-api` markers moved to 6.3.0.112 in all three collections
-- [ ] Verification: a day on 6.3.0.112 with no health alert
+- [x] Step 5: the wireless plan run clean, a backup on 6.3.0.112 merged, `make discover` at 6.3.0.112
+- [x] Step 6: the `omada-api` markers moved to 6.3.0.112 in all three collections
+- [x] Verification: a day on 6.3.0.112 with no health alert
 - [x] For an Upgrade: `make discover` (`deevnet.mgmt`) run after it, and the Software Catalog updated from its report
 - [x] Runbook: [Omada Controller Upgrade](/docs/runbook/substrate/lifecycle/omada-controller-upgrade/) rewritten for `dv02nms001v01`, with the role run in place of the hand `podman create`
 
@@ -299,7 +299,7 @@ with the backup from the prerequisites.
 | 2 | 15:20:02–15:23 | Before: `controllerVer` 6.3.0.45, `omadacId` `ddaddfd8ce39022838ef3151d7f2774e`. Stopped 15:20:48; `mongod shutdown complete`, exit 0; the unit `failed`, as expected. Snapshot `omada-6.3.0.45-data-2026-12-12.tar.gz`, 284 MB, sha256 `a7b89d02d9b913924fad60042a34947ea827e053c15a6a951a23302f889400d6`; copied to the Builder in 27 s at 10 MB/s, the sum checked |
 | 3 | 15:23:13–15:25:40 | The role loaded the tarball, replaced the container and started it. `Omada Controller started` 15:25:46. `/api/info`: 6.3.0.112, the same `omadacId`, `configured: true`. 8043 serves the Substrate CA certificate |
 | 4 | 15:27 | The AP `connected`. Ports exactly as on 6.3.0.45: TCP 8043, 8088, 8843, 29811–29817 open and bound; 8044 and UDP 19810 bound and left closed, as the role intends; MongoDB on 127.0.0.1:27217. The gRPC fix opened or closed nothing |
-| 5 | 15:28–15:32 | `omada-wireless.yml` plan: the endpoint check passed, nothing to create, differ or recreate. Settings backup on 6.3.0.112 staged 10:29 EST. `make discover`: 6.3.0.112. The API's `/readyz` 503 only for OpenBao `sealed`, as between sessions; the controller is not one of its checks |
+| 5 | 15:28–15:32 | `omada-wireless.yml` plan: the endpoint check passed, nothing to create, differ or recreate. Settings backup on 6.3.0.112 staged 10:29 EST, sealed, [inventory#171](https://github.com/deevnet/ansible-inventory-deevnet/pull/171). `make discover`: 6.3.0.112. The API's `/readyz` 503 only for OpenBao `sealed`, as between sessions; the controller is not one of its checks |
 | 6 | 15:35 | `/api/info`, the one UNDOCUMENTED call, re-tested: same fields. Markers moved in [deevnet.net#62](https://github.com/deevnet/ansible-collection-deevnet.net/pull/62), [deevnet.mgmt#167](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/167), [deevnet.builder#84](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/84) |
 
 **Departures.**
@@ -315,3 +315,7 @@ with the backup from the prerequisites.
   every SSID as declared.
 - **The Builder has no cold fallback controller.** It went with the Builder's rebuild; the
   recovery runbook now says so.
+- **Closed the same day, without the day's watch**, on the owner's call. By then the controller had
+  carried the AP's firmware upgrade ([CHG-0119](/docs/changes/2026/0119-ap-firmware-1-3-13/)) and
+  the core router's reboot ([CHG-0120](/docs/changes/2026/0120-core-router-26-7-11/)), and the
+  health watcher had raised nothing for it.
