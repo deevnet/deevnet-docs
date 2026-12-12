@@ -10,7 +10,7 @@ weight: -9
 | **Date** | Unscheduled |
 | **Change type** | Migration — the switch moves from standalone to controller-managed |
 | **Classification** | Disruptive — adoption rewrites port VLANs, and the uplink is expected to drop until they are re-applied |
-| **Status** | **Planned, resumed 2026-12-12.** It was on hold from 2026-09-16 behind the Deevnet API and the first working tenant, which both now run. The research below still settles the route; [Since the hold](#since-the-hold) records what changed on site meanwhile. Next: the controller patched to 6.3.0.112, then `playbooks/omada-switch.yml` written and its plan run reviewed. |
+| **Status** | **Planned, resumed 2026-12-12.** It was on hold from 2026-09-16 behind the Deevnet API and the first working tenant, which both now run. The research below still settles the route; [Since the hold](#since-the-hold) records what changed on site meanwhile. The firmware is current (1.20.24, checked 2026-12-12). Next: the controller brought current, then `playbooks/omada-switch.yml` written and its plan run reviewed. |
 | **Window** | To be scheduled, with the operator on site and connected through the travel router ([Operator Access](/docs/runbook/substrate/network/operator-access/)) |
 | **Site** | mobile |
 | **Systems** | Access switch `dv02acc001p01` (SG2218 hardware 1.20, firmware 1.20.24); the Omada controller (6.3.0.45) in `dv02nms001v01` |
@@ -179,7 +179,7 @@ wifi and tenant VLANs, and the IoT access ports.
 - [x] ADR-0009 §6 amended for in-place adoption through the Inform URL (2026-12-12).
 - [x] `gi1/0/5` resolved: the port declared in inventory ([CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/)).
 - [ ] Controller patched to 6.3.0.112, under its own change, and the playbook's spec check passing against it.
-- [ ] SG2218 firmware hand check done (`make update-watch-triage`), so adoption is not done on firmware about to be replaced.
+- [x] SG2218 firmware hand check done: 1.20.24 is current for hardware 1.20 (2026-12-12; the vendor page and the switch's own update check). No firmware change comes first.
 - [ ] `playbooks/omada-switch.yml` written, and a plan-mode run reviewed.
 - [ ] Every switch VLAN, **including 99 and 999**, exists as a controller network (controller-only
   apply; no switch contact).
