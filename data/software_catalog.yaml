@@ -715,7 +715,7 @@ tables:
       support: Vendor (HashiCorp), no contract
       source: Not pinned
     - component: Terraform (handed to tenants)
-      version: '**1.16.4**'
+      version: '**1.17.3**'
       license: BUSL-1.1
       support: Vendor (HashiCorp), no contract
       source: Pin (tenant downloads)
@@ -788,17 +788,17 @@ tables:
       title: Version source
     rows:
     - component: '**`deevnet/deevnet` provider**'
-      version: '**v0.13.0**, the newest of the versions served (0.4.1 to 0.13.0)'
+      version: '**v0.13.1**, the newest of the versions served (0.4.1 to 0.13.1)'
       license: Apache-2.0
       support: In-house
-      source: Pin (tenant downloads, which serve it); tag; observed 2026-11-30
+      source: Pin (tenant downloads, which serve it); tag; observed 2026-12-09
     - component: '`install-provider.sh`, `tenant-check.sh`'
       version: ship with the provider
       license: Apache-2.0
       support: In-house
       source: Follow the provider tag
     - component: Terraform
-      version: 1.16.4
+      version: 1.17.3
       license: BUSL-1.1
       support: Vendor, no contract
       source: Pin

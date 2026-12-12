@@ -56,9 +56,14 @@ admission file, and the tenant's first steps, linking these docs), `deevnet-root
 Root CA itself, so the tenant's first download on site is verified without `-k`), and `<name>/`, a
 starting point for the tenant's project laid out as [First
 Apply](/docs/runbook/tenant/getting-started/first-apply/#lay-out-a-repository) suggests:
-`firmware/` and `app/` with a short README each, and `infra/`, the reference tenant
-[tdemo](https://github.com/deevnet/deevnet-tenant-tdemo) made the tenant's as `make new` would, with
-the Root CA beside it. `make admit` takes tdemo from the checkout beside `deevnet.mgmt`, and checks
+a `Makefile` (and `project.ps1` for Windows) whose `make help` says where each part runs, `firmware/`
+with a starter Pico W program that `make flash` puts on the board with its Wi-Fi and broker login,
+`app/` with a starter app that `make deploy` puts on the tenant's backend workload, and `infra/`,
+the reference tenant [tdemo](https://github.com/deevnet/deevnet-tenant-tdemo) made the tenant's as
+`make new` would, with the Root CA beside it and a line in `terraform.tfvars` for the tenant's SSH
+key. The starter firmware and app talk to each other as they are: the device sends its temperature,
+the app answers with a command for its LED. The project's files come from `scripts/skeleton/` in
+`deevnet.mgmt`. `make admit` takes tdemo from the checkout beside `deevnet.mgmt`, and checks
 it is there before it admits anyone. It is a plain zip: it is handed over in person, and the token
 in it works once, for 72 hours.
 
