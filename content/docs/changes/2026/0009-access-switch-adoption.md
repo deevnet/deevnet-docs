@@ -278,8 +278,8 @@ patching ([CHG-0118](/docs/changes/2026/0118-omada-controller-6-3-0-112/),
 - **The switch was rebooted at about 20:53**, after its configuration was saved, to have it read the
   corrected Inform URL. Every wired path was down for a minute or two.
 
-**Left behind on the controller:** the seven networks Step 1 created. They serve nothing while the
-switch is standalone, and are harmless.
+**Left behind on the controller:** the seven networks Step 1 created, deleted later the same day in [CHG-0121](/docs/changes/2026/0121-gateway-ping-and-controller-cleanup/). They served nothing while the
+switch is standalone.
 
 ## Follow-ups
 
@@ -288,5 +288,5 @@ switch is standalone, and are harmless.
 - [x] Resolve `gi1/0/5`. Done 2026-09-25 in [CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/).
 - [x] Write `playbooks/omada-switch.yml`. Written and used for Step 1; removed with the abandonment ([deevnet.net#64](https://github.com/deevnet/ansible-collection-deevnet.net/pull/64)).
 - [x] Record the Device Account credentials for break-glass. Not needed: the switch keeps its own login.
-- [ ] Declare the switch's DNS server (`10.20.99.1`) in inventory, applied by `switch_vlans`. Role support in [deevnet.net#65](https://github.com/deevnet/ansible-collection-deevnet.net/pull/65).
-- [ ] Remove the seven networks Step 1 created on the controller: [CHG-0121](/docs/changes/2026/0121-gateway-ping-and-controller-cleanup/) Part B.
+- [x] Declare the switch's DNS server (`10.20.99.1`) in inventory, applied by `switch_vlans`. Role support in [deevnet.net#65](https://github.com/deevnet/ansible-collection-deevnet.net/pull/65), declared in inventory #179.
+- [x] Remove the seven networks Step 1 created on the controller: [CHG-0121](/docs/changes/2026/0121-gateway-ping-and-controller-cleanup/) Part B, done 2026-12-12.

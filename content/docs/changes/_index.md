@@ -26,7 +26,7 @@ New records start from the [change record template](/docs/runbook/substrate/chan
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
-| CHG-0121 | To be scheduled | [Gateway Ping and Controller Network Cleanup](2026/0121-gateway-ping-and-controller-cleanup/) | Configuration | mobile | Planned |
+| CHG-0121 | 2026-12-12 | [Gateway Ping and Controller Network Cleanup](2026/0121-gateway-ping-and-controller-cleanup/) | Configuration | mobile | Complete |
 | CHG-0120 | 2026-12-12 | [Core Router Updated to OPNsense 26.7.11](2026/0120-core-router-26-7-11/) | Upgrade | mobile | Complete |
 | CHG-0119 | 2026-12-12 | [Wireless AP Firmware 1.3.13](2026/0119-ap-firmware-1-3-13/) | Upgrade | mobile | Complete |
 | CHG-0118 | 2026-12-12 | [Omada Controller Patched to 6.3.0.112](2026/0118-omada-controller-6-3-0-112/) | Upgrade | mobile | Complete |
