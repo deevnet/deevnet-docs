@@ -10,7 +10,7 @@ bookCollapseSection: true
 |---|---|---|---|---|---|
 | CHG-0120 | Unscheduled | [Core Router Updated to OPNsense 26.7.11](0120-core-router-26-7-11/) | Upgrade | mobile | Planned |
 | CHG-0119 | Unscheduled | [Wireless AP Firmware 1.3.13](0119-ap-firmware-1-3-13/) | Upgrade | mobile | Planned |
-| CHG-0118 | Unscheduled | [Omada Controller Patched to 6.3.0.112](0118-omada-controller-6-3-0-112/) | Upgrade | mobile | Planned |
+| CHG-0118 | 2026-12-12 | [Omada Controller Patched to 6.3.0.112](0118-omada-controller-6-3-0-112/) | Upgrade | mobile | In Progress |
 | CHG-0117 | 2026-12-10 | [A Project Scaffold in the Setup Bundle](0117-project-scaffold/) | Deployment | mobile | Planned |
 | CHG-0116 | 2026-12-09 | [Setup Bundle v2, a Skeleton Project and Tools on the Card](0116-setup-bundle-v2/) | Deployment | mobile | In Progress |
 | CHG-0115 | 2026-12-09 | [Tenant Setup Bundle at Admission](0115-tenant-setup-bundle/) | Deployment | mobile | Complete |
@@ -34,7 +34,7 @@ bookCollapseSection: true
 | CHG-0097 | 2026-11-27 | [The Standby Builder on the VM Hardware Profile](0097-standby-builder-vm-profile/) | Configuration | mobile | Complete |
 | CHG-0096 | 2026-11-27 | [The Core Router Updated to OPNsense 26.7.10](0096-core-router-26-7-10/) | Upgrade | mobile | Complete |
 | CHG-0095 | 2026-11-27 | [Both Hypervisors Updated to Proxmox VE 9.3](0095-hypervisors-proxmox-9-3/) | Upgrade | mobile | Complete |
-| CHG-0094 | 2026-11-26 | [The Builder and Six Service VMs Patched Within Fedora 44](0094-patch-builder-service-vms/) | Upgrade | mobile | In progress |
+| CHG-0094 | 2026-11-26 | [The Builder and Six Service VMs Patched Within Fedora 44](0094-patch-builder-service-vms/) | Upgrade | mobile | In Progress |
 | CHG-0093 | 2026-11-26 | [Service VMs Moved Off the LSI Disk Controller](0093-service-vms-virtio-scsi/) | Configuration | mobile | Complete |
 | CHG-0092 | 2026-11-25 | [The Builder Repaved on Fedora 44](0092-builder-repave-f44/) | Deployment | mobile | Complete |
 | CHG-0091 | 2026-11-25 | [Temporary Builder Rebuilt on Fedora 44](0091-temporary-builder-f44/) | Deployment | mobile | Complete |

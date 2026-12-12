@@ -22,9 +22,13 @@ If an upgrade goes wrong, or the controller's data is damaged, see
 | Images | Tarballs on the artifact server, declared in `artifacts_podman_images` (`group_vars/artifact_servers.yml`) |
 | Version pin | `omada_image_tag` in `group_vars/network_controllers/vars.yml` |
 
-The steps were written and run on the Builder, where the controller ran until
-[CHG-0008](/docs/changes/2026/0008-domain-vms-build-out/) ([CHG-0004](/docs/changes/2026/0004-omada-controller-upgrade/)).
-The container, unit and paths are the same on `dv02nms001v01`, and no upgrade has been run there yet.
+The steps were first run on the Builder, where the controller ran until
+[CHG-0008](/docs/changes/2026/0008-domain-vms-build-out/) ([CHG-0004](/docs/changes/2026/0004-omada-controller-upgrade/)),
+and are written here as they ran on `dv02nms001v01` in
+[CHG-0118](/docs/changes/2026/0118-omada-controller-6-3-0-112/) (6.3.0.45 to 6.3.0.112). **The
+`omada_controller` role swaps the image, not a hand `podman create`**: the role mounts the Substrate
+CA certificate at `/cert`, and a container created by hand without it comes up on the image's
+self-signed one.
 
 {{< hint danger >}}
 **An upgrade is one-way.** The first start on a new version upgrades the database, and an
@@ -52,14 +56,31 @@ install and deletes the data directories.
 
 ---
 
-## 1. Stage the image
+## 1. Pin and stage the image
 
-Declare the image in `artifacts_podman_images` and pull it while the controller is still
-running, so the outage covers only the swap:
+**The new version is pinned before the window, and staged while the controller still runs**, so the
+outage covers only the swap.
 
-```bash
-sudo podman pull docker.io/mbentley/omada-controller:<tag>
-```
+1. One pull request each, merged before the window: the inventory (`omada_image_tag`; the
+   `omada-controller` entry in `artifacts_podman_images` and its `latest_symlink` moved to the new
+   tag, the old tag kept as its own entry), `deevnet.mgmt` (the role default `omada_image_tag`) and
+   `deevnet.builder` (the cold fallback's `omada_image_tag`, which must match
+   `omada-controller-latest.tar`).
+2. Stage the tarball, and check MongoDB's major version has not moved:
+
+   ```bash
+   cd ansible-collection-deevnet.builder
+   ansible-playbook playbooks/site.yml --limit artifact_servers --tags container-images
+   sudo podman image inspect docker.io/mbentley/omada-controller:<tag> --format '{{.Digest}}'
+   sudo podman run --rm --network none --entrypoint mongod docker.io/mbentley/omada-controller:<old-tag> --version
+   sudo podman run --rm --network none --entrypoint mongod docker.io/mbentley/omada-controller:<tag> --version
+   ```
+
+{{< hint warning >}}
+**Once the inventory pin merges, any `deevnet.mgmt` run against `dv02nms001v01` recreates the
+controller on the new image**, upgrading its data with no snapshot taken. Run step 2 before anything
+else touches the VM.
+{{< /hint >}}
 
 ## 2. Record, stop, snapshot
 
@@ -77,34 +98,30 @@ What matters is that `/opt/omada-controller/logs/mongod.log` ends with
 sudo mkdir -p -m 0700 /opt/omada-controller-backup
 sudo tar --selinux --xattrs --acls -czpf \
   /opt/omada-controller-backup/omada-<current-version>-data-<date>.tar.gz -C /opt omada-controller
+cd /opt/omada-controller-backup && sudo sha256sum omada-<current-version>-data-<date>.tar.gz \
+  | sudo tee omada-<current-version>-data-<date>.tar.gz.sha256
 ```
+
+Copy both files to `/opt/omada-controller-backup/` on the Builder (root, `0600`) and check the
+sum there. `dv02nms001v01` has no `rsync`, so read them over SSH as the automation account with
+`sudo cat`, limited to 10 MB/s, the limit for bulk copies.
 
 ## 3. Recreate the container on the new image
 
-The arguments are the same ones the `omada_controller` role uses. Only the image changes:
+The role loads the staged tarball, replaces the container on the new image with the same mounts
+and environment, starts the unit, and waits for the controller to answer:
 
 ```bash
-sudo podman rm -f omada-controller
-sudo podman create --name omada-controller --hostname omada-controller --network host \
-  -v /opt/omada-controller/data:/opt/tplink/EAPController/data \
-  -v /opt/omada-controller/work:/opt/tplink/EAPController/work \
-  -v /opt/omada-controller/logs:/opt/tplink/EAPController/logs \
-  -e TZ=America/New_York -e MANAGE_HTTP_PORT=8088 -e MANAGE_HTTPS_PORT=8043 \
-  -e PORTAL_HTTP_PORT=8088 -e PORTAL_HTTPS_PORT=8843 \
-  -e SHOW_SERVER_LOGS=true -e SHOW_MONGODB_LOGS=false \
-  --restart=no docker.io/mbentley/omada-controller:<tag>
-sudo systemctl reset-failed omada-controller
-sudo systemctl start omada-controller
+cd ansible-collection-deevnet.mgmt
+ansible-playbook playbooks/site.yml --limit dv02nms001v01
 ```
 
-If the role's arguments have changed since this was written,
-`sudo podman inspect omada-controller --format '{{.Config.CreateCommand}}'` run before the
-`rm` prints the set in use.
+From 6.3.0.45 to 6.3.0.112 the controller was down about five minutes, stop to answer.
 
 ## 4. Verify
 
 `/api/info` should report the new `controllerVer` with the **same** `omadacId` and
-`configured: true`. The first start upgrades the database; from 6.1 to 6.3 that took under a
+`configured: true`, and port 8043 should still serve the Substrate CA's certificate. The first start upgrades the database; from 6.1 to 6.3 that took under a
 minute. `logs/server.log` should show `Database upgraded`, then
 `Omada Network Application started`.
 
@@ -112,14 +129,15 @@ Then confirm that automation still works. The `a_autoprov` account logging in ov
 `/{omadacId}/api/v2/login` and listing the site is the path every deevnet playbook takes. The
 browser may show blank pages or 404s after an upgrade; force-reload or clear the cache.
 
-## 5. Pin inventory to the new version
+## 5. Check the ports and the markers
 
-Set `omada_image_tag` to the new tag. Point the `omada-controller` entry in
-`artifacts_podman_images`, and its `latest_symlink`, at the new image. Keep the previous image
-declared as the fallback.
-
-Until this is done, the next playbook run puts the old tag back, on data the new version has
-already upgraded.
+**The ports it binds are compared with the role's firewall list**
+(`ss -tlnup` on the VM against `omada_firewall_ports_tcp` and `_udp`). A port that opens or closes
+changes the list only with a documented use. Then, per
+[ADR-0009 §3](/docs/architecture/decisions/substrate/0009-network-device-config-ownership/), run
+`playbooks/omada-wireless.yml` in plan mode (its endpoint check covers the documented calls),
+re-test the `UNDOCUMENTED` ones by hand, and move every `omada-api` marker and
+`omada_marked_version` to the new version, one pull request per collection.
 
 ## 6. Back up the upgraded controller
 
