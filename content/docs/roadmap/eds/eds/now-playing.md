@@ -31,11 +31,7 @@ waypoints:
     added: "2026-11-01"
     group: "Drivers"
     status: planned
-  - title: "MusicBee added as a now-playing source (EdS ADR-0013)"
-    added: "2026-11-01"
-    group: "Drivers"
-    status: planned
-  - title: "TIDAL added as a now-playing source, through Last.fm (EdS ADR-0014)"
+  - title: "MusicBee added as a now-playing source, deferred as a future enhancement (EdS ADR-0013)"
     added: "2026-11-01"
     group: "Drivers"
     status: planned
