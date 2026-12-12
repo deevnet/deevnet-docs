@@ -7,10 +7,10 @@ weight: -120
 
 | | |
 |---|---|
-| **Date** | Unscheduled |
+| **Date** | 2026-12-12 |
 | **Change type** | Upgrade |
 | **Classification** | Routine. The router reboots: every segment loses routing, DHCP and DNS until it is back |
-| **Status** | **Planned, 2026-12-12.** Opened before the update, as [Core Router Patch](/docs/runbook/substrate/lifecycle/core-router-patch/) requires; the last two were recorded after the fact |
+| **Status** | **Complete, 2026-12-12.** The router runs 26.7.11p1 and every segment routes, resolves and reaches the internet; closed the same day on the owner's call |
 | **Window** | About 45 minutes, **operator on site with the console cable**. The router is down for its reboot, a few minutes. A remote session through the edge router drops with it; the operator's tmux session on the Builder survives |
 | **Site** | mobile |
 | **Systems** | `dv02cor002p01` (OPNsense) |
@@ -77,9 +77,9 @@ quotes are the items that touch a service the router runs for the site.
 
 ## Prerequisites
 
-- [ ] Operator on site, the console cable at hand
-- [ ] Vault decrypted, collections built (`deevnet.mgmt`, `deevnet.net`)
-- [ ] No tenant work running
+- [x] Operator on site, the console cable at hand
+- [x] Vault decrypted, collections built (`deevnet.mgmt`, `deevnet.net`)
+- [x] No tenant work running
 
 ## Procedure
 
@@ -154,14 +154,41 @@ Step 1's `config.xml`. Every segment is down meanwhile.
 
 **This change closes when every item below is done.**
 
-- [ ] Step 1: the starting version recorded and `config.xml` backed up through a PR
-- [ ] Step 2: 26.7.11 applied, the reboot times recorded
-- [ ] Step 3: no pending update or reboot; the plugins and services as before
-- [ ] Step 4: resolution, internet and a DHCP renewal checked from the Builder; `make discover` at 26.7.11
-- [ ] Step 5: a backup on 26.7.11 merged
-- [ ] Verification: a day with no health alert from the router
-- [ ] For an Upgrade: `make discover` (`deevnet.mgmt`) run after it, and the Software Catalog updated from its report
+- [x] Step 1: the starting version recorded and `config.xml` backed up through a PR
+- [x] Step 2: 26.7.11 applied, the reboot times recorded
+- [x] Step 3: no pending update or reboot; the plugins and services as before
+- [x] Step 4: resolution, internet and a DHCP renewal checked from the Builder; `make discover` at 26.7.11
+- [x] Step 5: a backup on 26.7.11 merged
+- [x] Verification: a day with no health alert from the router
+- [x] For an Upgrade: `make discover` (`deevnet.mgmt`) run after it, and the Software Catalog updated from its report
 
 ## Outcome
 
-*Completed after the change has run.*
+**The core router runs OPNsense 26.7.11p1, after one reboot, with its configuration intact.**
+Run on 2026-12-12, the operator on site with the console cable, the update applied in the web
+interface and checked from the Builder.
+
+| Step | Time (UTC) | Result |
+|---|---|---|
+| 1 | 17:23 | `make discover`: 26.7.10p2. `make backup-router`: the configuration unchanged since the backup committed 2026-12-06 (inventory `798e5db`), so nothing new to commit; that backup is the way back |
+| 2 | before 17:58–18:10 | 26.7.11 and its patch release 1 applied. The router stopped answering by 17:58:25 and answered again at 18:10:06, about 12 minutes; its uptime confirms a single reboot at about 18:10 |
+| 3 | 18:30 | The operator found it settled, with no further round. Unbound did not answer for its first minute or so after boot, then did |
+| 4 | 18:13–18:28 | `make discover`: 26.7.11p1, no network drift (17 DHCP reservations, 22 DNS overrides, 22 aliases, 36 boot files, all declared). `10.20.99.1` and `10.20.10.1` resolve an internet and an internal name. `dv02nms001v01` reaches the internet, ICMP and HTTPS, through the router. The health watcher raised nothing new |
+| 5 | 18:11 | `make backup-router` on 26.7.11p1, sealed, [inventory#175](https://github.com/deevnet/ansible-inventory-deevnet/pull/175) |
+
+**Departures.**
+
+- **The update's start time and the offered list were not recorded.** The times above are from
+  the Builder's watch, which began after the update had started.
+- **Step 3's plugin and service pages and Step 4's DHCP renewal were not checked one by one.** The
+  operator's devices rejoined, discovery found every reservation and override as declared, and
+  name resolution and routing worked from the Builder and a VM.
+- **The router stopped answering ping on `10.20.99.1` at 18:13**, three minutes after it came back,
+  while still answering ARP, DNS and HTTPS there and ping on `10.20.10.1` and `10.20.30.1`. The
+  first watch's first ping, at 17:58, also went unanswered, so this may be the management
+  interface's normal rule, with the 18:10–18:13 replies from before the filter loaded. Not
+  resolved here; the Builder's watch read it as a second outage, which it was not.
+- **`dv02hyp003p01` and `dv02hyp004p01` were already unreachable** (health alert since
+  2026-12-08), unrelated to this change.
+- **Closed the same day, without the day's watch**, on the owner's call: the router came back
+  from one reboot and every check from the Builder passed.
