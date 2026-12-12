@@ -7,10 +7,10 @@ weight: -9
 
 | | |
 |---|---|
-| **Date** | Unscheduled |
+| **Date** | 2026-12-12 |
 | **Change type** | Migration — the switch moves from standalone to controller-managed |
 | **Classification** | Disruptive — adoption rewrites port VLANs, and the uplink is expected to drop until they are re-applied |
-| **Status** | **Planned, resumed 2026-12-12.** It was on hold from 2026-09-16 behind the Deevnet API and the first working tenant, which both now run. The research below still settles the route; [Since the hold](#since-the-hold) records what changed on site meanwhile. The firmware is current (1.20.24, checked 2026-12-12). Next: the controller brought current, then `playbooks/omada-switch.yml` written and its plan run reviewed. |
+| **Status** | **Abandoned, 2026-12-12.** The switch stays standalone, configured over its CLI by `switch_vlans`; the owner's decision after the attempt in [Outcome](#outcome). Its firmware (1.20.24) uses controller management only through TP-Link's cloud, which adopts by Device Key, and the key is not on the unit. [ADR-0009](/docs/architecture/decisions/substrate/0009-network-device-config-ownership/) is amended to match. |
 | **Window** | To be scheduled, with the operator on site and connected through the travel router ([Operator Access](/docs/runbook/substrate/network/operator-access/)) |
 | **Site** | mobile |
 | **Systems** | Access switch `dv02acc001p01` (SG2218 hardware 1.20, firmware 1.20.24); the Omada controller (6.3.0.45) in `dv02nms001v01` |
@@ -223,7 +223,7 @@ wifi and tenant VLANs, and the IoT access ports.
 
 **What is left before this change closes, from its procedure and verification.**
 
-- [ ] Step 1: the missing networks created in the controller, VLAN only
+- [x] Step 1: the missing networks created in the controller, VLAN only
 - [ ] Step 2: the switch's Inform URL pointed at the controller, and the switch pending there
 - [ ] Step 3: adopted, and every port's VLANs re-applied and verified against inventory
 - [ ] Step 4: ownership handed over: `switch_management: omada`, and `switch-vlans.yml` refuses
@@ -231,12 +231,62 @@ wifi and tenant VLANs, and the IoT access ports.
 
 ## Outcome
 
-Not yet run.
+**Abandoned on 2026-12-12, after Step 1: the switch never contacted the local controller, so it
+stays standalone.** Run with the operator on site, from the Builder, after the day's network
+patching ([CHG-0118](/docs/changes/2026/0118-omada-controller-6-3-0-112/),
+[CHG-0119](/docs/changes/2026/0119-ap-firmware-1-3-13/),
+[CHG-0120](/docs/changes/2026/0120-core-router-26-7-11/)).
+
+| Step | Time (UTC) | Result |
+|---|---|---|
+| Prerequisites | 18:00–19:30 | `playbooks/omada-switch.yml` written and merged ([deevnet.net#63](https://github.com/deevnet/ansible-collection-deevnet.net/pull/63)); its plan run read the controller and listed seven networks to create |
+| 1 | 19:36 | `omada-switch.yml -e omada_apply=true` created VLANs 20, 25, 35, 50, 51, 99 and 999 on the controller. A plan run after found none missing. Settings backup sealed after it |
+| Capture | 19:38 | `show running-config`, `show vlan brief`, `show controller` and `show interface status` kept off the repository (the running config holds the login). Every declared port matched inventory; spanning tree off globally and per port |
+| 2 | 19:38–21:04 | Never reached pending. See below |
+| Undo | 21:08 | `no controller cloud-based`, `no controller inform-url`, saved. `show controller`: Disabled, Inform URL empty, as in September |
+
+**What Step 2 found.** None of it touched a port.
+
+- **The Inform URL was already set**, to `10.20.99.40?dPort=29810&mPort=0&omadacId=` and the MD5 of
+  `default`: typed in by hand at some point since September, the rest filled in by the firmware,
+  which appends those parameters to whatever is saved. The controller's logs since September hold
+  no trace of the switch.
+- **With Cloud-Based Controller Management disabled, the switch does no controller management at
+  all**: Connection Status reads Disabled, and a capture on the controller VM's interface saw
+  nothing from it.
+- **Enabled, it went Offline, and Online only once it had a DNS server**, which it had never been
+  given. Online is a connection to TP-Link's cloud, not to the local controller. Captures on the
+  controller VM's interface through 20:46–21:04 still saw no packet from the switch.
+- **The omadacId mattered, and was not enough.** The controller's own generated Inform URL put the
+  site ID where the controller ID belongs, a fault a community report from January 2026 also
+  describes. With the controller's ID and `mPort=29814` entered by hand, the switch kept them,
+  stayed Online, and after a reboot still sent nothing to the controller.
+- **The site was not the cause**: it accepts non-Agile switches (`supportL2: true`), and the
+  controller's global unknown-device list stayed empty throughout.
+- **The cloud route needs the Device Key**: the controller and the cloud portal both add a switch by
+  serial number and Device Key. TP-Link documents the key only on the unit's label and box; this
+  label carries the MAC and serial only, and the box is gone.
+
+**Departures.**
+
+- **Cloud-Based Controller Management was turned on**, against Step 2's "left disabled", because the
+  switch does nothing with the Inform URL otherwise. Turned off again at 21:08.
+- **Cloud Access was turned on in the controller**, to try adding the switch through the cloud.
+  Not in the plan; turned off again afterwards.
+- **The switch was given a DNS server, `10.20.99.1`, and kept it.** It is in its saved
+  configuration, and not yet declared in inventory.
+- **The switch was rebooted at about 20:53**, after its configuration was saved, to have it read the
+  corrected Inform URL. Every wired path was down for a minute or two.
+
+**Left behind on the controller:** the seven networks Step 1 created. They serve nothing while the
+switch is standalone, and are harmless.
 
 ## Follow-ups
 
 - [x] Resume after the Deevnet API and the first tenant are working. Resumed 2026-12-12.
 - [x] Amend ADR-0009 §6, and its Evidence table (per-port VLANs on 6.3; what adoption keeps). Done 2026-12-12.
 - [x] Resolve `gi1/0/5`. Done 2026-09-25 in [CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/).
-- [ ] Write `playbooks/omada-switch.yml`.
-- [ ] Record the Device Account credentials for break-glass.
+- [x] Write `playbooks/omada-switch.yml`. Written and used for Step 1; removed with the abandonment ([deevnet.net#64](https://github.com/deevnet/ansible-collection-deevnet.net/pull/64)).
+- [x] Record the Device Account credentials for break-glass. Not needed: the switch keeps its own login.
+- [ ] Declare the switch's DNS server (`10.20.99.1`) in inventory, applied by `switch_vlans`.
+- [ ] Remove the seven networks Step 1 created on the controller, or record that they stay.

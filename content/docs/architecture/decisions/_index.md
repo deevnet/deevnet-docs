@@ -459,4 +459,4 @@ Grouped by topic, newest first within each. Numbers are assigned in the order re
 - [ADR-0009: Network Device Configuration Is Inventory-Owned and Controller-Applied](/docs/architecture/decisions/substrate/0009-network-device-config-ownership/) —
   inventory is the only declaration of switch and AP configuration, and the Omada controller
   applies it through its documented Open API; undocumented calls are a marked, version-pinned
-  fallback, and the CLI role becomes break-glass for adopted switches.
+  fallback. The access switch stays standalone under the CLI role (amended 2026-12-12).
