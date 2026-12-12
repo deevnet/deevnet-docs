@@ -178,7 +178,7 @@ wifi and tenant VLANs, and the IoT access ports.
 
 - [x] ADR-0009 §6 amended for in-place adoption through the Inform URL (2026-12-12).
 - [x] `gi1/0/5` resolved: the port declared in inventory ([CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/)).
-- [ ] Controller patched to 6.3.0.112, under its own change, and the playbook's spec check passing against it.
+- [ ] Controller patched to 6.3.0.112, under its own change ([CHG-0118](/docs/changes/2026/0118-omada-controller-6-3-0-112/)), and the playbook's spec check passing against it.
 - [x] SG2218 firmware hand check done: 1.20.24 is current for hardware 1.20 (2026-12-12; the vendor page and the switch's own update check). No firmware change comes first.
 - [ ] `playbooks/omada-switch.yml` written, and a plan-mode run reviewed.
 - [ ] Every switch VLAN, **including 99 and 999**, exists as a controller network (controller-only
