@@ -12,7 +12,7 @@ aliases:
 | **Status** | Accepted |
 | **Date** | 2026-09-10 |
 | **Accepted** | 2026-09-10 |
-| **Amended** | 2026-12-12, for [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/). §6: a switch already in service is adopted in place through its Inform URL, with the factory reset kept as the rollback. §6 and the Evidence: on controller 6.3, port VLANs are set per port, not through port profiles. The decision is unchanged. |
+| **Amended** | 2026-12-12, for [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/). §6: a switch already in service is adopted in place through its Inform URL, with the factory reset kept as the rollback. §6 and the Evidence: on controller 6.3, port VLANs are set per port, not through port profiles. The decision is unchanged. **Later the same day:** the access switch stays standalone, configured over its CLI by `switch_vlans`; the controller applies inventory to the AP only. See [The access switch stays standalone](#the-access-switch-stays-standalone). |
 | **Scope** | Who owns, and who applies, the configuration of controller-managed network devices — the access switch and the AP — and how automation talks to the Omada controller |
 | **Extended by** | [ADR-0013: Management-Hypervisor Services Run as Containers on Domain VMs](/docs/architecture/decisions/substrate/0013-management-services-domain-vms/) — where the controller runs (a container in the network management VM, `nms`), and the order a rebuild uses it in |
 | **Related** | [CHG-0004](/docs/changes/2026/0004-omada-controller-upgrade/) — brings the controller current; [CHG-0005](/docs/changes/2026/0005-wireless-ap-firmware-and-adoption/) — the AP, the first device adopted under this record; [CHG-0006](/docs/changes/2026/0006-access-switch-firmware-upgrade/) — the switch's firmware; [INC-0001](/docs/incidents/2026/0001-firewall-policy-deletion/) — the guards any reconciling role now carries |
@@ -82,6 +82,17 @@ controller's API, and the controller pushes them to the devices.
 ---
 
 ## Decision
+
+### The access switch stays standalone
+
+**Since 2026-12-12 the access switch is not controller-managed: inventory still owns its
+configuration, and `switch_vlans` applies it over its CLI.** The controller applies inventory to the
+AP only. The owner decided this when [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/)
+found that the switch (SG2218 hardware 1.20, firmware 1.20.24) does controller management only
+through TP-Link's cloud. It never contacted the local controller at its Inform URL, even with the
+controller's own ID in it, and the cloud adopts a switch only by its Device Key, which the unit does
+not carry. Sections 4, 6 and 7 below describe a switch under the controller; they apply again only
+if a switch is ever adopted, and section 1 applies as it stands.
 
 ### 1. Inventory is the only source of network device configuration
 

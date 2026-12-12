@@ -111,12 +111,8 @@ This restores the VLAN database, the trunk ports and their native VLANs, the acc
 assignments, the hostname and the default gateway, and commits to flash via the
 `write memory` handler.
 
-{{< hint warning >}}
-**This is the standalone path.** Once the switch is adopted into the Omada controller
-(`switch_management: omada`), the controller applies this same inventory, and `switch-vlans.yml`
-refuses to run against the switch. It becomes break-glass: for when the controller cannot be used,
-after the switch has been returned to standalone, with `-e switch_vlans_break_glass=true`. See
-[ADR-0009](/docs/architecture/decisions/substrate/0009-network-device-config-ownership/).
+{{< hint info >}}
+**The switch is standalone: `switch_vlans` is how its configuration is applied, not a fallback.** It is not managed by the Omada controller ([ADR-0009](/docs/architecture/decisions/substrate/0009-network-device-config-ownership/#the-access-switch-stays-standalone)).
 {{< /hint >}}
 
 {{< hint info >}}
@@ -150,18 +146,15 @@ and `gigabitEthernet 1/0/1` should be trunking with native VLAN 999.
 
 ---
 
-## 5. Re-adopt in Omada
+## 5. Check the DNS server
 
-A factory reset drops the switch out of the Omada controller. Re-adopt it at
-`https://10.20.99.95:8043`, following
-[Omada device adoption](/docs/changes/2026/0001-flat-network-to-vlans/port-migration/#step-12-omada-device-adoption).
+The switch resolves names through `10.20.99.1`, set on 2026-12-12 in
+[CHG-0009](/docs/changes/2026/0009-access-switch-adoption/). A factory reset clears it, and
+`switch-vlans.yml` does not set it yet. Restore it from the switch's web UI, then save.
 
-Adoption is management only — the switch forwards traffic correctly whether or not Omada has
-claimed it, so this is the last step rather than a prerequisite.
-
-If this is replacement hardware rather than the same switch, check its firmware before
-adopting. A reset does not change firmware, but a new unit arrives on whatever it shipped
-with — see [firmware upgrade](#firmware-upgrade).
+If this is replacement hardware rather than the same switch, check its firmware first. A reset does
+not change firmware, but a new unit arrives on whatever it shipped with — see
+[firmware upgrade](#firmware-upgrade).
 
 ---
 
@@ -179,8 +172,7 @@ not need to run.
 | Route | **One hop.** None of the eight V1.20 builds since declares a minimum prior version or is flagged irreversible. |
 | File | `http://artifacts.mobile.deevnet.net/firmware/sg2218/`, pinned in `artifacts_to_fetch` |
 
-Do this before the switch is adopted into Omada, not after. The controller-facing code is
-what changed most: 1.20.14 is the first build TP-Link align with controller 6.x, and 1.20.17
+The controller-facing code is what changed most: 1.20.14 is the first build TP-Link align with controller 6.x, and 1.20.17
 fixed security vulnerabilities in the switch's interaction with the controller. 1.20.24
 recommends controller 6.2.0 or later; this site's controller has run 6.3.0.45 since
 2026-09-10.

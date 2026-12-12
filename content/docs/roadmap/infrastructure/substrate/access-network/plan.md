@@ -33,8 +33,7 @@ the rack, without weakening the segmentation or the recovery paths built on it.
 - Whether and how an extra switch may extend the management segment
 
 **Out of Scope**
-- Adopting the access switch into Omada, which ADR-0009 decides. This project only times its
-  changes to that adoption.
+- Adopting the access switch into Omada: abandoned in [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/), so the switch stays standalone under `switch_vlans`.
 - The zone policy between segments ([CHG-0007](/docs/changes/2026/0007-core-router-zone-policy/))
 
 ---
@@ -87,11 +86,9 @@ inference, not a vendor statement.
 
 ## Management access ports ⏳
 
-- ⏳ Declare a labeled block of free SG2218 ports as access VLAN 99. Do it as a port profile when the
-  switch is adopted into Omada ([ADR-0009](/docs/architecture/decisions/substrate/0009-network-device-config-ownership/),
-  after [CHG-0005](/docs/changes/2026/0005-wireless-ap-firmware-and-adoption/) and
-  [CHG-0006](/docs/changes/2026/0006-access-switch-firmware-upgrade/)). Doing it first through
-  `switch_vlans` would only be redone at adoption. {{< added "2026-09-15" >}}
+- ⏳ Declare a labeled block of free SG2218 ports as access VLAN 99. Through `switch_vlans`: the switch
+  stays standalone ([ADR-0009](/docs/architecture/decisions/substrate/0009-network-device-config-ownership/#the-access-switch-stays-standalone),
+  2026-12-12). {{< added "2026-09-15" >}}
 - ⏳ Update the inventory comment on `gi1/0/2`, and the console-recovery pages
   ([index](/docs/runbook/substrate/recovery/console-recovery/),
   [wireless AP](/docs/runbook/substrate/recovery/console-recovery/wireless-ap/),
