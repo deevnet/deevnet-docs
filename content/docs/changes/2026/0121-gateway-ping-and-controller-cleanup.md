@@ -77,7 +77,7 @@ controller's six networks from before CHG-0009.
 
 - [x] A: ten ICMP rules present; `10.20.99.1` answers ping from management
 - [x] B: the seven networks gone; SSIDs and wireless plan unchanged
-- [ ] Backups committed
+- [x] Backups committed ([inventory #180](https://github.com/deevnet/ansible-inventory-deevnet/pull/180)). The controller backup from before the deletions was superseded before commit; the one from after CHG-0009 Step 1 ([#176](https://github.com/deevnet/ansible-inventory-deevnet/pull/176)) holds the same seven networks
 
 ## Outcome
 
@@ -92,7 +92,7 @@ outage, no rollback.
 | 3 | 22:59 | `10.20.99.1` answers ping from the Builder and from `dv02nms001v01`; `10.20.10.1` still answers; DNS on `10.20.99.1` resolves; the router's web interface returns 200 |
 | 4 | before 23:02 | The operator deleted the seven networks in the controller. Checked first, read-only through the Open API: every SSID stores a VLAN number, not a network, and no SSID, WLAN group or AP setting referred to any network's ID. The AP's management VLAN is off (mode 0): it takes VLAN 99 untagged from its switch port |
 | 5 | 23:02–23:03 | Networks left: Default, `trusted`, `iot`, `iot_vendor`, `guest`, `tenant_dev`. SSIDs DVNTM 10, DVNTM-IOT 30, DVNTM-IOTV 31, DVNTM-GUEST 40, DVNTM-TD 45. `make wireless` (plan): nothing to create, nothing differing, every shared key matches |
-| 6 | 23:03 | Controller backup after the deletions staged for sealing |
+| 6 | 23:03–23:10 | Controller backup after the deletions sealed; both backups committed ([inventory #180](https://github.com/deevnet/ansible-inventory-deevnet/pull/180)) |
 
 **Departure:** the router backup taken before the apply was replaced in staging by the play's own
 backup after it, before the operator sealed. The configuration from before the apply is still on
