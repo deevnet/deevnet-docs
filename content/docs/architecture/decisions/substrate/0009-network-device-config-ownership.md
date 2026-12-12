@@ -12,6 +12,7 @@ aliases:
 | **Status** | Accepted |
 | **Date** | 2026-09-10 |
 | **Accepted** | 2026-09-10 |
+| **Amended** | 2026-12-12, for [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/). §6: a switch already in service is adopted in place through its Inform URL, with the factory reset kept as the rollback. §6 and the Evidence: on controller 6.3, port VLANs are set per port, not through port profiles. The decision is unchanged. |
 | **Scope** | Who owns, and who applies, the configuration of controller-managed network devices — the access switch and the AP — and how automation talks to the Omada controller |
 | **Extended by** | [ADR-0013: Management-Hypervisor Services Run as Containers on Domain VMs](/docs/architecture/decisions/substrate/0013-management-services-domain-vms/) — where the controller runs (a container in the network management VM, `nms`), and the order a rebuild uses it in |
 | **Related** | [CHG-0004](/docs/changes/2026/0004-omada-controller-upgrade/) — brings the controller current; [CHG-0005](/docs/changes/2026/0005-wireless-ap-firmware-and-adoption/) — the AP, the first device adopted under this record; [CHG-0006](/docs/changes/2026/0006-access-switch-firmware-upgrade/) — the switch's firmware; [INC-0001](/docs/incidents/2026/0001-firewall-policy-deletion/) — the guards any reconciling role now carries |
@@ -129,21 +130,38 @@ What must exist before automation can do anything:
 | The controller's setup wizard, and the Owner account in the vault | Nothing exists to automate against yet |
 | **One Open API client**, created by the Owner, with its id and secret in the vault | Creating one needs a global role; the automation account is deliberately site-scoped |
 | The automation account (`a_autoprov`) | Already created by a playbook, from the Owner |
-| A device at factory defaults, cabled, in the controller's subnet | A reset switch asks for DHCP on VLAN 1, and falls back to `192.168.0.1` without an answer. On this site only the builder's **bootstrap** DHCP answers it, with the switch's own reservation (`10.20.99.10`). So the rebuild window runs in bootstrap-authoritative mode, or the address is set by hand at `192.168.0.1`. See Evidence. |
+| On the reset path only: a device at factory defaults, cabled, in the controller's subnet | A reset switch asks for DHCP on VLAN 1, and falls back to `192.168.0.1` without an answer. On this site only the builder's **bootstrap** DHCP answers it, with the switch's own reservation (`10.20.99.10`). So the rebuild window runs in bootstrap-authoritative mode, or the address is set by hand at `192.168.0.1`. See Evidence. |
 | *(Not a floor item)* device credentials | A reset device returns to `admin`/`admin` and adopts with them. The controller then applies its site Device Account. See Evidence. |
 
 ### 6. Define the site first, then adopt, then provision
 
-1. Create the site-level objects through the API: networks from `deevnet_vlans`, and one port
-   profile per distinct port shape in `switch_ports`.
+1. Create the site-level objects through the API: the networks from `deevnet_vlans`, matched on
+   VLAN id.
 2. Adopt the device.
-3. Assign each port its profile, and set the device's name and management VLAN and IP.
+3. Set each port's native VLAN and tagged VLANs from `switch_ports` (tagged = allowed minus
+   native), and the device's name and management VLAN and IP.
 4. Verify reachability.
 
-For a switch already in service, adoption is done **as a planned rebuild**: factory reset, adopt,
-provision from inventory. The [console-recovery procedure](/docs/runbook/substrate/recovery/console-recovery/access-switch/)
-already treats a reset as legitimate, because everything worth keeping is in inventory. A new
-site, a recovery and an adoption then follow the same path.
+**On controller 6.3, port VLANs belong to the port, not to a port profile.** The 6.3 switch
+manual (§9.1) removed the network settings from Switch Port Profiles; the Open API's
+`batchModifySwitchPort` carries `nativeNetworkId`, `networkTagsSetting` and `tagNetworkIds`. Step 3
+uses those, so there is no profile per port shape to create.
+
+**A switch already in service is adopted in place, through its Inform URL.** It keeps its working
+configuration and is pointed at the controller (Inform URL set, Cloud-Based Controller Management
+left off). On controller 6 and later, adoption keeps the management VLAN and interface, its
+static IP, and the configuration of every port whose native VLAN is the management VLAN. So the
+management path survives, and the API stays reachable to re-apply what adoption drops: the uplink,
+the access ports on other VLANs, and possibly tagged VLANs. The management VLAN's network has to
+exist on the controller first. Sources and the per-port reading are in
+[CHG-0009](/docs/changes/2026/0009-access-switch-adoption/#research-what-adoption-does-to-a-configured-switch).
+
+**The factory reset stays as the rollback, and as the path for a new site or a recovery**: factory
+reset, adopt, provision from inventory. The
+[console-recovery procedure](/docs/runbook/substrate/recovery/console-recovery/access-switch/)
+already treats a reset as legitimate, because everything worth keeping is in inventory. It takes
+every VLAN on site down until provisioning finishes, which is why an in-service switch does not
+start there.
 
 ### 7. The API role carries INC-0001's guards from the start
 
@@ -166,20 +184,21 @@ site, a recovery and an adoption then follow the same path.
 - **One mechanism for the switch and the AP**, SSIDs included, that can report what it will
   change, instead of a CLI role that always says "changed".
 - **Version bumps become checkable:** diff the published spec, and sweep the markers.
-- **The translation forces good declarations.** An Omada profile *requires* STP, LLDP-MED and
-  loop detection, so each becomes a stated choice rather than a firmware default that can move
+- **The translation forces good declarations.** The controller's port settings *require* STP,
+  LLDP-MED and loop detection, so each becomes a stated choice rather than a firmware default that can move
   underneath the configuration.
 
 **What it costs:**
 
 - **Changes need the controller.** While it is down, adopted devices keep forwarding but cannot be
   changed, except by break-glass, which means taking the switch back to standalone.
-- **The manual floor grows** by one Open API client, and the adoption window has to run with the
-  builder bootstrap-authoritative, or with the switch's address set by hand.
+- **The manual floor grows** by one Open API client. A reset-path adoption also has to run with
+  the builder bootstrap-authoritative, or with the switch's address set by hand; an in-place
+  adoption sets the Inform URL by hand instead.
 - **The first run has to reconcile, not assume an empty controller**, because six networks from
   March are already there, named by a different convention.
-- **Two schema rules need encoding.** An Omada profile cannot list its native VLAN as tagged,
-  though inventory lists it in both places, so the role subtracts it.
+- **Two schema rules need encoding.** A port cannot list its native VLAN as tagged, though
+  inventory lists it in both places, so the role subtracts it.
 - **`switch_vlans`, and the runbook steps that call it**, become break-glass for adopted
   switches. The runbook pages change when a switch is actually adopted.
 
@@ -196,6 +215,8 @@ was written to the controller.
 | Can automation authenticate? | The client-credentials token endpoint exists, and rejects an unknown client cleanly (`-44106`). Creating a client is gated on a global role (`globalSetting`), so it is a manual Owner step. |
 | What does the controller already hold? | Networks on VLANs 1, 10, 30, 31, 40 and 99. The built-in `All` profile is native VLAN 1, with those networks tagged. |
 | Does inventory translate cleanly? | Yes. The proof of concept (`ansible-collection-deevnet.net`, `playbooks/poc/omada-openapi-poc.yml`) in plan mode found all 8 endpoints it uses in the running spec. The network body from `deevnet_vlans` carries all 3 required fields, and the profile body from `switch_ports` all 9. |
+| Where do port VLANs live on 6.3? *(added 2026-12-12)* | Per port. The [6.3 switch manual](https://static.tp-link.com/upload/manual/2026/202608/20260814/1900004466_Manage%20Switches%20via%20the%20Omada%20Controller_6.3.0.pdf) §9.1: *"The port network configurations previously included in the Switch Port Profile have been removed."* `batchModifySwitchPort` carries `nativeNetworkId`, `networkTagsSetting` and `tagNetworkIds`. The proof of concept's `lan-profile` model is out of date for this controller. |
+| What does adopting a configured switch keep? *(added 2026-12-12)* | On controller 6 and later, the management VLAN and interface, its static IP, static routes, LAGs, port speed, and the settings of each port whose native VLAN is the management VLAN ([TP-Link doc 110873](https://support.omadanetworks.com/en/document/110873/)). The management VLAN must exist on the controller first. Tagged VLANs are not addressed. |
 | Has a write been tested? | Not yet. The PoC's apply mode — create, read back, compare, delete — waits for the Open API client. |
 | What address does a reset switch take? | A DHCP lease if one is offered, otherwise `192.168.0.1` ([SG2218 installation guide](https://static.tp-link.com/upload/manual/2023/202305/20230511/7106510303_TL-SG2218(UN)_IG.pdf) §4.2). Adoption needs the switch and the controller in the same subnet (§4.3) — and the same VLAN ([adoption guide](https://support.omadanetworks.com/us/document/122955)). |
 | Who would answer that DHCP request here? | After a reset, every port is untagged VLAN 1, so the request reaches the builder and OPNsense's untagged `lan`. **OPNsense does not answer**: Kea listens on `lan`, but `lan` still carries the pre-migration `192.168.10.1/23` and Kea has no subnet for it. **The builder answers only in bootstrap-authoritative mode**, where its dnsmasq holds the switch's reservation (`5c:62:8b:0c:40:ec` → `10.20.99.10`, from inventory). |

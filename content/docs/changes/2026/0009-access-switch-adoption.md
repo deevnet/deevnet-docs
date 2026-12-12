@@ -10,11 +10,11 @@ weight: -9
 | **Date** | Unscheduled |
 | **Change type** | Migration — the switch moves from standalone to controller-managed |
 | **Classification** | Disruptive — adoption rewrites port VLANs, and the uplink is expected to drop until they are re-applied |
-| **Status** | **Planned, on hold since 2026-09-16.** Deprioritized behind the Deevnet API and the first working tenant; it is not on that path. The research below settles the route, so the work resumes from here without repeating it. |
+| **Status** | **Planned, resumed 2026-12-12.** It was on hold from 2026-09-16 behind the Deevnet API and the first working tenant, which both now run. The research below still settles the route; [Since the hold](#since-the-hold) records what changed on site meanwhile. Next: the controller patched to 6.3.0.112, then `playbooks/omada-switch.yml` written and its plan run reviewed. |
 | **Window** | To be scheduled, with the operator on site and connected through the travel router ([Operator Access](/docs/runbook/substrate/network/operator-access/)) |
 | **Site** | mobile |
 | **Systems** | Access switch `dv02acc001p01` (SG2218 hardware 1.20, firmware 1.20.24); the Omada controller (6.3.0.45) in `dv02nms001v01` |
-| **Automation** | To be written: `ansible-collection-deevnet.net` `playbooks/omada-switch.yml`, modeled on `playbooks/omada-wireless.yml`. `switch_vlans` becomes break-glass once the switch declares `switch_management: omada`. |
+| **Automation** | To be written: `ansible-collection-deevnet.net` `playbooks/omada-switch.yml`, modeled on `playbooks/omada-wireless.yml`. Already in place: `switch_vlans` refuses to run once the switch declares `switch_management: omada`, short of `-e switch_vlans_break_glass=true`. |
 | **Risk** | High. Every path to the controller crosses this switch; if adoption does not keep the management VLAN, the controller loses the switch mid-provision and the way back is a factory reset. |
 | **Related changes** | [CHG-0005](/docs/changes/2026/0005-wireless-ap-firmware-and-adoption/) — the AP, adopted the same way; [CHG-0006](/docs/changes/2026/0006-access-switch-firmware-upgrade/) — the firmware this relies on |
 | **Related incidents** | None |
@@ -64,7 +64,23 @@ disabled**. The switch's own UI notes say cloud-based management is for the Omad
 Controller (*"add the device to the controller via its serial number"*), while the Inform URL
 tells *"the device where to discover the controller"*. The reset route stays as the rollback.
 
-**ADR-0009 §6 needs amending** to allow in-place adoption through the Inform URL before this runs.
+ADR-0009 §6 was amended on 2026-12-12 to allow this in-place adoption through the Inform URL.
+
+---
+
+## Since the hold
+
+**Between the hold and its lifting on 2026-12-12 the switch gained four ports, and the AP trunk
+one VLAN.** Read from inventory on 2026-12-12; the expected-state table below includes them.
+
+| Change | Where it came from | Effect on adoption |
+|---|---|---|
+| `gi1/0/5`: access 30, `dv02rpi004p01` | [CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/) | Not maintained, like the other IoT access ports |
+| `gi1/0/11`: access 30, `dv02rpi003p01` | [CHG-0048](/docs/changes/2026/0048-rpi003-switch-port/) | Not maintained |
+| `gi1/0/6`, `gi1/0/7`: native 99, nothing tagged, `dv02hyp003p01` and `dv02hyp004p01` | [CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/), 2026-12-05 | Kept: the management VLAN is native and there is nothing tagged to lose |
+| `gi1/0/4` (AP) also tags 45, `DVNTM-TD` | [CHG-0022](/docs/changes/2026/0022-tenant-dev-network/) | One more tagged VLAN to re-apply |
+| Site VLANs are 10, 20, 25, 30, 31, 35, 40, 45, 50, 51, 99 and 999 | Inventory | Step 1 creates whichever the controller lacks; the playbook's plan run lists them |
+| Controller 6.3.0.112 is out, triaged "patch, next cycle" | Upstream watch, 2026-11-28 | Patched before adoption, so the switch is not adopted on a build about to be replaced |
 
 ---
 
@@ -145,12 +161,13 @@ the SG2218; the Inform URL route does not depend on it.
 | `gi1/0/2`, `gi1/0/16` (builder) | access 99 | yes | kept |
 | `gi1/0/15` (hv01, carries the controller) | native 99, tagged 25, 35 | yes | native kept; tagged unknown |
 | `gi1/0/13` (hv02) | native 99, tagged 50, 51 | yes | native kept; tagged unknown |
-| `gi1/0/4` (AP) | native 99, tagged 10, 30, 31, 40 | yes | native kept; tagged unknown |
+| `gi1/0/6`, `gi1/0/7` (hv03, hv04) | native 99, nothing tagged | yes | kept |
+| `gi1/0/4` (AP) | native 99, tagged 10, 30, 31, 40, 45 | yes | native kept; tagged unknown |
 | `gi1/0/1` (uplink to OPNsense) | native 999, tagged all | **no** | **not maintained**: routing through `10.20.99.1` is likely lost |
-| `gi1/0/3`, `gi1/0/14` (IoT) | access 30 | no | not maintained |
+| `gi1/0/3`, `gi1/0/5`, `gi1/0/11`, `gi1/0/14` (IoT) | access 30 | no | not maintained |
 | Management interface | VLAN 99, static `10.20.99.10` | — | kept, **if the VLAN 99 network exists on the controller first** |
 
-The part that matters: the management path — controller, builder, both hypervisors, the AP and
+The part that matters: the management path — controller, builder, all four hypervisors, the AP and
 the switch, all untagged on VLAN 99 — should survive adoption. The API then stays reachable to
 re-apply the rest. What is expected to break until then: routing on the uplink, the tagged VM,
 wifi and tenant VLANs, and the IoT access ports.
@@ -159,8 +176,10 @@ wifi and tenant VLANs, and the IoT access ports.
 
 ## Prerequisites
 
-- [ ] ADR-0009 §6 amended for in-place adoption through the Inform URL.
-- [ ] `gi1/0/5` resolved: the Pi moved to its declared port, or the port declared in inventory.
+- [x] ADR-0009 §6 amended for in-place adoption through the Inform URL (2026-12-12).
+- [x] `gi1/0/5` resolved: the port declared in inventory ([CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/)).
+- [ ] Controller patched to 6.3.0.112, under its own change, and the playbook's spec check passing against it.
+- [ ] SG2218 firmware hand check done (`make update-watch-triage`), so adoption is not done on firmware about to be replaced.
 - [ ] `playbooks/omada-switch.yml` written, and a plan-mode run reviewed.
 - [ ] Every switch VLAN, **including 99 and 999**, exists as a controller network (controller-only
   apply; no switch contact).
@@ -181,7 +200,7 @@ wifi and tenant VLANs, and the IoT access ports.
    - read back the switch networks, and stop if the management VLAN is not 99 with `10.20.99.10`;
    - apply per-port native and custom tagged VLANs from `switch_ports`, **uplink first**, with
      tagged = allowed minus native and STP and loopback detection stated off;
-   - verify every port against inventory, then ping `10.20.99.1`, the controller, both
+   - verify every port against inventory, then ping `10.20.99.1`, the controller, all four
      hypervisors, the AP and `10.20.35.20`.
 4. **Hand over ownership.** Set `switch_management: omada` in inventory, and confirm
    `switch-vlans.yml` refuses.
@@ -216,8 +235,8 @@ Not yet run.
 
 ## Follow-ups
 
-- [ ] Resume after the Deevnet API and the first tenant are working.
-- [ ] Amend ADR-0009 §6, and its Evidence table (per-port VLANs on 6.3; what adoption keeps).
+- [x] Resume after the Deevnet API and the first tenant are working. Resumed 2026-12-12.
+- [x] Amend ADR-0009 §6, and its Evidence table (per-port VLANs on 6.3; what adoption keeps). Done 2026-12-12.
 - [x] Resolve `gi1/0/5`. Done 2026-09-25 in [CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/).
 - [ ] Write `playbooks/omada-switch.yml`.
 - [ ] Record the Device Account credentials for break-glass.
