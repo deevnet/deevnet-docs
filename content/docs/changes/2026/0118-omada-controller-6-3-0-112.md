@@ -14,7 +14,7 @@ weight: -118
 | **Window** | About 45 minutes, operator at the Builder; nobody needs to be at the rack. The controller is down from the stop in Step 2 until the role run in Step 3 has started it: a few minutes, with the first start upgrading the database |
 | **Site** | mobile |
 | **Systems** | `dv02nms001v01` (the Omada controller); `dv00bld001p01` (the artifact server, and where the snapshot is copied); `dv02wap001p01` (the AP, which reconnects); `dv02prv001v01` (the Deevnet API, whose Wi-Fi keys go through the controller) |
-| **Automation** | `deevnet.builder`: `playbooks/site.yml --tags container-images`. `deevnet.mgmt`: `playbooks/site.yml --limit dv02nms001v01` (role `omada_controller`), `make discover`. `deevnet.net`: `make backup-wireless`, and `playbooks/omada-wireless.yml` in plan mode. Inventory: `omada_image_tag` in `mobile/group_vars/network_controllers/vars.yml`, `artifacts_podman_images` in `mobile/group_vars/artifact_servers.yml`. Role default `omada_image_tag` in `deevnet.mgmt` |
+| **Automation** | `deevnet.builder`: `playbooks/site.yml --tags container-images`. `deevnet.mgmt`: `playbooks/site.yml --limit dv02nms001v01` (role `omada_controller`), `make discover`. `deevnet.net`: `make backup-wireless`, and `playbooks/omada-wireless.yml` in plan mode. Inventory: `omada_image_tag` in `mobile/group_vars/network_controllers/vars.yml`, `artifacts_podman_images` in `mobile/group_vars/artifact_servers.yml`. Role defaults `omada_image_tag` in `deevnet.mgmt` and in `deevnet.builder` (the cold fallback) |
 | **Risk** | Medium. The first start upgrades the database, and 6.3.0.45 cannot open it afterwards, so the way back is the snapshot from Step 2, not the old image. Most likely to go wrong: the gRPC fix changes which ports the controller binds, so a device or a playbook loses a port the firewall list does not expect |
 | **Related changes** | [CHG-0004](/docs/changes/2026/0004-omada-controller-upgrade/) (the last controller upgrade, 6.1 → 6.3.0.45, on the Builder); [CHG-0008](/docs/changes/2026/0008-domain-vms-build-out/) (the controller's move to `dv02nms001v01`); [CHG-0103](/docs/changes/2026/0103-upstream-watch/) (the upstream watch that found 6.3.0.112); [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/) (waits on this) |
 | **Related incidents** | None |
@@ -93,8 +93,9 @@ verified is known.
 
 ## Prerequisites
 
-- [ ] Inventory PR merged: `omada_image_tag` set to `6.3.0.112`; the `omada-controller` entry in `artifacts_podman_images` (and its `latest_symlink`) points at 6.3.0.112, and 6.3.0.45 is declared beside it as `omada-controller-6.3.0.45`, the fallback
-- [ ] `deevnet.mgmt` PR merged: the role default `omada_image_tag` set to `6.3.0.112`
+- [ ] Inventory PR merged ([ansible-inventory-deevnet#169](https://github.com/deevnet/ansible-inventory-deevnet/pull/169)): `omada_image_tag` set to `6.3.0.112`; the `omada-controller` entry in `artifacts_podman_images` (and its `latest_symlink`) points at 6.3.0.112, and 6.3.0.45 is declared beside it as `omada-controller-6.3.0.45`, the fallback
+- [ ] `deevnet.mgmt` PR merged ([deevnet.mgmt#166](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/166)): the role default `omada_image_tag` set to `6.3.0.112`
+- [ ] `deevnet.builder` PR merged ([deevnet.builder#83](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/83)): the cold fallback's `omada_image_tag` set to `6.3.0.112`, to match `omada-controller-latest.tar` and the backups taken from now on
 - [ ] Vault decrypted, collections built (`make install-dev` in `deevnet.builder`, `deevnet.mgmt` and `deevnet.net`)
 - [ ] A settings backup taken on 6.3.0.45 just before: `make backup-wireless` in `deevnet.net`
 - [ ] Free space on `dv02nms001v01` for a compressed copy of `/opt/omada-controller`: `ssh dv02nms001v01 'sudo du -sh /opt/omada-controller; df -h /opt'`
