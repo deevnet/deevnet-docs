@@ -132,19 +132,19 @@ tables:
       release_source: 'Watched daily: the Omada controller''s latest firmware for the device, with a view-only client'
       advisory_source: TP-Link's security advisories page, read when triaging
     - component: '**Omada Software Controller**'
-      where: Container on `dv02nms001v01`; cold spare on the Builder
-      version: '**6.3.0.45**'
+      where: Container on `dv02nms001v01`; the Builder takes a cold spare when needed (none installed since its rebuild)
+      version: '**6.3.0.112**'
       license: Proprietary, free of charge
       support: Vendor, no contract
-      source: Pin (`omada_image_tag`); observed 2026-09-15 ([CHG-0008](/docs/changes/2026/0008-domain-vms-build-out/))
+      source: Pin (`omada_image_tag`); observed 2026-12-12 ([CHG-0118](/docs/changes/2026/0118-omada-controller-6-3-0-112/))
       release_source: 'Watched daily: tags of `mbentley/omada-controller` on Docker Hub, which follow TP-Link''s releases'
       advisory_source: TP-Link's security advisories page, read when triaging
     - component: Omada container image
       where: As above
-      version: '`mbentley/omada-controller:6.3.0.45`'
+      version: '`mbentley/omada-controller:6.3.0.112`'
       license: Community packaging of the vendor's software
       support: Community
-      source: Pin. Fallbacks 6.2.14.11 and 6.1 are mirrored
+      source: Pin; digest `sha256:71ec52a7…5139057` staged 2026-12-12. Fallbacks 6.3.0.45 (onto the CHG-0118 snapshot), 6.2.14.11 and 6.1 are mirrored
       release_source: 'Watched daily: tags of `mbentley/omada-controller` on Docker Hub'
       advisory_source: Not watched
     - component: '**GL.iNet firmware**'
@@ -277,7 +277,7 @@ tables:
       advisory_source: 'Watched daily: GitHub security advisories of `pgsty/silo`'
     - component: '**Omada Software Controller**'
       vm: '`dv02nms001v01`'
-      version: 6.3.0.45
+      version: 6.3.0.112
       license: See [Network](#switching-wireless-and-edge)
       release_source: 'Watched daily: tags of `mbentley/omada-controller` on Docker Hub, which follow TP-Link''s releases'
       advisory_source: TP-Link's security advisories page, read when triaging

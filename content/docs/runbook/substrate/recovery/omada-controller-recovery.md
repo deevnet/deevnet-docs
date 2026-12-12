@@ -9,25 +9,26 @@ aliases:
 # Omada Controller Recovery
 
 The site's Omada controller runs on `dv02nms001v01`. Its settings are backed up, vault-encrypted, into
-the inventory after every change. The Builder keeps a stopped, empty controller as a cold fallback,
-and a copy of a whole-data snapshot of the live controller. How upgrades are done, and how snapshots
+the inventory after every change. The Builder keeps a copy of a whole-data snapshot of the live
+controller, and can be given a cold fallback controller by `deevnet.builder`; since its rebuild it
+has none installed. How upgrades are done, and how snapshots
 are taken, is in
 [Omada Controller Upgrade](/docs/runbook/substrate/lifecycle/omada-controller-upgrade/).
 
 | | Live controller | Builder's cold copy |
 |---|---|---|
 | Host | `dv02nms001v01`, 10.20.99.40 | `dv00bld001p01`, 10.20.99.95 |
-| Runs as | `omada-controller` container (`mbentley/omada-controller:6.3.0.45`), `deevnet.mgmt` role `omada_controller` | The same container name, stopped |
-| Data | `/opt/omada-controller` (`data`, `work`, `logs`) | `/opt/omada-controller`, empty: a fresh, never-configured install |
+| Runs as | `omada-controller` container (`mbentley/omada-controller:6.3.0.112`), `deevnet.mgmt` role `omada_controller` | None at present: it went with the Builder's rebuild (checked 2026-12-12). `deevnet.builder` creates it, on 6.3.0.112, when the Builder is put in `network_controllers` |
+| Data | `/opt/omada-controller` (`data`, `work`, `logs`) | `/opt/omada-controller` once created: a fresh, never-configured install |
 | Settings backup | `backups/mobile/dv02nms001v01/omada-backup.cfg.vault` in the inventory, written by `make wireless APPLY=1` and `make backup-wireless` in `ansible-collection-deevnet.net` | The same, from any clone of the inventory |
-| Data snapshot | `/opt/omada-controller-backup/omada-6.3.0.45-data-2026-10-06.tar.gz`, taken by hand | The same file, copied, with its `.sha256` |
+| Data snapshot | `/opt/omada-controller-backup/omada-6.3.0.45-data-2026-12-12.tar.gz`, taken by hand just before the upgrade to 6.3.0.112 ([CHG-0118](/docs/changes/2026/0118-omada-controller-6-3-0-112/)); the 2026-10-06 one beside it | The 2026-12-12 file, copied, with its `.sha256` |
 | Web UI | `https://omada.mobile.deevnet.net:8043/` | Only while it is started |
 
 **The settings backup is the one to restore.** It holds the site, its networks, SSIDs, PPSK profiles
 with the tenants' keys, and the AP, as of the last change, and it is in the inventory, so it survives
 losing both hosts. It leaves out most client and statistics history. Wi-Fi keys the Deevnet API issued
 after it was taken are not in it; each tenant's next apply puts them back. The data snapshot keeps
-everything but is one hand-taken copy from 2026-10-06; use it only to go back to that day.
+everything but is one hand-taken copy from 2026-12-12; use it only to go back to that day.
 
 {{< hint danger >}}
 **A controller cannot open a database that a newer one has upgraded.** The snapshot is on
@@ -91,7 +92,7 @@ sudo podman load -i /srv/deevnet-http/container-images/omada-controller/<image>.
 ```
 
 Afterwards, point inventory at the version now running
-([upgrade step 5](/docs/runbook/substrate/lifecycle/omada-controller-upgrade/#5-pin-inventory-to-the-new-version)).
+(the pins listed in [upgrade step 1](/docs/runbook/substrate/lifecycle/omada-controller-upgrade/#1-pin-and-stage-the-image)).
 If you skip that, the next playbook run brings back the version you just left, and upgrades the
 database again.
 

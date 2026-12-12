@@ -7,11 +7,11 @@ weight: -118
 
 | | |
 |---|---|
-| **Date** | Unscheduled |
+| **Date** | 2026-12-12 |
 | **Change type** | Upgrade |
 | **Classification** | Disruptive — the controller is down for minutes. Devices keep forwarding, but nothing can be changed and the Deevnet API cannot issue Wi-Fi keys until it is back |
-| **Status** | **Planned, 2026-12-12.** Drafted to clear the way for [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/), which adopts the switch on the controller this leaves behind |
-| **Window** | About 45 minutes, operator at the Builder; nobody needs to be at the rack. The controller is down from the stop in Step 2 until the role run in Step 3 has started it: a few minutes, with the first start upgrading the database |
+| **Status** | **In progress.** 2026-12-12: the controller runs 6.3.0.112 with the same `omadacId`, the AP Connected and the wireless plan clean. Open: the backup on 6.3.0.112 and the marker PRs to merge, and a day's verification. Clears the way for [CHG-0009](/docs/changes/2026/0009-access-switch-adoption/) |
+| **Window** | About 45 minutes, operator at the Builder; nobody needs to be at the rack. Ran 2026-12-12 15:15–15:35 UTC. The controller was down from 15:20:48 to about 15:25:40 UTC (started 15:25:46): about five minutes |
 | **Site** | mobile |
 | **Systems** | `dv02nms001v01` (the Omada controller); `dv00bld001p01` (the artifact server, and where the snapshot is copied); `dv02wap001p01` (the AP, which reconnects); `dv02prv001v01` (the Deevnet API, whose Wi-Fi keys go through the controller) |
 | **Automation** | `deevnet.builder`: `playbooks/site.yml --tags container-images`. `deevnet.mgmt`: `playbooks/site.yml --limit dv02nms001v01` (role `omada_controller`), `make discover`. `deevnet.net`: `make backup-wireless`, and `playbooks/omada-wireless.yml` in plan mode. Inventory: `omada_image_tag` in `mobile/group_vars/network_controllers/vars.yml`, `artifacts_podman_images` in `mobile/group_vars/artifact_servers.yml`. Role defaults `omada_image_tag` in `deevnet.mgmt` and in `deevnet.builder` (the cold fallback) |
@@ -93,13 +93,13 @@ verified is known.
 
 ## Prerequisites
 
-- [ ] Inventory PR merged ([ansible-inventory-deevnet#169](https://github.com/deevnet/ansible-inventory-deevnet/pull/169)): `omada_image_tag` set to `6.3.0.112`; the `omada-controller` entry in `artifacts_podman_images` (and its `latest_symlink`) points at 6.3.0.112, and 6.3.0.45 is declared beside it as `omada-controller-6.3.0.45`, the fallback
-- [ ] `deevnet.mgmt` PR merged ([deevnet.mgmt#166](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/166)): the role default `omada_image_tag` set to `6.3.0.112`
-- [ ] `deevnet.builder` PR merged ([deevnet.builder#83](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/83)): the cold fallback's `omada_image_tag` set to `6.3.0.112`, to match `omada-controller-latest.tar` and the backups taken from now on
-- [ ] Vault decrypted, collections built (`make install-dev` in `deevnet.builder`, `deevnet.mgmt` and `deevnet.net`)
-- [ ] A settings backup taken on 6.3.0.45 just before: `make backup-wireless` in `deevnet.net`
-- [ ] Free space on `dv02nms001v01` for a compressed copy of `/opt/omada-controller`: `ssh dv02nms001v01 'sudo du -sh /opt/omada-controller; df -h /opt'`
-- [ ] The Builder's copy of the old snapshot checked. The Builder has been rebuilt since 2026-10-06, and `/opt/omada-controller-backup/` is not on it now. Step 2's new snapshot replaces it
+- [x] Inventory PR merged ([ansible-inventory-deevnet#169](https://github.com/deevnet/ansible-inventory-deevnet/pull/169)): `omada_image_tag` set to `6.3.0.112`; the `omada-controller` entry in `artifacts_podman_images` (and its `latest_symlink`) points at 6.3.0.112, and 6.3.0.45 is declared beside it as `omada-controller-6.3.0.45`, the fallback
+- [x] `deevnet.mgmt` PR merged ([deevnet.mgmt#166](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/166)): the role default `omada_image_tag` set to `6.3.0.112`
+- [x] `deevnet.builder` PR merged ([deevnet.builder#83](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/83)): the cold fallback's `omada_image_tag` set to `6.3.0.112`, to match `omada-controller-latest.tar` and the backups taken from now on
+- [x] Vault decrypted, collections built (`make install-dev` in `deevnet.builder`, `deevnet.mgmt` and `deevnet.net`)
+- [x] A settings backup taken on 6.3.0.45 just before: `make backup-wireless` in `deevnet.net`
+- [x] Free space on `dv02nms001v01` for a compressed copy of `/opt/omada-controller`: `ssh dv02nms001v01 'sudo du -sh /opt/omada-controller; df -h /opt'`
+- [x] The Builder's copy of the old snapshot checked: gone with the rebuild, as expected. Step 2's new snapshot replaces it
 
 ## Procedure
 
@@ -274,16 +274,44 @@ with the backup from the prerequisites.
 
 **This change closes when every item below is done.**
 
-- [ ] Step 1: the 6.3.0.112 tarball staged, its digest recorded, MongoDB major the same
-- [ ] Step 2: the controller stopped cleanly and the snapshot on `dv02nms001v01` and the Builder
-- [ ] Step 3: 6.3.0.112 running with the same `omadacId`, `configured: true`, and the Substrate CA certificate
-- [ ] Step 4: the AP Connected, and the listening ports checked against the firewall list
+- [x] Step 1: the 6.3.0.112 tarball staged, its digest recorded, MongoDB major the same
+- [x] Step 2: the controller stopped cleanly and the snapshot on `dv02nms001v01` and the Builder
+- [x] Step 3: 6.3.0.112 running with the same `omadacId`, `configured: true`, and the Substrate CA certificate
+- [x] Step 4: the AP Connected, and the listening ports checked against the firewall list
 - [ ] Step 5: the wireless plan run clean, a backup on 6.3.0.112 merged, `make discover` at 6.3.0.112
 - [ ] Step 6: the `omada-api` markers moved to 6.3.0.112 in all three collections
 - [ ] Verification: a day on 6.3.0.112 with no health alert
-- [ ] For an Upgrade: `make discover` (`deevnet.mgmt`) run after it, and the Software Catalog updated from its report
-- [ ] Runbook: [Omada Controller Upgrade](/docs/runbook/substrate/lifecycle/omada-controller-upgrade/) rewritten for `dv02nms001v01`, with the role run in place of the hand `podman create`
+- [x] For an Upgrade: `make discover` (`deevnet.mgmt`) run after it, and the Software Catalog updated from its report
+- [x] Runbook: [Omada Controller Upgrade](/docs/runbook/substrate/lifecycle/omada-controller-upgrade/) rewritten for `dv02nms001v01`, with the role run in place of the hand `podman create`
 
 ## Outcome
 
-*Completed after the change has run.*
+**The controller runs 6.3.0.112 with its data, its identity and its certificate.** Run on
+2026-12-12 from the Builder, every step from merged branches: inventory
+[#169](https://github.com/deevnet/ansible-inventory-deevnet/pull/169), deevnet.mgmt
+[#166](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/166), deevnet.builder
+[#83](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/83).
+
+| Step | Time (UTC) | Result |
+|---|---|---|
+| Prerequisites | before 15:16 | Settings backup on 6.3.0.45 taken 09:58 EST, sealed, [inventory#170](https://github.com/deevnet/ansible-inventory-deevnet/pull/170). `/opt/omada-controller` 600 MB, 23 GB free. The 2026-10-06 snapshot was still on the VM; none on the Builder |
+| 1 | 15:18 | `omada-controller-6.3.0.112.tar` on both artifact servers, `latest` pointing at it. Digest `sha256:71ec52a72fe8d13e0a0a4a1087b07734ea60e86512399f90b71a315765139057`, built 2026-12-11 08:31 UTC. MongoDB 8.0.34 in 6.3.0.45, 8.0.40 in 6.3.0.112: same major |
+| 2 | 15:20:02–15:23 | Before: `controllerVer` 6.3.0.45, `omadacId` `ddaddfd8ce39022838ef3151d7f2774e`. Stopped 15:20:48; `mongod shutdown complete`, exit 0; the unit `failed`, as expected. Snapshot `omada-6.3.0.45-data-2026-12-12.tar.gz`, 284 MB, sha256 `a7b89d02d9b913924fad60042a34947ea827e053c15a6a951a23302f889400d6`; copied to the Builder in 27 s at 10 MB/s, the sum checked |
+| 3 | 15:23:13–15:25:40 | The role loaded the tarball, replaced the container and started it. `Omada Controller started` 15:25:46. `/api/info`: 6.3.0.112, the same `omadacId`, `configured: true`. 8043 serves the Substrate CA certificate |
+| 4 | 15:27 | The AP `connected`. Ports exactly as on 6.3.0.45: TCP 8043, 8088, 8843, 29811–29817 open and bound; 8044 and UDP 19810 bound and left closed, as the role intends; MongoDB on 127.0.0.1:27217. The gRPC fix opened or closed nothing |
+| 5 | 15:28–15:32 | `omada-wireless.yml` plan: the endpoint check passed, nothing to create, differ or recreate. Settings backup on 6.3.0.112 staged 10:29 EST. `make discover`: 6.3.0.112. The API's `/readyz` 503 only for OpenBao `sealed`, as between sessions; the controller is not one of its checks |
+| 6 | 15:35 | `/api/info`, the one UNDOCUMENTED call, re-tested: same fields. Markers moved in [deevnet.net#62](https://github.com/deevnet/ansible-collection-deevnet.net/pull/62), [deevnet.mgmt#167](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/167), [deevnet.builder#84](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/84) |
+
+**Departures.**
+
+- **The snapshot copy did not use `rsync`.** `dv02nms001v01` has none. It was read over SSH as the
+  automation account with `sudo cat`, limited to 10 MB/s by a pipe, then moved into place as root,
+  `0600`.
+- **The role run reported two changes outside the controller**, both benign. `proxmox_vm`'s
+  configure task reports a change on every run, because `proxmox_kvm` with `update: true` does. A
+  check-mode run straight after found nothing to change. `update_check` installed the watchers'
+  check from `deevnet.builder` main (the ADR-0046 hardware-profile check), not yet applied to this VM.
+- **Step 4's `DVNTM` client lease was not checked by hand.** The AP is Connected and the plan found
+  every SSID as declared.
+- **The Builder has no cold fallback controller.** It went with the Builder's rebuild; the
+  recovery runbook now says so.
