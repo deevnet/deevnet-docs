@@ -9,7 +9,7 @@ bookCollapseSection: true
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
 | CHG-0120 | Unscheduled | [Core Router Updated to OPNsense 26.7.11](0120-core-router-26-7-11/) | Upgrade | mobile | Planned |
-| CHG-0119 | Unscheduled | [Wireless AP Firmware 1.3.13](0119-ap-firmware-1-3-13/) | Upgrade | mobile | Planned |
+| CHG-0119 | 2026-12-12 | [Wireless AP Firmware 1.3.13](0119-ap-firmware-1-3-13/) | Upgrade | mobile | Complete |
 | CHG-0118 | 2026-12-12 | [Omada Controller Patched to 6.3.0.112](0118-omada-controller-6-3-0-112/) | Upgrade | mobile | In Progress |
 | CHG-0117 | 2026-12-10 | [A Project Scaffold in the Setup Bundle](0117-project-scaffold/) | Deployment | mobile | Planned |
 | CHG-0116 | 2026-12-09 | [Setup Bundle v2, a Skeleton Project and Tools on the Card](0116-setup-bundle-v2/) | Deployment | mobile | In Progress |

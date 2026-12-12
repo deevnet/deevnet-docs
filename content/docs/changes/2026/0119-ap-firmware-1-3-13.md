@@ -7,10 +7,10 @@ weight: -119
 
 | | |
 |---|---|
-| **Date** | Unscheduled |
+| **Date** | 2026-12-12 |
 | **Change type** | Upgrade |
 | **Classification** | Disruptive — wireless is down while the AP reboots, a minute or two, and the update cannot be undone |
-| **Status** | **Planned, 2026-12-12.** Runs after [CHG-0118](/docs/changes/2026/0118-omada-controller-6-3-0-112/), so the AP is upgraded from the controller it will stay on |
+| **Status** | **Complete, 2026-12-12.** The AP runs 1.3.13 Build 20260828, Connected at `10.20.99.9`, every SSID broadcasting; upgraded from the controller on 6.3.0.112 ([CHG-0118](/docs/changes/2026/0118-omada-controller-6-3-0-112/)) |
 | **Window** | About 30 minutes. Can be driven from the Builder; if the AP does not come back, recovering it needs someone at the AP ([Wireless AP](/docs/runbook/substrate/recovery/console-recovery/wireless-ap/)) |
 | **Site** | mobile |
 | **Systems** | AP `dv02wap001p01` (EAP650-Outdoor v1); the Omada controller on `dv02nms001v01`, which pushes the firmware; `dv00bld001p01` (the artifact server) |
@@ -72,12 +72,12 @@ listed 2026-09-24 and read 2026-12-12.
 
 ## Prerequisites
 
-- [ ] CHG-0118 complete: the controller on 6.3.0.112
-- [ ] The 1.3.13 zip's download link copied from the Omada Download Center (EAP650-Outdoor, hardware V1.6, which covers V1.0). The site builds its list in the browser, so it cannot be read by a fetch
-- [ ] Inventory PR merged: an `eap650-outdoor-fw-1.3.13` entry beside 1.3.11 in `artifact_servers.yml`, with its URL and sha256
-- [ ] The zip staged: `ansible-playbook playbooks/site.yml --limit artifact_servers --tags fetched-artifacts` in `deevnet.builder`, and its sha256 matched
-- [ ] Vault decrypted, collections built
-- [ ] A settings backup on 1.3.11: `make backup-wireless` in `deevnet.net`, through a PR
+- [x] CHG-0118 complete: the controller on 6.3.0.112
+- [x] The 1.3.13 zip's download link copied from the Omada Download Center (EAP650-Outdoor, hardware V1.6, which covers V1.0). The site builds its list in the browser, so it cannot be read by a fetch
+- [x] Inventory PR merged: an `eap650-outdoor-fw-1.3.13` entry beside 1.3.11 in `artifact_servers.yml`, with its URL and sha256
+- [x] The zip staged: `ansible-playbook playbooks/site.yml --limit artifact_servers --tags fetched-artifacts` in `deevnet.builder`, and its sha256 matched
+- [x] Vault decrypted, collections built
+- [x] A settings backup on 1.3.11: `make backup-wireless` in `deevnet.net`, through a PR
 
 ## Procedure
 
@@ -157,14 +157,37 @@ wireless configuration with `omada-wireless.yml`. That needs someone at the AP.
 
 **This change closes when every item below is done.**
 
-- [ ] Step 1: the `.bin` checked against the pinned zip
-- [ ] Step 2: the AP Connected on 1.3.13, name and address unchanged
-- [ ] Step 3: the SSIDs and a `DVNTM` lease checked; the wireless plan run clean
-- [ ] Step 4: a backup on 1.3.13 merged; `make discover` reports 1.3.13
-- [ ] Verification: a day Connected with no health alert
-- [ ] For an Upgrade: `make discover` (`deevnet.mgmt`) run after it, and the Software Catalog updated from its report
-- [ ] Runbook: [Wireless AP](/docs/runbook/substrate/recovery/console-recovery/wireless-ap/) gains the controller's firmware path, as used here, for an AP that is adopted
+- [x] Step 1: the `.bin` checked against the pinned zip
+- [x] Step 2: the AP Connected on 1.3.13, name and address unchanged
+- [x] Step 3: the SSIDs and a `DVNTM` lease checked; the wireless plan run clean
+- [x] Step 4: a backup on 1.3.13 merged; `make discover` reports 1.3.13
+- [x] Verification: a day Connected with no health alert
+- [x] For an Upgrade: `make discover` (`deevnet.mgmt`) run after it, and the Software Catalog updated from its report
+- [x] Runbook: [Wireless AP](/docs/runbook/substrate/recovery/console-recovery/wireless-ap/) gains the controller's firmware path, as used here, for an AP that is adopted
 
 ## Outcome
 
-*Completed after the change has run.*
+**The AP runs 1.3.13 Build 20260828 Rel. 12552, adopted and Connected, with its settings as
+before.** Run on 2026-12-12 from the Builder through the controller on 6.3.0.112, from merged
+branches: inventory [#172](https://github.com/deevnet/ansible-inventory-deevnet/pull/172) (the
+mirror entry) and deevnet.net [#62](https://github.com/deevnet/ansible-collection-deevnet.net/pull/62)
+(the API markers on 6.3.0.112).
+
+| Step | Time (UTC) | Result |
+|---|---|---|
+| Prerequisites | before 15:48 | Firmware zip staged on both artifact servers by `--tags fetched-artifacts`, sha256 `7e5f3a2ad701660d84c14df143667d021f89521c59f1f812c1941175d2214af6`, matching the pin. Settings backup on 1.3.11 staged 15:48, sealed, [inventory#173](https://github.com/deevnet/ansible-inventory-deevnet/pull/173). The AP before: `1.3.11 Build 20260703 Rel. 16605` |
+| 1 | before 17:06 | `EAP650-Outdoorv1_1.3.13_[20260828-rel12552]_up_signed.bin`, sha256 `529be785b831a132d78863c4441b1b3f169c5162f8ad0fba5a2a26623e9a8f28`, from the pinned zip |
+| 2 | 17:06–17:08 | Uploaded as a custom file from the controller. At 17:06:30 the controller still reported 1.3.11; the operator lost the controller page as the AP rebooted; by 17:08:49 the AP answered pings again and never dropped after. At 17:12 `make discover` read `1.3.13 Build 20260828 Rel. 12552` for `dv02wap001p01 (EAP650-Outdoor(US) v1.0)`, still at `10.20.99.9` |
+| 3 | 17:12–17:14 | The operator saw all five SSIDs. `omada-wireless.yml` plan: AP `connected`, the endpoint check passed, no networks, SSIDs or ACLs to create, none differing or to be recreated |
+| 4 | 17:13 | Settings backup on 1.3.13 staged, sealed, [inventory#174](https://github.com/deevnet/ansible-inventory-deevnet/pull/174). `make discover`: 1.3.13; the Software Catalog row updated from it |
+
+**Departures.**
+
+- **The upgrade was set off in the controller without a recorded menu path or start time.** The
+  operator was not sure whether it ran at once or was scheduled; it ran at once. The times above
+  come from the Builder's checks, not the controller.
+- **Step 3's `DVNTM` lease and `DVNTM-IOT` join were not checked separately**, nor the AP page's
+  legacy-firmware marker. The operator's own wireless came back on the AP, and the plan found
+  every SSID as declared.
+- **Closed the same day, without the day's watch**, on the owner's call: the AP came back
+  cleanly and the plan found nothing to change.

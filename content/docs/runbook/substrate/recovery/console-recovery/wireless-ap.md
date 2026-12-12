@@ -193,6 +193,7 @@ a minimum prior version, so an AP on the 2023 firmware cannot jump to current:
 | `1.2.5 Build 20250321` | — | |
 | `1.3.3 Build 20251111` | 1.2.0 | **irreversible** — TP-Link state a downgrade needs their support |
 | `1.3.11 Build 20260703` | 1.3.1 | |
+| `1.3.13 Build 20260828` | 1.3.6 | **irreversible** — TP-Link's note says so |
 
 Each hop reboots the AP. Wireless is already down from the reset in step 3 and stays down
 until step 6 — do not start this without being on the cable from
@@ -238,7 +239,25 @@ into a rejected upload rather than a bricked AP, but only if you notice:
 
 **Status → Device Information → Firmware Version**
 
-Expected sequence: `1.0.4` → `1.2.5` → `1.3.3` → `1.3.11`.
+Expected sequence: `1.0.4` → `1.2.5` → `1.3.3` → `1.3.11` → `1.3.13`.
+
+### An adopted AP: upgrade from the controller
+
+**An AP that is adopted and Connected is upgraded from the controller, with no reset and no
+upload to its own web UI.** This is how [CHG-0119](/docs/changes/2026/0119-ap-firmware-1-3-13/)
+took `dv02wap001p01` from 1.3.11 to 1.3.13, one hop past the minimum:
+
+1. Take a settings backup first (`make backup-wireless` in `deevnet.net`, through a PR).
+2. Download the zip from the mirror to the machine running the browser, unzip it, and check the
+   `.bin`'s name carries `v1` and the target version.
+3. In the controller, open the site's devices, select `dv02wap001p01`, and use its firmware
+   upgrade with a custom file, uploading the `.bin`. Choose to upgrade now, not on a schedule,
+   so the reboot comes while you watch.
+4. Wireless drops for a minute or two; a browser on the AP's wifi loses the controller page
+   until it is back. Then check the version with `make discover` (`deevnet.mgmt`) and run
+   `omada-wireless.yml` in plan mode, which should find nothing to change.
+
+If the AP does not come back Connected, recover it from [step 1](#1-get-onto-the-management-network-by-wire).
 
 ---
 
