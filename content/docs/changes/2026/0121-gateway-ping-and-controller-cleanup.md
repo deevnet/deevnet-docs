@@ -7,10 +7,10 @@ weight: -121
 
 | | |
 |---|---|
-| **Date** | To be scheduled |
+| **Date** | 2026-12-12 |
 | **Change type** | Configuration |
 | **Classification** | Routine. Part A adds pass rules only: nothing that passes today stops passing. Part B deletes controller networks no device uses |
-| **Status** | **Planned, 2026-12-12.** Plan run reviewed (ADD 10, UPDATE 0, DELETE 0). Waiting on deevnet.net #66 and inventory #178 |
+| **Status** | **Complete, 2026-12-12.** Every zone's gateway answers ping (ten ICMP rules, no rollback); the seven unused controller networks are deleted, and the SSIDs and the wireless plan are unchanged |
 | **Window** | About 20 minutes, from the Builder. No outage expected |
 | **Site** | mobile |
 | **Systems** | `dv02cor002p01` (OPNsense); the Omada controller in `dv02nms001v01` |
@@ -46,9 +46,9 @@ controller's six networks from before CHG-0009.
 
 ## Prerequisites
 
-- [ ] deevnet.net #66 merged and installed on the Builder (`make install-dev`)
-- [ ] ansible-inventory-deevnet #178 merged
-- [ ] Router configuration backup taken (`make backup-router`); controller settings backup taken
+- [x] deevnet.net #66 merged and installed on the Builder (`make install-dev`)
+- [x] ansible-inventory-deevnet #178 merged
+- [x] Router configuration backup taken (`make backup-router`); controller settings backup taken
   (`make backup-wireless`)
 
 ## Procedure
@@ -75,13 +75,28 @@ controller's six networks from before CHG-0009.
 
 ## To close
 
-- [ ] A: ten ICMP rules present; `10.20.99.1` answers ping from management
-- [ ] B: the seven networks gone; SSIDs and wireless plan unchanged
+- [x] A: ten ICMP rules present; `10.20.99.1` answers ping from management
+- [x] B: the seven networks gone; SSIDs and wireless plan unchanged
 - [ ] Backups committed
 
 ## Outcome
 
-Not yet run.
+**Complete on 2026-12-12, run from the Builder with the operator on the controller.** No
+outage, no rollback.
+
+| Step | Time (UTC) | Result |
+|---|---|---|
+| Prerequisites | 22:56–22:57 | Router and controller backups staged, then sealed by the operator. Before: `10.20.99.1` did not answer ping from the Builder |
+| 1 | 22:57 | Plan from merged `main`, inventory only: ADD 10 (`ansible: gateway services ICMP <zone>`), UPDATE 0 of 77, DELETE 0 |
+| 2 | 22:58–22:59 | Applied: "Added 10, updated 0, deleted 0"; "all 7 required path(s) still answer"; the rollback handlers skipped |
+| 3 | 22:59 | `10.20.99.1` answers ping from the Builder and from `dv02nms001v01`; `10.20.10.1` still answers; DNS on `10.20.99.1` resolves; the router's web interface returns 200 |
+| 4 | before 23:02 | The operator deleted the seven networks in the controller. Checked first, read-only through the Open API: every SSID stores a VLAN number, not a network, and no SSID, WLAN group or AP setting referred to any network's ID. The AP's management VLAN is off (mode 0): it takes VLAN 99 untagged from its switch port |
+| 5 | 23:02–23:03 | Networks left: Default, `trusted`, `iot`, `iot_vendor`, `guest`, `tenant_dev`. SSIDs DVNTM 10, DVNTM-IOT 30, DVNTM-IOTV 31, DVNTM-GUEST 40, DVNTM-TD 45. `make wireless` (plan): nothing to create, nothing differing, every shared key matches |
+| 6 | 23:03 | Controller backup after the deletions staged for sealing |
+
+**Departure:** the router backup taken before the apply was replaced in staging by the play's own
+backup after it, before the operator sealed. The configuration from before the apply is still on
+the router as its own history entry (`config-1797098802.9449.xml`, the role's rollback target).
 
 ## Follow-ups
 
