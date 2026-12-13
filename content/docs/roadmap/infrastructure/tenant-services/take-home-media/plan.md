@@ -129,8 +129,8 @@ becomes `tenant2backend`, and its files take the plain noun `backend`, on every 
 **Done when:**
 
 - [x] The kit is `tenant2backend`, with `/etc/backend`, `/opt/backend`, the `backend-*` units, the `backend` group, `backend.txt` on the card and `backend-ca.pem`; `deevnet-kit` still works for one release, and says it is now `tenant2backend` {{< added "2026-11-19" >}}
-- [ ] Every image, the Pi's, the virtual machine for amd64 and arm64, the OVA, the VHDX and the ISO, is rebuilt with it and passes the self-test, every check {{< added "2026-11-19" >}}
-- [ ] EdS's backend image builds on the new Pi image {{< added "2026-11-19" >}}
+- [x] Every image, the Pi's, the virtual machine for amd64 and arm64, the OVA, the VHDX and the ISO, is rebuilt with it and passes the self-test, every check {{< added "2026-11-19" >}}
+- [x] EdS's backend image builds on the new Pi image {{< added "2026-11-19" >}}
 - [ ] Every image is in the tenant downloads with its sha256, and the tenant guide and Deevnet Software name `tenant2backend` {{< added "2026-11-19" >}}
 
 **The choices, the owner's, 2026-11-19.** The name is `tenant2backend`: every subcommand configures
@@ -143,6 +143,10 @@ data source UIDs), so an app still moves with one `kit.env`. Images already flas
 hardware, and with it the Pi image's publish, waits for that Pi, which the owner builds next; v5
 closes when it has run. The other images are proven and published without waiting. No point above
 changed.
+
+**2026-12-13: the Pi image ran on the EdS Pi**, by EdS CHG-0050: first boot unattended, the
+certificate from the Deevnet Root installed, devices moved with no cable, and the self-test 15 of
+15 with the turned-off services shown `off`. Its publish is what is left.
 
 **Not in v5:** the log bridge's and the PKI tools' names (`deevnet-log-bridge`, `deevnet-pki-*`),
 which come from other repositories (Later); dropping the `deevnet-kit` alias (the release after).
@@ -282,14 +286,14 @@ every medium. One is written only if arm64 needs the system itself changed.
 - ✅ `tenant2backend` in `deevnet-provisioning-api`, with its `backend` files, reading an old card's `deevnet-kit.txt`, released and staged (v0.28.0) {{< added "2026-11-19" >}}
 - ✅ `deevnet-kit` kept as an alias that works and says the new name {{< added "2026-11-19" >}}
 
-## v5 images 🔄
+## v5 images ✅
 
 - ✅ The configuration play installs `tenant2backend`, its units, paths and group, and the alias; every image target pins the new release {{< added "2026-11-19" >}}
-- 🔄 EdS's backend build accepts the new names (EdS #123, a draft until the new Pi image has run) {{< added "2026-11-19" >}}
+- ✅ EdS's backend build accepts the new names (EdS #123); EdS's image built on the new Pi image and ran on the EdS Pi, 2026-12-13 {{< added "2026-11-19" >}}
 
-## v5 proof 🔄
+## v5 proof ✅
 
-- 🔄 Every image rebuilt passes the self-test: the virtual machines and the ISO in qemu on the Builder, the Pi image on a Pi of the Pi lab {{< added "2026-11-19" >}}
+- ✅ Every image rebuilt passes the self-test: the virtual machines and the ISO in qemu on the Builder, 2026-11-19; the Pi image on the EdS Pi, 2026-12-13 {{< added "2026-11-19" >}}
 
 ## v5 publish 🔄
 

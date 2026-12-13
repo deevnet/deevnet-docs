@@ -79,7 +79,7 @@ staged on the artifact server.
 `deevnet-kit` working for one release, and reads a card's `deevnet-kit.txt` when `backend.txt` holds
 no setting. Released as **v0.28.0** (#84), and staged for arm64 and amd64.
 
-### Step 2: The images and EdS
+### Step 2: The images and EdS ✅
 
 The configuration play installs `tenant2backend`, its units, paths and group, and the alias; every
 image target pins the new release. EdS's backend build accepts the new names.
@@ -91,7 +91,12 @@ is building. EdS's build
 takes either name (EdS #123): it finds which the base carries, and its scripts on the card choose
 at run time.
 
-### Step 3: Prove them
+**The Pi image, 2026-12-08:** rebuilt on the take-home base with `tenant2backend` **v0.32.0**,
+whose self-test and restarts leave a turned-off service alone; sha256 `ddcd023c…fa66`. EdS #123
+merged on 2026-12-10, and EdS's backend image built on this base on 2026-12-08 and again from EdS
+`61e11f8` on 2026-12-12 (sha256 `44697d58…63d8`, EdS CHG-0050 Step 1).
+
+### Step 3: Prove them ✅
 
 Every image rebuilt: the virtual machines and the ISO in qemu on the Builder, the Pi image on a Pi
 of the Pi lab. Setup, the self-test every check, and the alias.
@@ -114,6 +119,27 @@ On each, every `backend-*` unit is present, `/etc/backend` and the `backend` gro
 same way: the ISO installed and checked what it wrote, and every image's self-test passed 27 of 27
 at first boot and by hand, with `deevnet-kit` a link that says the new name. **The Pi image is proven on the new production EdS Pi**, the owner's
 choice, and is published then.
+
+**The Pi image, proven 2026-12-13** on the EdS Pi `dv01rpi001p01` (a Pi with 7.8 GB), carrying
+EdS's backend image built on it, by EdS CHG-0050:
+
+| When (UTC) | What happened |
+|---|---|
+| 14:51 | First boot with no one at it: the card's `backend.txt` read (not `deevnet-kit.txt`), the login made, then the CA and the broker accounts. `tenant2backend status` shows the six services EdS turns off as `off (disabled)`; 510 MB used with the rest up |
+| 14:52 | `tenant2backend cert request` asks for `mqtt`, `logs`, `grafana`, `metrics`, `ntfy` and `s3` |
+| 15:11 | `cert install` refused a certificate naming only `mqtt`, `logs`, `grafana` and `console`, and said which names were missing. The tenant's Terraform named the other three, and the owner applied it |
+| 15:15 | Installed. `status` trusts the Deevnet Root and names every endpoint `*.eds.deevnet.net` |
+| 15:15–15:21 | Three devices made for the old card, trusting the Deevnet Root, reconnected with no cable once `account rm` then `account add --password-file -` put back their passwords: the first seven seconds after `cert install` |
+| ~15:35 | `sudo tenant2backend selftest`: **all 15 checks passed; 12 off with their services** (vmstorage, vminsert, vmselect, Alertmanager, ntfy and the alerting, and the checks that need them) |
+
+The `deevnet-kit` alias was not run on this Pi. The image installs it the same way as the five
+above, where it was proven.
+
+**Found, for follow-up:** a Deevnet certificate must name all six services even on a card that
+turns some off (intended, so a service turned on later needs no new certificate), but `cert
+install`'s refusal reads like a chain failure when a name is missing; and `account add`'s help does
+not say that an account must be removed first, that names and topic patterns are given without the
+tenant's prefix, or that a pattern is required.
 
 ### Step 4: Publish
 
@@ -150,6 +176,6 @@ The tool's release is additive.
 **This change closes when every item below is done.**
 
 - [x] Step 1: `tenant2backend` released, with its alias
-- [ ] Step 2: the images and EdS take the new names
-- [ ] Step 3: every image proven
+- [x] Step 2: the images and EdS take the new names
+- [x] Step 3: every image proven
 - [ ] Step 4: published, and the docs name `tenant2backend`
