@@ -70,7 +70,7 @@ Grouped by topic, newest first within each. Numbers are assigned in the order re
   factory may then read and inspect its machines, renew its certificates and patch its operating
   system, at any site, never deliver its code. Each change is a factory change record.
 - [ADR-0045: The Take-Home Tool's Name](/docs/architecture/decisions/tenant-model/0045-take-home-tool-owners-name/) —
-  *Proposed (2026-11-19).* The take-home backend's management tool is `tenant2backend`, and its
+  *Accepted (2026-12-13); built by CHG-0078.* The take-home backend's management tool is `tenant2backend`, and its
   files, units and group take the noun `backend`; the app contract keeps Deevnet's names, and
   `deevnet-kit` stays as an alias for one release.
 - [ADR-0044: Take-Home Media](/docs/architecture/decisions/tenant-model/0044-take-home-media/) —

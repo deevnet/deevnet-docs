@@ -656,11 +656,11 @@ tables:
       license: not checked
       source: Pin
     - component: '`tenant2backend`'
-      version: v0.28.0, in the virtual machine, OVA, VHDX and installer images the tenant downloads serve since 2026-11-19 ([CHG-0078](/docs/changes/2026/0078-take-home-tenant2backend/)). The `pi-backend` image they serve still carries it as `deevnet-kit` v0.26.0 (CHG-0072, CHG-0073), until the new EdS Pi has run the rebuilt one
+      version: v0.32.0 in the `pi-backend` image the tenant downloads serve since 2026-12-13; v0.28.0 in the virtual machine, OVA, VHDX and installer images, since 2026-11-19 ([CHG-0078](/docs/changes/2026/0078-take-home-tenant2backend/))
       license: Apache-2.0
       source: Pin (image factory)
     - component: '`deevnet-log-user`'
-      version: v0.28.0, the same tag as `tenant2backend`; v0.26.0 in the `pi-backend` image
+      version: 'The same tag as `tenant2backend`: v0.32.0 in the `pi-backend` image, v0.28.0 in the others'
       license: Apache-2.0
       source: Pin (image factory)
     - component: '`deevnet-log-bridge`'

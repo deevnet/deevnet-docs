@@ -2,8 +2,8 @@
 title: "Take-Home Media: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 42
-tasks_in_progress: 5
+tasks_completed: 47
+tasks_in_progress: 0
 tasks_planned: 0
 ---
 
@@ -121,7 +121,7 @@ on x86, which needs `qemu-system-aarch64` and an arm64 UEFI firmware installed t
 **Not in v4:** a `.utm` bundle; the Apple Virtualization backend; a run in UTM on a real Mac,
 bridged on Wi-Fi (Later).
 
-### v5, the owner's names (current)
+### v5, the owner's names
 
 The backend's own tool and files carry a name that is the owner's, not Deevnet's: `deevnet-kit`
 becomes `tenant2backend`, and its files take the plain noun `backend`, on every medium.
@@ -129,9 +129,9 @@ becomes `tenant2backend`, and its files take the plain noun `backend`, on every 
 **Done when:**
 
 - [x] The kit is `tenant2backend`, with `/etc/backend`, `/opt/backend`, the `backend-*` units, the `backend` group, `backend.txt` on the card and `backend-ca.pem`; `deevnet-kit` still works for one release, and says it is now `tenant2backend` {{< added "2026-11-19" >}}
-- [ ] Every image, the Pi's, the virtual machine for amd64 and arm64, the OVA, the VHDX and the ISO, is rebuilt with it and passes the self-test, every check {{< added "2026-11-19" >}}
-- [ ] EdS's backend image builds on the new Pi image {{< added "2026-11-19" >}}
-- [ ] Every image is in the tenant downloads with its sha256, and the tenant guide and Deevnet Software name `tenant2backend` {{< added "2026-11-19" >}}
+- [x] Every image, the Pi's, the virtual machine for amd64 and arm64, the OVA, the VHDX and the ISO, is rebuilt with it and passes the self-test, every check {{< added "2026-11-19" >}}
+- [x] EdS's backend image builds on the new Pi image {{< added "2026-11-19" >}}
+- [x] Every image is in the tenant downloads with its sha256, and the tenant guide and Deevnet Software name `tenant2backend` {{< added "2026-11-19" >}}
 
 **The choices, the owner's, 2026-11-19.** The name is `tenant2backend`: every subcommand configures
 or checks the backend, and the name says what the move makes of a tenant. Only names an owner
@@ -143,6 +143,10 @@ data source UIDs), so an app still moves with one `kit.env`. Images already flas
 hardware, and with it the Pi image's publish, waits for that Pi, which the owner builds next; v5
 closes when it has run. The other images are proven and published without waiting. No point above
 changed.
+
+**2026-12-13: the Pi image ran on the EdS Pi**, by EdS CHG-0050: first boot unattended, the
+certificate from the Deevnet Root installed, devices moved with no cable, and the self-test 15 of
+15 with the turned-off services shown `off`. **Published 2026-12-13; v5 done.**
 
 **Not in v5:** the log bridge's and the PKI tools' names (`deevnet-log-bridge`, `deevnet-pki-*`),
 which come from other repositories (Later); dropping the `deevnet-kit` alias (the release after).
@@ -272,26 +276,26 @@ every medium. One is written only if arm64 needs the system itself changed.
 - ✅ Under `tenant/vm` with its sha256, pushed throttled and detached to the observability store {{< added "2026-11-18" >}}
 - ✅ A tenant guide section for UTM: the wizard, the disk imported, and the Bridged network {{< added "2026-11-18" >}}
 
-## v5 records 🔄
+## v5 records ✅
 
-- 🔄 [ADR-0045](/docs/architecture/decisions/tenant-model/0045-take-home-tool-owners-name/), Proposed 2026-11-19: the take-home tool carries the owner's name, and the app contract keeps Deevnet's {{< added "2026-11-19" >}}
-- 🔄 [CHG-0078](/docs/changes/2026/0078-take-home-tenant2backend/), In progress: the rename, the rebuilt images and their publish {{< added "2026-11-19" >}}
+- ✅ [ADR-0045](/docs/architecture/decisions/tenant-model/0045-take-home-tool-owners-name/), Accepted 2026-12-13: the take-home tool carries the owner's name, and the app contract keeps Deevnet's {{< added "2026-11-19" >}}
+- ✅ [CHG-0078](/docs/changes/2026/0078-take-home-tenant2backend/), Complete 2026-12-13: the rename, the rebuilt images and their publish {{< added "2026-11-19" >}}
 
 ## v5 kit ✅
 
 - ✅ `tenant2backend` in `deevnet-provisioning-api`, with its `backend` files, reading an old card's `deevnet-kit.txt`, released and staged (v0.28.0) {{< added "2026-11-19" >}}
 - ✅ `deevnet-kit` kept as an alias that works and says the new name {{< added "2026-11-19" >}}
 
-## v5 images 🔄
+## v5 images ✅
 
 - ✅ The configuration play installs `tenant2backend`, its units, paths and group, and the alias; every image target pins the new release {{< added "2026-11-19" >}}
-- 🔄 EdS's backend build accepts the new names (EdS #123, a draft until the new Pi image has run) {{< added "2026-11-19" >}}
+- ✅ EdS's backend build accepts the new names (EdS #123); EdS's image built on the new Pi image and ran on the EdS Pi, 2026-12-13 {{< added "2026-11-19" >}}
 
-## v5 proof 🔄
+## v5 proof ✅
 
-- 🔄 Every image rebuilt passes the self-test: the virtual machines and the ISO in qemu on the Builder, the Pi image on a Pi of the Pi lab {{< added "2026-11-19" >}}
+- ✅ Every image rebuilt passes the self-test: the virtual machines and the ISO in qemu on the Builder, 2026-11-19; the Pi image on the EdS Pi, 2026-12-13 {{< added "2026-11-19" >}}
 
-## v5 publish 🔄
+## v5 publish ✅
 
-- 🔄 Every image under `tenant/` with its sha256, pushed throttled and detached to the observability store: five of six on 2026-11-19, the Pi image after the EdS Pi {{< added "2026-11-19" >}}
+- ✅ Every image under `tenant/` with its sha256, pushed throttled and detached to the observability store: five of six on 2026-11-19, the Pi image on 2026-12-13 {{< added "2026-11-19" >}}
 - ✅ The tenant guide and Deevnet Software name `tenant2backend`, with a note for older images {{< added "2026-11-19" >}}

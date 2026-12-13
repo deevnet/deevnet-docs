@@ -7,7 +7,7 @@ weight: -45
 
 |  |  |
 |--|--|
-| **Status** | Proposed (2026-11-19) |
+| **Status** | Accepted (2026-12-13): built by [CHG-0078](/docs/changes/2026/0078-take-home-tenant2backend/), every take-home image rebuilt with `tenant2backend`, proven, and in the tenant downloads |
 | **Date** | 2026-11-19 |
 | **Scope** | The names an owner meets on a take-home backend: its management tool, that tool's files, units and group, the settings file on a Pi card, and the backend's CA file. Not the names the app contract shares with Deevnet, and not the log bridge's or the PKI tools' names |
 | **Related** | [Take-Home Media](/docs/roadmap/infrastructure/tenant-services/take-home-media/) v5, [ADR-0044](/docs/architecture/decisions/tenant-model/0044-take-home-media/), [ADR-0041](/docs/architecture/decisions/tenant-model/0041-take-home-pi-pki-lifecycle/), [Take Your Tenant Home](/docs/runbook/tenant/take-it-home/) |

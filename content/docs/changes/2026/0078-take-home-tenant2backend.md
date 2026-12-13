@@ -10,7 +10,7 @@ weight: -78
 | **Date** | 2026-11-19 |
 | **Change type** | Deployment |
 | **Classification** | Structural |
-| **Status** | **In progress** |
+| **Status** | **Complete, 2026-12-13.** Every take-home image carries `tenant2backend`, passed its self-test, and is in the tenant downloads with its sha256 matching; the Pi image last, after it ran on the EdS Pi |
 | **Window** | 2026-11-19 onward. Built and proven on the Builder and a Pi of the Pi lab; the publish crosses the core router throttled, with the owner present |
 | **Site** | mobile |
 | **Systems** | The artifact server on the Builder; every take-home image (Pi, virtual machine for amd64 and arm64, OVA, VHDX, ISO); the tenant downloads on `dv02obs001v01` |
@@ -66,7 +66,7 @@ published again. This is the fifth version of
 ## Prerequisites
 
 - [x] Take-Home Media v1 to v4 (CHG-0074 to CHG-0077)
-- [ ] ADR-0045, Proposed
+- [x] ADR-0045, Proposed
 
 ## Procedure
 
@@ -79,7 +79,7 @@ staged on the artifact server.
 `deevnet-kit` working for one release, and reads a card's `deevnet-kit.txt` when `backend.txt` holds
 no setting. Released as **v0.28.0** (#84), and staged for arm64 and amd64.
 
-### Step 2: The images and EdS
+### Step 2: The images and EdS ✅
 
 The configuration play installs `tenant2backend`, its units, paths and group, and the alias; every
 image target pins the new release. EdS's backend build accepts the new names.
@@ -91,7 +91,12 @@ is building. EdS's build
 takes either name (EdS #123): it finds which the base carries, and its scripts on the card choose
 at run time.
 
-### Step 3: Prove them
+**The Pi image, 2026-12-08:** rebuilt on the take-home base with `tenant2backend` **v0.32.0**,
+whose self-test and restarts leave a turned-off service alone; sha256 `ddcd023c…fa66`. EdS #123
+merged on 2026-12-10, and EdS's backend image built on this base on 2026-12-08 and again from EdS
+`61e11f8` on 2026-12-12 (sha256 `44697d58…63d8`, EdS CHG-0050 Step 1).
+
+### Step 3: Prove them ✅
 
 Every image rebuilt: the virtual machines and the ISO in qemu on the Builder, the Pi image on a Pi
 of the Pi lab. Setup, the self-test every check, and the alias.
@@ -115,7 +120,29 @@ same way: the ISO installed and checked what it wrote, and every image's self-te
 at first boot and by hand, with `deevnet-kit` a link that says the new name. **The Pi image is proven on the new production EdS Pi**, the owner's
 choice, and is published then.
 
-### Step 4: Publish
+**The Pi image, proven 2026-12-13** on the EdS Pi `dv01rpi001p01` (a Pi with 7.8 GB), carrying
+EdS's backend image built on it, by EdS CHG-0050:
+
+| When (UTC) | What happened |
+|---|---|
+| 14:51 | First boot with no one at it: the card's `backend.txt` read (not `deevnet-kit.txt`), the login made, then the CA and the broker accounts. `tenant2backend status` shows the six services EdS turns off as `off (disabled)`; 510 MB used with the rest up |
+| 14:52 | `tenant2backend cert request` asks for `mqtt`, `logs`, `grafana`, `metrics`, `ntfy` and `s3` |
+| 15:11 | `cert install` refused a certificate naming only `mqtt`, `logs`, `grafana` and `console`, and said which names were missing. The tenant's Terraform named the other three, and the owner applied it |
+| 15:15 | Installed. `status` trusts the Deevnet Root and names every endpoint `*.eds.deevnet.net` |
+| 15:15–15:21 | Three devices made for the old card, trusting the Deevnet Root, reconnected with no cable once `account rm` then `account add --password-file -` put back their passwords: the first seven seconds after `cert install` |
+| ~15:35 | `sudo tenant2backend selftest`: **all 15 checks passed; 12 off with their services** (vmstorage, vminsert, vmselect, Alertmanager, ntfy and the alerting, and the checks that need them) |
+
+Then `sudo deevnet-kit status`: the note that `deevnet-kit` is now `tenant2backend` and goes in
+the next release, then the tenant, the Deevnet Root and the `*.eds.deevnet.net` endpoints.
+
+**Found, for follow-up:** a Deevnet certificate must name all six services even on a card that
+turns some off (intended, so a service turned on later needs no new certificate), but `cert
+install`'s refusal reads like a chain failure when a name is missing; and `account add`'s help does
+not say that an account must be removed first, that names and topic patterns are given without the
+tenant's prefix, or that a pattern is required; and `status` without `sudo` stops at "open
+/etc/backend/kit.json: permission denied" instead of saying to use `sudo`.
+
+### Step 4: Publish ✅
 
 Every image under `tenant/` with its sha256, pushed throttled and detached; the tenant guide,
 Deevnet Software and the Software Catalog name `tenant2backend`.
@@ -130,6 +157,19 @@ passed on the observability store for all five, and `downloads.mobile.deevnet.ne
 its full size with the sha256 built. The tenant guide and Deevnet Software went in with docs #467,
 and the Software Catalog with this step. **The Pi image is published once the new production EdS
 Pi has run it.**
+
+**The Pi image published 2026-12-13**, the build of 2026-12-08 (`tenant2backend` v0.32.0, sha256
+`ddcd023c…fa66`) that ran on the EdS Pi. The image it replaced (2026-11-16, `deevnet-kit` v0.26.0)
+was kept on the Builder first, outside the web root, with its sha256 checked.
+
+| When (UTC) | What happened |
+|---|---|
+| 17:25 | `make pi-backend-publish`: the image and its sha256 in the Builder's tree, the sha256 the build's |
+| 17:26–17:28 | `site.yml --tags tenant-downloads --limit dv02obs001v01`, detached, rsync at `--bwlimit=10m`: `ok=34 changed=1 failed=0`. A watchdog pinged the core router every second from 17:26:11 to 17:28:07: 114 pings, none missed |
+| ~17:28–17:33 | A check that downloaded the whole image back from the tenant downloads, across the core router at up to 10 MB/s, hung the router about 460 MB in. The check was stopped, and the owner restarted the router ([INC-0005](/docs/incidents/2026/0005-core-router-hang-during-rebuild/#recurrences)). The push had already finished |
+| 18:21 | On `dv02obs001v01`, `sha256sum -c` passes, 1,059,672,956 bytes. `downloads.mobile.deevnet.net` serves the image at that length, and its `.sha256` is the build's |
+
+The Software Catalog's `pi-backend` row names `tenant2backend` v0.32.0 with this step.
 
 ## Verification
 
@@ -150,6 +190,6 @@ The tool's release is additive.
 **This change closes when every item below is done.**
 
 - [x] Step 1: `tenant2backend` released, with its alias
-- [ ] Step 2: the images and EdS take the new names
-- [ ] Step 3: every image proven
-- [ ] Step 4: published, and the docs name `tenant2backend`
+- [x] Step 2: the images and EdS take the new names
+- [x] Step 3: every image proven
+- [x] Step 4: published, and the docs name `tenant2backend`
