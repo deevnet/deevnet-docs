@@ -10,7 +10,7 @@ weight: -122
 | **Date** | 2026-12-13 (bench build); the swap on a date the owner picks |
 | **Change type** | Deployment · Migration |
 | **Classification** | Disruptive. Steps 1–6 build the new box off the network and touch nothing in service. The swap, Step 8, takes routing, DHCP and DNS away from every segment for a few minutes |
-| **Status** | **Planned.** |
+| **Status** | **Planned.** Step 2 done 2026-12-13: the installer stick is written and verified |
 | **Window** | The bench build: an hour or so, the F12 on the bench with a monitor and keyboard. The swap: about 30 minutes, **operator on site**, no tenant work running. A remote session through the edge router drops with the router; the operator's tmux session on the Builder survives |
 | **Site** | mobile |
 | **Systems** | `dv02cor002p01`: the ZimaBoard 832 out, the VNOPN F12 in |
@@ -105,6 +105,13 @@ and compared.
 **Verify:** the checksum and the signature match; the stick reads back identical to the image.
 
 **Undo:** nothing to undo.
+
+**Done 2026-12-13.** Twelve chunks, 21:56–22:02 UTC, the router answering after every one. The
+checksum file's signature verified with `OPNsense-26.7.pub`, and the file is identical on a second
+mirror (dotsrc). The image matches its checksum, and its `.sig` verifies against the
+**decompressed** `.img` (it does not verify against the `.bz2`). Written to the Builder's stick
+(28.9 GB) with `dd`, and all 2,642,520,064 bytes read back identical. The stick held only a copy of
+the 26.7 nano image, which was overwritten.
 
 ### Step 3: The configuration stick
 
@@ -263,7 +270,7 @@ The ZimaBoard's own disk and configuration are not changed by this record.
 **This change closes when every item below is done.** One line each: the steps and the check.
 
 - [ ] Step 1: Fresh backup merged
-- [ ] Step 2: The installer stick written and verified
+- [x] Step 2: The installer stick written and verified
 - [ ] Step 3: The configuration stick written
 - [ ] Step 4: OPNsense installed on the F12 with the router's configuration; configuration stick zeroed
 - [ ] Step 5: The F12 on the version and plugins in service
