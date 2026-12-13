@@ -132,14 +132,15 @@ EdS's backend image built on it, by EdS CHG-0050:
 | 15:15–15:21 | Three devices made for the old card, trusting the Deevnet Root, reconnected with no cable once `account rm` then `account add --password-file -` put back their passwords: the first seven seconds after `cert install` |
 | ~15:35 | `sudo tenant2backend selftest`: **all 15 checks passed; 12 off with their services** (vmstorage, vminsert, vmselect, Alertmanager, ntfy and the alerting, and the checks that need them) |
 
-The `deevnet-kit` alias was not run on this Pi. The image installs it the same way as the five
-above, where it was proven.
+Then `sudo deevnet-kit status`: the note that `deevnet-kit` is now `tenant2backend` and goes in
+the next release, then the tenant, the Deevnet Root and the `*.eds.deevnet.net` endpoints.
 
 **Found, for follow-up:** a Deevnet certificate must name all six services even on a card that
 turns some off (intended, so a service turned on later needs no new certificate), but `cert
 install`'s refusal reads like a chain failure when a name is missing; and `account add`'s help does
 not say that an account must be removed first, that names and topic patterns are given without the
-tenant's prefix, or that a pattern is required.
+tenant's prefix, or that a pattern is required; and `status` without `sudo` stops at "open
+/etc/backend/kit.json: permission denied" instead of saying to use `sudo`.
 
 ### Step 4: Publish
 
