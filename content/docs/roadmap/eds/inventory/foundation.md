@@ -25,7 +25,7 @@ waypoints:
     added: "2026-11-01"
     group: "Sources"
     status: planned
-  - title: "Music inventory collects albums saved in Spotify and Tidal"
+  - title: "Music inventory collects albums saved in Spotify"
     added: "2026-11-01"
     group: "Sources"
     status: planned

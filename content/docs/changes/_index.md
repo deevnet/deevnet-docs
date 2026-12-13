@@ -69,7 +69,7 @@ New records start from the [change record template](/docs/runbook/substrate/chan
 | CHG-0081 | 2026-11-22 | [The Core Router Updated to OPNsense 26.7.9_3](2026/0081-core-router-26-7-9/) | Upgrade | mobile | Complete |
 | CHG-0080 | 2026-11-22 | [The Tenant Hypervisor Brought Up to Proxmox VE 9.2.32](2026/0080-hyp002-proxmox-9-2-32/) | Upgrade | mobile | Complete |
 | CHG-0079 | 2026-11-21 | [The Hypervisors' Notifications From Inventory](2026/0079-proxmox-notifications/) | Configuration | mobile | Complete |
-| CHG-0078 | 2026-11-19 | [The Take-Home Tool Renamed tenant2backend](2026/0078-take-home-tenant2backend/) | Deployment | mobile | Complete |
+| CHG-0078 | 2026-11-19 | [The Take-Home Tool Renamed tenant2backend](2026/0078-take-home-tenant2backend/) | Deployment | mobile | In Progress |
 | CHG-0077 | 2026-11-18 | [A Take-Home Image for UTM on Apple Silicon](2026/0077-take-home-utm/) | Deployment | mobile | Complete |
 | CHG-0076 | 2026-11-18 | [Take-Home Images for VirtualBox and Hyper-V](2026/0076-take-home-virtualbox-hyper-v/) | Deployment | mobile | Complete |
 | CHG-0075 | 2026-11-17 | [A Take-Home Installer ISO](2026/0075-take-home-installer-iso/) | Deployment | mobile | Complete |
