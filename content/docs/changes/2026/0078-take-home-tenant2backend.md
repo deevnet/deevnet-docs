@@ -10,7 +10,7 @@ weight: -78
 | **Date** | 2026-11-19 |
 | **Change type** | Deployment |
 | **Classification** | Structural |
-| **Status** | **In progress** |
+| **Status** | **Complete, 2026-12-13.** Every take-home image carries `tenant2backend`, passed its self-test, and is in the tenant downloads with its sha256 matching; the Pi image last, after it ran on the EdS Pi |
 | **Window** | 2026-11-19 onward. Built and proven on the Builder and a Pi of the Pi lab; the publish crosses the core router throttled, with the owner present |
 | **Site** | mobile |
 | **Systems** | The artifact server on the Builder; every take-home image (Pi, virtual machine for amd64 and arm64, OVA, VHDX, ISO); the tenant downloads on `dv02obs001v01` |
@@ -66,7 +66,7 @@ published again. This is the fifth version of
 ## Prerequisites
 
 - [x] Take-Home Media v1 to v4 (CHG-0074 to CHG-0077)
-- [ ] ADR-0045, Proposed
+- [x] ADR-0045, Proposed
 
 ## Procedure
 
@@ -142,7 +142,7 @@ not say that an account must be removed first, that names and topic patterns are
 tenant's prefix, or that a pattern is required; and `status` without `sudo` stops at "open
 /etc/backend/kit.json: permission denied" instead of saying to use `sudo`.
 
-### Step 4: Publish
+### Step 4: Publish ✅
 
 Every image under `tenant/` with its sha256, pushed throttled and detached; the tenant guide,
 Deevnet Software and the Software Catalog name `tenant2backend`.
@@ -157,6 +157,19 @@ passed on the observability store for all five, and `downloads.mobile.deevnet.ne
 its full size with the sha256 built. The tenant guide and Deevnet Software went in with docs #467,
 and the Software Catalog with this step. **The Pi image is published once the new production EdS
 Pi has run it.**
+
+**The Pi image published 2026-12-13**, the build of 2026-12-08 (`tenant2backend` v0.32.0, sha256
+`ddcd023c…fa66`) that ran on the EdS Pi. The image it replaced (2026-11-16, `deevnet-kit` v0.26.0)
+was kept on the Builder first, outside the web root, with its sha256 checked.
+
+| When (UTC) | What happened |
+|---|---|
+| 17:25 | `make pi-backend-publish`: the image and its sha256 in the Builder's tree, the sha256 the build's |
+| 17:26–17:28 | `site.yml --tags tenant-downloads --limit dv02obs001v01`, detached, rsync at `--bwlimit=10m`: `ok=34 changed=1 failed=0`. A watchdog pinged the core router every second from 17:26:11 to 17:28:07: 114 pings, none missed |
+| ~17:28–17:33 | A check that downloaded the whole image back from the tenant downloads, across the core router at up to 10 MB/s, hung the router about 460 MB in. The check was stopped, and the owner restarted the router ([INC-0005](/docs/incidents/2026/0005-core-router-hang-during-rebuild/#recurrences)). The push had already finished |
+| 18:21 | On `dv02obs001v01`, `sha256sum -c` passes, 1,059,672,956 bytes. `downloads.mobile.deevnet.net` serves the image at that length, and its `.sha256` is the build's |
+
+The Software Catalog's `pi-backend` row names `tenant2backend` v0.32.0 with this step.
 
 ## Verification
 
@@ -179,4 +192,4 @@ The tool's release is additive.
 - [x] Step 1: `tenant2backend` released, with its alias
 - [x] Step 2: the images and EdS take the new names
 - [x] Step 3: every image proven
-- [ ] Step 4: published, and the docs name `tenant2backend`
+- [x] Step 4: published, and the docs name `tenant2backend`

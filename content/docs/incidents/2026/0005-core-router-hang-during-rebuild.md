@@ -11,7 +11,7 @@ weight: -5
 | **Site** | mobile |
 | **Systems** | `dv02cor002p01` (core router); by consequence, every routed path at the site. `dv02prv001v01` (provisioning VM), which was being rebuilt. Seen from `dv00bld001p01` (the Builder). |
 | **Severity** | Site gateway lost for about 45 minutes: no routing between segments, no site DNS, the operator's normal path to the Builder cut. The Deevnet API and the state store were down for 53 minutes, most of it beyond the outage the rebuild had planned. Recovery needed the router's console. |
-| **Status** | Open · {{< inc-status "Mitigated" >}}. Service is restored. The fault is the one [INC-0004](/docs/incidents/2026/0004-core-router-lost/) left unfixed, and it will recur; it did on 2026-12-01 ([Recurrences](#recurrences)). |
+| **Status** | Open · {{< inc-status "Mitigated" >}}. Service is restored. The fault is the one [INC-0004](/docs/incidents/2026/0004-core-router-lost/) left unfixed, and it will recur; it did on 2026-12-01 and 2026-12-13 ([Recurrences](#recurrences)). |
 | **Times** | EDT (UTC−4) |
 
 ---
@@ -210,6 +210,22 @@ load is the trigger, and the first in the other direction across the router.
 the fault.** Bulk transfers across the router are throttled to 10 MB/s (preventive action 6). The
 driver change (corrective action 1) stays open, but replacing the router would take its place.
 
+### 2026-12-13: a download check for CHG-0078, at 10 MB/s
+
+**The router stopped forwarding under a throttled transfer.** In
+[CHG-0078](/docs/changes/2026/0078-take-home-tenant2backend/) step 4, the Pi image's push to
+`dv02obs001v01` had finished cleanly, at `--bwlimit=10m`, with no ping to the router missed. A check
+afterwards downloaded the whole 1 GB image back from `downloads.mobile.deevnet.net` to the Builder,
+across the router, with `curl --limit-rate 10M`, and with the ping watchdog already stopped. It
+started about 17:28 UTC and slowed to a crawl; by 17:33, about 460 MB in, the router answered nothing
+from management, not even ARP. The download was stopped, and the owner restarted the router. Nothing
+was read from it first.
+
+**So 10 MB/s is not a guarantee.** It held for 7.4 GB on 2026-12-01 and for the push minutes before,
+but not here. A published file is checked where it lies (`sha256sum -c` on the store over SSH) and by
+what the site says of it (a `HEAD` request's length, the served `.sha256`), never by downloading it
+across the router; and the watchdog runs until every transfer is done.
+
 ## Lessons learned
 
 - **A fault left open is a risk on every later change that touches its trigger.** INC-0004 recorded
@@ -228,6 +244,8 @@ driver change (corrective action 1) stays open, but replacing the router would t
   INC-0004's first event, the same circumstance.
 - [CHG-0106: Tenant Downloads Restaged on the Builder, and Guarded](/docs/changes/2026/0106-tenant-downloads-guard/):
   its step 1 was in progress at the 2026-12-01 recurrence.
+- [CHG-0078: The Take-Home Tool Renamed tenant2backend](/docs/changes/2026/0078-take-home-tenant2backend/):
+  its step 4's check after the push was running at the 2026-12-13 recurrence.
 
 ## Related runbooks
 

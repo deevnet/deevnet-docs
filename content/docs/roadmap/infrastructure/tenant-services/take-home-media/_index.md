@@ -55,11 +55,13 @@ waypoints:
     date: "2026-11-18"
   - title: "The take-home backend's own tool is renamed tenant2backend, a name that is the owner's rather than Deevnet's, on every medium"
     added: "2026-11-19"
-    status: planned
+    status: done
+    date: "2026-12-13"
   - title: "Take-home media v5 done: every take-home image rebuilt with tenant2backend, in the tenant downloads"
     added: "2026-11-19"
     milestone: true
-    status: planned
+    status: done
+    date: "2026-12-13"
 ---
 
 # Take-Home Media
