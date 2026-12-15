@@ -8,6 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0123 | 2026-12-15 | [The Core Router as the Site's Time Source](0123-ntp-from-core-router/) | Configuration | mobile | Planned |
 | CHG-0121 | 2026-12-12 | [Gateway Ping and Controller Network Cleanup](0121-gateway-ping-and-controller-cleanup/) | Configuration | mobile | Complete |
 | CHG-0120 | 2026-12-12 | [Core Router Updated to OPNsense 26.7.11](0120-core-router-26-7-11/) | Upgrade | mobile | Complete |
 | CHG-0119 | 2026-12-12 | [Wireless AP Firmware 1.3.13](0119-ap-firmware-1-3-13/) | Upgrade | mobile | Complete |
