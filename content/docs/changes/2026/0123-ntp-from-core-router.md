@@ -16,7 +16,7 @@ weight: -123
 | **Systems** | `dv02cor002p01` (OPNsense: ntpd and Kea); the management-plane VMs; the hypervisors; `dv02acc001p01`; `dv02wap001p01` |
 | **Automation** | A: by hand in the router's web interface (ntpd has no API). B: `deevnet.net` `opnsense_dhcp`, converging `option_data.ntp_servers` on every subnet. C: a chrony configuration applied to the Fedora VMs and the Proxmox hosts (PR to come). D: by hand on the switch and in the controller |
 | **Risk** | Low. Every zone already has a pass rule to its own gateway on UDP 123 (the firewall role's gateway service rules), so no firewall change is needed. The router becomes the single time source for the site until [Stratum 1 NTP](/docs/roadmap/stratum1/) lands; a clock that loses it drifts slowly rather than failing |
-| **Related changes** | CHG-0122 (the router hardware move, docs #625, not yet merged; see Prerequisites) |
+| **Related changes** | [CHG-0122](/docs/changes/2026/0122-core-router-f12/) (the router hardware move; see Prerequisites) |
 | **Related incidents** | None |
 | **Related runbooks** | [Core Router console recovery](/docs/runbook/substrate/recovery/console-recovery/core-router/) |
 
