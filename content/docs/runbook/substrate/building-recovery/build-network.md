@@ -56,10 +56,11 @@ No automated install exists. Manual USB install required.
    make opnsense
    ```
 
-### Future Options
+### From a saved configuration
 
-- USB installer with embedded config.xml
-- Alternative whitebox solution
+To rebuild or replace the router while the one in service keeps running, install from one USB
+stick and import the saved `config.xml` from a second, written by `make router-spare-config`:
+[Rebuild the Core Router → Build a spare on the bench](/docs/runbook/substrate/recovery/rebuild-core-router/#build-a-spare-on-the-bench).
 
 ---
 
