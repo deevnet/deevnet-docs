@@ -10,7 +10,7 @@ weight: -123
 | **Date** | 2026-12-15 |
 | **Change type** | Configuration |
 | **Classification** | Routine. Each part changes where a clock takes its time from, not the time itself: a wrong source shows as a source going unreachable, which the checks below catch before the next part starts |
-| **Status** | **Planned.** To run before CHG-0122's move to the F12. PRs open: deevnet.net #68 (B), deevnet.builder #86 and deevnet.mgmt #169 (C) |
+| **Status** | **In Progress, run 2026-12-16.** A–D done on every reachable system; the router is on NIST at stratum 2 and measured no worse than on the pool, better on its median offset. Left: `dv02hyp003p01` and `dv02hyp004p01` (unreachable), committing the backups |
 | **Window** | About an hour, from the Builder. No outage expected |
 | **Site** | mobile |
 | **Systems** | `dv02cor002p01` (OPNsense: ntpd and Kea); the management-plane VMs; the hypervisors; `dv02acc001p01`; `dv02wap001p01` |
@@ -37,7 +37,9 @@ What was found on 2026-12-15, read-only from the Builder:
 | `dv02bld001v01` (static) | `server _gateway iburst`, set by hand, not by any role |
 | `dv02hyp001p01`, `dv02hyp002p02` | `2.debian.pool.ntp.org` only (Proxmox default) |
 | `dv02hyp003p01`, `dv02hyp004p01` | Not reachable at the time; expected to match the other two |
-| Router upstream, switch, AP | Not yet read (Prerequisites) |
+| Router upstream | `0.`–`3.opnsense.pool.ntp.org`, each marked Pool; synced to a stratum 2 server (`t1.time.gq1.yahoo.com`, about 61 ms away), so the router served stratum 3 |
+| `dv02acc001p01` | TP-Link's factory setting: `system-time ntp UTC+08:00 133.100.9.2 139.78.100.163 12`, so its clock read eight hours ahead of UTC. Settable over the CLI |
+| `dv02wap001p01` | The controller's site NTP setting off (`ntpEnable: false`). The Open API reads it but cannot set it |
 
 So Kea's NTP option is set already, but nothing in inventory declares it, and most hosts never
 use it: they have static addresses, or they sync to public pools alongside it. A dry run of the
@@ -65,14 +67,14 @@ Pis, which take option 42 from B if their software uses it; lab Pis; any firewal
 
 ## Prerequisites
 
-- [ ] Read the router's current NTP upstream: `ntpq -pn` on the router, or Services → Network
+- [x] Read the router's current NTP upstream: `ntpq -pn` on the router, or Services → Network
   Time → General
-- [ ] Read what the switch and the AP use for time, and whether each can be pointed at a server
-- [ ] [deevnet.net #68](https://github.com/deevnet/ansible-collection-deevnet.net/pull/68) (B) merged and installed on the Builder (`make install-dev`)
-- [ ] [deevnet.builder #86](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/86) (C) merged and installed, then [deevnet.mgmt #169](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/169) (C), whose CI needs #86
-- [ ] Runs before CHG-0122's move to the F12 (owner's decision, 2026-12-15). The router backup
+- [x] Read what the switch and the AP use for time, and whether each can be pointed at a server
+- [x] [deevnet.net #68](https://github.com/deevnet/ansible-collection-deevnet.net/pull/68) (B) merged and installed on the Builder (`make install-dev`)
+- [x] [deevnet.builder #86](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/86) (C) merged and installed, then [deevnet.mgmt #169](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/169) (C), whose CI needs #86
+- [x] Runs before CHG-0122's move to the F12 (owner's decision, 2026-12-15). The router backup
   taken at the end of this change is the one the F12 should carry
-- [ ] Router configuration backup taken (`make backup-router`)
+- [x] Router configuration backup taken (`make backup-router`)
 
 ## Procedure
 
@@ -111,17 +113,85 @@ Pis, which take option 42 from B if their software uses it; lab Pis; any firewal
 
 ## To close
 
-- [ ] A: router synced to NIST, stratum 2
-- [ ] B: every Kea subnet hands out its gateway as NTP, declared in the role
-- [ ] C: every Fedora VM and Proxmox host syncs to its gateway only
-- [ ] D: switch and AP set, or recorded as not settable
+- [x] A: router synced to NIST, stratum 2
+- [x] B: every Kea subnet hands out its gateway as NTP, declared in the role
+- [ ] C: every Fedora VM and Proxmox host syncs to its gateway only (all but `dv02hyp003p01`, `dv02hyp004p01`: unreachable)
+- [x] D: switch and AP set, or recorded as not settable
+- [x] Before and after measured: the router's accuracy no worse than on the pool
 - [ ] Backups committed
 
 ## Outcome
 
-Not yet run.
+**Run on 2026-12-16 from the Builder, the operator in the router's web interface and the
+controller.** No outage, no rollback. Collections republished on the Builder from `main` first
+(the user-level copies dated from 2026-11-27).
+
+| Step | Time (UTC) | Result |
+|---|---|---|
+| Prerequisites | 2026-12-15 – 12:47 | Upstream, switch and AP read (Summary). Router backup taken by the operator. Router baseline measured, 12:13–12:43 (below) |
+| 1 | about 12:47 | The four NIST servers entered, Pool and Prefer unchecked (each is one server, not a pool), service restarted |
+| 2 | 12:49–12:56 | ntpd unsynchronised after the restart (stratum 0, `INIT`), then synced to `time-a-g.nist.gov` at 12:52: stratum 2. Its root dispersion fell from 943 ms to 6.8 ms by 12:56. Read by querying the router over NTP from the Builder, as SSH to the router is refused for the automation key |
+| 3 | 12:56–13:00 | Plan: one change, `tenant_dev: option_data.ntp_servers: '' -> '10.20.45.1'`, nothing else |
+| 4 | 12:56–13:00 | `make dhcp`: that change, read back; `failed=0` |
+| 5 | 12:56–13:00 | `dv02nms001v01`'s lease, from `10.20.99.1`, carries `ntp_servers = 10.20.99.1` (not renewed by force: the management subnet's value did not change). No inventory host is on `tenant_dev` |
+| 6 | 12:56–13:00 | `dv02obs001v01`, then the other six management-plane VMs, then `dv00bld001p01`, `dv02bld001v01`, `dv02hyp001p01`, `dv02hyp002p02`, each re-run with no change. Every one: one source, its gateway, selected (`*`), stratum 3. `dv02hyp003p01`, `dv02hyp004p01` unreachable, not done |
+| 7 | 13:00–13:12 | Switch: `system-time ntp UTC 10.20.99.1 10.20.99.1 12`, saved; its clock reads UTC to the second. AP: site NTP enabled with `10.20.99.1` by the operator; the API reads `ntpEnable: true` |
+| 8 | by 13:13 | Router backup taken by the operator |
+
+**Departures:**
+
+- The switch rejected `UTC+00:00` ("Invalid parameter"; the CLI's caret is offset by the
+  prompt's length, so it seemed to point at the backup server). It takes plain `UTC`, and prints
+  it as `UTC+00:00` in `show system-time`. Fixed in
+  [deevnet.net #70](https://github.com/deevnet/ansible-collection-deevnet.net/pull/70) and
+  [inventory #182](https://github.com/deevnet/ansible-inventory-deevnet/pull/182), after
+  [#69](https://github.com/deevnet/ansible-collection-deevnet.net/pull/69) and
+  [#181](https://github.com/deevnet/ansible-inventory-deevnet/pull/181) added the setting. The
+  same address as main and backup server is accepted.
+- Step 2's `ntpq -pn` and `timecheck.sh` were replaced by NTP queries to the router, which show
+  the same: the reference it selected and its stratum.
+
+### Accuracy, before and after
+
+The owner asked for evidence that leaving the pool makes time no worse. From the Builder, every
+16 s for 30 minutes (before 12:13–12:43, after 13:26–13:56 UTC): an NTP query to the router, one to a NIST server (the four in turn, so NIST's
+one-query-per-4-s limit holds), and one to `time.cloudflare.com` as a second, independent
+reference. Router minus reference cancels the Builder's own clock. Margins of error are 95%
+intervals from a block bootstrap (2-minute blocks, as neighbouring samples are correlated).
+
+| Router error (ms) | Before (pool) | After (NIST) | After − before (95% interval) | |
+|---|---|---|---|---|
+| vs NIST, median | −3.91 | −2.46 | −1.45 (−1.99 to −0.71) | **better** |
+| vs NIST, spread (s.d.) | 5.47 | 5.48 | +0.01 (−1.27 to +1.43) | same |
+| vs NIST, 95% of samples within | 15.1 | 13.6 | −1.49 (−7.6 to +6.2) | same |
+| vs NIST, fastest quarter, median | −0.62 | +0.45 | −0.17 (−3.06 to +2.32) | same |
+| vs Cloudflare, median | −4.77 | −3.56 | −1.20 (−1.32 to −1.03) | **better** |
+| vs Cloudflare, spread (s.d.) | 2.00 | 2.46 | +0.46 (−0.75 to +1.33) | same |
+
+The path to NIST was alike in both runs: median round trip 48.0 and 48.7 ms. The router's stratum
+went from 3 to 2, and its own error bound (root distance) from 50 to 32 ms. Nothing measured worse.
+
+**What this does not show** is the router's absolute offset to better than about ±18 ms: the
+Builder reaches the internet over a Wi-Fi link and several hops, and an NTP offset can be wrong by
+up to half the round trip if the path is lopsided. Both runs share that path, so the comparison
+holds; the fastest quarter of samples, least delayed on that link, puts the router within about
+±3 ms of NIST.
+
+**Hosts.** Each host's clock against its own gateway, best of four NTP queries from the host:
+before, the hosts followed five different pool servers and spread over 3.04 ms (−1.04 to
++2.00 ms); after, 0.107 ms (−0.040 to +0.067 ms).
+
+**Method notes.** The router's ntpd drops a client querying more often than about once every 8 s
+on average (`KoD RATE`, then silence): two runs at 4-s rounds and one that overlapped chrony's
+restart on the Builder lost most of their samples and were rerun. Measuring from a host while its
+own chrony restarts has the same effect.
 
 ## Follow-ups
+
+- Apply `time_sync` to `dv02hyp003p01` and `dv02hyp004p01` when they are back
+  (`--tags time_sync --limit <host>` in deevnet.builder).
+- Recheck the hosts' chrony jitter (`chronyc tracking`, RMS offset) once settled: the VMs read
+  about 0.5 ms within an hour of the restart, the hypervisors 0.03 ms.
 
 - When [Stratum 1 NTP](/docs/roadmap/stratum1/) has a server on the network, the router takes it
   as its preferred source and keeps NIST as fallback; nothing downstream changes.
