@@ -10,11 +10,11 @@ weight: -123
 | **Date** | 2026-12-15 |
 | **Change type** | Configuration |
 | **Classification** | Routine. Each part changes where a clock takes its time from, not the time itself: a wrong source shows as a source going unreachable, which the checks below catch before the next part starts |
-| **Status** | **Planned.** Implementation PRs not yet written |
+| **Status** | **Planned.** To run before CHG-0122's move to the F12. PRs open: deevnet.net #68 (B), deevnet.builder #86 and deevnet.mgmt #169 (C) |
 | **Window** | About an hour, from the Builder. No outage expected |
 | **Site** | mobile |
 | **Systems** | `dv02cor002p01` (OPNsense: ntpd and Kea); the management-plane VMs; the hypervisors; `dv02acc001p01`; `dv02wap001p01` |
-| **Automation** | A: by hand in the router's web interface (ntpd has no API). B: `deevnet.net` `opnsense_dhcp`, converging `option_data.ntp_servers` on every subnet. C: a chrony configuration applied to the Fedora VMs and the Proxmox hosts (PR to come). D: by hand on the switch and in the controller |
+| **Automation** | A: by hand in the router's web interface (ntpd has no API). B: `deevnet.net` `opnsense_dhcp`, converging `option_data.ntp_servers` on every subnet. C: `deevnet.builder` `time_sync` role, applied by deevnet.builder's `site.yml` (the Builders, the hypervisors) and deevnet.mgmt's (the management-plane VMs), tag `time_sync`. D: by hand on the switch and in the controller |
 | **Risk** | Low. Every zone already has a pass rule to its own gateway on UDP 123 (the firewall role's gateway service rules), so no firewall change is needed. The router becomes the single time source for the site until [Stratum 1 NTP](/docs/roadmap/stratum1/) lands; a clock that loses it drifts slowly rather than failing |
 | **Related changes** | [CHG-0122](/docs/changes/2026/0122-core-router-f12/) (the router hardware move; see Prerequisites) |
 | **Related incidents** | None |
@@ -39,8 +39,10 @@ What was found on 2026-12-15, read-only from the Builder:
 | `dv02hyp003p01`, `dv02hyp004p01` | Not reachable at the time; expected to match the other two |
 | Router upstream, switch, AP | Not yet read (Prerequisites) |
 
-So Kea's NTP option is set on management already, but nothing in inventory declares it, and most
-hosts never use it: they have static addresses, or they sync to public pools alongside it.
+So Kea's NTP option is set already, but nothing in inventory declares it, and most hosts never
+use it: they have static addresses, or they sync to public pools alongside it. A dry run of the
+DHCP role with B (`playbooks/dhcp.yml --check`) found the option set on five of the six subnets;
+`tenant_dev` is the only one it changes, from empty to `10.20.45.1`.
 
 ## Scope
 
@@ -66,9 +68,9 @@ Pis, which take option 42 from B if their software uses it; lab Pis; any firewal
 - [ ] Read the router's current NTP upstream: `ntpq -pn` on the router, or Services → Network
   Time → General
 - [ ] Read what the switch and the AP use for time, and whether each can be pointed at a server
-- [ ] deevnet.net PR for B merged and installed on the Builder (`make install-dev`)
-- [ ] PR for C merged and installed (collection to be decided when it is written)
-- [ ] Not inside CHG-0122's window. If the move to the F12 is still to come, the router backup
+- [ ] [deevnet.net #68](https://github.com/deevnet/ansible-collection-deevnet.net/pull/68) (B) merged and installed on the Builder (`make install-dev`)
+- [ ] [deevnet.builder #86](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/86) (C) merged and installed, then [deevnet.mgmt #169](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/169) (C), whose CI needs #86
+- [ ] Runs before CHG-0122's move to the F12 (owner's decision, 2026-12-15). The router backup
   taken at the end of this change is the one the F12 should carry
 - [ ] Router configuration backup taken (`make backup-router`)
 
@@ -87,8 +89,11 @@ Pis, which take option 42 from B if their software uses it; lab Pis; any firewal
 5. **Check B.** On `dv02nms001v01`, renew the lease: `ntp_servers` in the lease is still
    `10.20.99.1`. A subnet that changed in step 3 is checked the same way from a host on it where
    one exists.
-6. **C — apply** to one VM first (`dv02obs001v01`), then the rest of the management plane, then
-   the hypervisors, one at a time. On each: `chronyc -n sources` shows only its gateway, selected
+6. **C — apply** to one VM first, then the rest of the management plane, then the Builders and
+   the hypervisors, one at a time: in deevnet.mgmt, `ansible-playbook playbooks/site.yml --tags
+   time_sync --limit dv02obs001v01`, then the other VMs; in deevnet.builder, the same with
+   `--limit` each Builder and each hypervisor. The role waits for chrony to sync and fails if
+   any other source is left. On each: `chronyc -n sources` shows only its gateway, selected
    (`*`), reach climbing; `chronyc tracking` shows the offset settling under a millisecond.
 7. **D.** Point the switch and the AP at their gateway where they allow it; check each shows the
    correct time.
