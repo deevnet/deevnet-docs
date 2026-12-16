@@ -6,16 +6,18 @@ aliases:
   - /projects/stratum1/
   - /docs/roadmap/site-work/mobile/stratum1/plan/
 weight: 16
-tasks_completed: 0
+tasks_completed: 1
 tasks_in_progress: 0
-tasks_planned: 14
+tasks_planned: 13
 ---
 
 # Stratum 1 NTP: Project Plan
 
-Raspberry Pi Zero-based Stratum 1 NTP server with GPS time source.
+Stratum 1 NTP server for the home site: a wired single-board computer with a GPS pulse-per-second
+time source, preferred by the home core router.
 
-Part of `deevnet-image-factory`.
+A Raspberry Pi is built by `deevnet-image-factory`; another board gets its vendor's image and the
+same configuration by Ansible.
 
 **Roadmap item:** [Stratum 1 NTP](/docs/roadmap/stratum1/)
 
@@ -27,17 +29,21 @@ Part of `deevnet-image-factory`.
 
 ## Project Vision & Scope
 
-Deploy a local Stratum 1 NTP server using GPS as the time source, providing accurate time synchronization for all substrate hosts independent of internet connectivity.
+Deploy a local Stratum 1 NTP server using GPS as the time source, so the home site keeps accurate time independent of internet connectivity.
 
 **In Scope**
-- GPS-disciplined NTP server on Pi Zero
-- Serve time to substrate hosts
+- GPS-disciplined NTP server on a single-board computer with wired Ethernet (not Wi-Fi: its jitter would waste the GPS pulse)
+- The home core router prefers it and keeps NIST as fallback; home hosts get their time from the router
 - Air-gap capable (no internet required)
-- Baked image via deevnet-image-factory
+- A Raspberry Pi as a baked image via deevnet-image-factory; another board by Ansible on its vendor image
 
 **Out of Scope**
 - Public NTP service
 - Redundant time sources
+- The mobile site (later, perhaps, a second source over the site link)
+- GPS wired into the home core router: the ODYSSEY has no serial port with the DCD line PPS needs, short of a PCIe card in its M.2 slot (considered 2026-12-16)
+
+**Targets (proposed, for the requirements task):** the server's clock within a few µs of UTC (chrony PPS standard deviation ≤ about 5 µs); the home core router within about 100 µs of it, 95% within 250 µs; when the GPS signal is lost, the router falls back to NIST and returns by itself.
 
 ---
 
@@ -51,17 +57,17 @@ Deploy a local Stratum 1 NTP server using GPS as the time source, providing accu
 
 ## Hardware ⏳
 
-- ⏳ Pi Zero W/2W selection {{< added "2026-01-22" >}}
-- ⏳ GPS HAT/module selection {{< added "2026-01-22" >}}
+- ⏳ Board selection: wired Ethernet, GPIO for the pulse (candidates: Raspberry Pi 4 or 3B+, Orange Pi Zero 3, Radxa Zero 3E) {{< added "2026-01-22" >}}
+- ✅ GPS module: Adafruit Ultimate GPS breakout with an external antenna, already owned (UART and a separate PPS pin, 3.3 V; CR1220 cell for fast restarts) {{< added "2026-01-22" >}}
 - ⏳ Hardware acquisition {{< added "2026-01-22" >}}
 
 ---
 
 ## Image Build ⏳
 
-- ⏳ Base Pi Zero image {{< added "2026-01-22" >}}
+- ⏳ Base image for the chosen board {{< added "2026-01-22" >}}
 - ⏳ GPS daemon (gpsd) configuration {{< added "2026-01-22" >}}
-- ⏳ NTP/Chrony configuration for Stratum 1 {{< added "2026-01-22" >}}
+- ⏳ chrony configuration for Stratum 1: the GPS pulse as the reference, the GPS messages to number the seconds, NIST as a cross-check only {{< added "2026-01-22" >}}
 - ⏳ Telemetry and alerting configuration {{< added "2026-01-22" >}}
 - ⏳ Test scripts for time accuracy validation {{< added "2026-01-22" >}}
 
@@ -69,6 +75,6 @@ Deploy a local Stratum 1 NTP server using GPS as the time source, providing accu
 
 ## Deployment ⏳
 
-- ⏳ Network position and VLAN assignment {{< added "2026-01-22" >}}
-- ⏳ Client configuration to use Stratum 1 {{< added "2026-01-22" >}}
+- ⏳ Network position at the home site, with a fixed address {{< added "2026-01-22" >}}
+- ⏳ Home core router prefers it, NIST kept as fallback (a change record at the home site) {{< added "2026-01-22" >}}
 - ⏳ Build documentation {{< added "2026-01-04" >}}
