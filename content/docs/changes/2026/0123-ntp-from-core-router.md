@@ -118,7 +118,7 @@ Pis, which take option 42 from B if their software uses it; lab Pis; any firewal
 - [ ] C: every Fedora VM and Proxmox host syncs to its gateway only (all but `dv02hyp003p01`, `dv02hyp004p01`: unreachable)
 - [x] D: switch and AP set, or recorded as not settable
 - [x] Before and after measured: the router's accuracy no worse than on the pool
-- [ ] Backups committed
+- [ ] Backups committed ([inventory #183](https://github.com/deevnet/ansible-inventory-deevnet/pull/183), to merge)
 
 ## Outcome
 
@@ -136,7 +136,7 @@ controller.** No outage, no rollback. Collections republished on the Builder fro
 | 5 | 12:56–13:00 | `dv02nms001v01`'s lease, from `10.20.99.1`, carries `ntp_servers = 10.20.99.1` (not renewed by force: the management subnet's value did not change). No inventory host is on `tenant_dev` |
 | 6 | 12:56–13:00 | `dv02obs001v01`, then the other six management-plane VMs, then `dv00bld001p01`, `dv02bld001v01`, `dv02hyp001p01`, `dv02hyp002p02`, each re-run with no change. Every one: one source, its gateway, selected (`*`), stratum 3. `dv02hyp003p01`, `dv02hyp004p01` unreachable, not done |
 | 7 | 13:00–13:12 | Switch: `system-time ntp UTC 10.20.99.1 10.20.99.1 12`, saved; its clock reads UTC to the second. AP: site NTP enabled with `10.20.99.1` by the operator; the API reads `ntpEnable: true` |
-| 8 | by 13:13 | Router backup taken by the operator |
+| 8 | by 13:13 | Router backup taken and sealed by the operator; committed in [inventory #183](https://github.com/deevnet/ansible-inventory-deevnet/pull/183) |
 
 **Departures:**
 
