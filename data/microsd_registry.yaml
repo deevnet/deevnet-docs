@@ -110,11 +110,13 @@ cards:
     manufacturer: Lexar
     spec: SDHC, UHS-I U1, V10, A1
     capacity: 32 GB
-    contents: Blank (FAT32)
-    stored: SC01.2
-    status: available
-    updated: "2026-12-07"
-    notes: New; never used
+    contents: "The factory's `pi-ntp` image (Raspberry Pi OS Bookworm), built 2026-12-16: chrony disciplined by the GPS's pulse-per-second, with gpsd and NIST as fallback"
+    purpose: "GPS time server, phase 1 of the [Stratum 1](/docs/roadmap/stratum1/plan/) item"
+    device: "`dv02rpi004p01` (Pi 4, the mobile Pi lab), borrowed for phase 1"
+    use: lab
+    status: deployed
+    updated: "2026-12-17"
+    notes: "Flashed 2026-12-17 and read back against the image (sha256 match). Was new and never used. The lab Pi's own card is kept aside while this one is in it"
   - id: "08"
     manufacturer: SanDisk Ultra PLUS
     spec: SDXC, UHS-I U1, V10, A1
