@@ -8,8 +8,8 @@ assessments:
     review: /docs/architecture/reviews/2026-12-csf-baseline/
     functions:
       - { id: GV, name: Govern,   achieved: 7,  largely: 8,  partially: 14, not: 1 }
-      - { id: ID, name: Identify, achieved: 10, largely: 5,  partially: 6,  not: 0 }
+      - { id: ID, name: Identify, achieved: 11, largely: 4,  partially: 6,  not: 0 }
       - { id: PR, name: Protect,  achieved: 3,  largely: 10, partially: 9,  not: 0 }
       - { id: DE, name: Detect,   achieved: 1,  largely: 0,  partially: 6,  not: 4 }
       - { id: RS, name: Respond,  achieved: 3,  largely: 3,  partially: 7,  not: 0 }
-      - { id: RC, name: Recover,  achieved: 2,  largely: 3,  partially: 3,  not: 0 }
+      - { id: RC, name: Recover,  achieved: 3,  largely: 2,  partially: 3,  not: 0 }
