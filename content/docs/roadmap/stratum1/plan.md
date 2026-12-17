@@ -49,7 +49,7 @@ Deploy a local Stratum 1 NTP server using GPS as the time source, so the home si
 
 **Targets (proposed, for the requirements task):** the server's clock within a few µs of UTC (chrony PPS standard deviation ≤ about 5 µs); the home core router within about 100 µs of it, 95% within 250 µs; when the GPS signal is lost, the router falls back to NIST and returns by itself.
 
-![The GPS stratum 1 against time over the internet, measured 2026-12-17: steady to about 0.3 µs, within 10 µs of UTC worst case; the mobile core router 1.55 ms off, about 155 times further](/docs/roadmap/stratum1/stratum1-perspective.svg)
+![The GPS stratum 1 against time over the internet, measured 2026-12-17: steady to about 0.3 µs, within 10 µs of UTC worst case; the mobile core router 1.06 ms off over two hours, about 100 times further](/docs/roadmap/stratum1/stratum1-perspective.svg)
 
 **Phase 1 result (2026-12-17):** running on `dv02rpi004p01` (`stratum1.mobile.deevnet.net`, also
 `ntp1`), on MicroSD card 07 with the factory's `pi-ntp` image. It locked to the GPS pulse at
@@ -68,10 +68,15 @@ stratum 1 within minutes of the first fix.
   alone is about a millisecond from UTC, no better than time over the internet; it is used only to
   number the seconds.
 - **Against time over the internet:** the mobile core router, on NIST since
-  [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/), reads about **1.55 ms** from this
-  server (one LAN hop, uncertain by at most ±0.2 ms): the server is at least 150 times closer to
-  UTC, and most likely several hundred. NIST's servers seen from the mobile lab read 2–5 ms off, the
+  [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/), measured from the Pi over one LAN hop
+  every 16 s for two hours (17:56–19:56 UTC, 343 usable rounds): **1.06 ms** from GPS time
+  (median; 95% confidence interval 0.86–1.67 ms), wandering between 0.37 and 1.92 ms as it follows
+  NIST through the internet. Against the stratum 1's 10 µs worst case that is **about 100 times**
+  further from UTC (58 to 184 times over the two hours), and most likely several hundred. NIST's
+  servers seen from the lab read 2–5 ms off over the same two hours (each server's median), the
   internet path's asymmetry.
+- **NMEA offset:** each second's NMEA time arrives 0.20–0.24 s after the second (median 0.223 s
+  over the two hours); chrony's `offset` for the NMEA source is set to that.
 - **Antenna:** in a north-facing window it heard only 3 satellites (from mid-northern latitudes the
   GPS satellites never pass high in the northern sky); laid flat by the window, facing up, it saw 8
   and had a 3D fix in about a minute.
