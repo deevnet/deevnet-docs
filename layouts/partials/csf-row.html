@@ -1,0 +1,23 @@
+{{- /* One CSF function's gauge row, for the csf-gauge shortcode. */ -}}
+  {{- $t := add .achieved (add .largely (add .partially .not)) -}}
+  {{- $s := div (float (add (mul 3 .achieved) (add (mul 2 .largely) .partially))) (float $t) -}}
+  {{- $rag := cond (ge $s 2.0) "green" (cond (ge $s 1.0) "amber" "red") -}}
+  <div class="csf-row{{ if .total }} csf-row-total{{ end }}">
+    <div class="csf-row-head">
+      <span class="csf-row-name">{{ .name }}{{ with .id }} <span class="csf-row-id">{{ . }}</span>{{ end }}</span>
+      <span class="csf-score csf-{{ $rag }}" title="Average score, 0 to 3">{{ printf "%.2f" $s }}</span>
+    </div>
+    <div class="csf-bar">
+      {{- range slice (slice "achieved" .achieved "Achieved") (slice "largely" .largely "Largely achieved") (slice "partially" .partially "Partially achieved") (slice "not" .not "Not achieved") -}}
+        {{- $n := index . 1 -}}
+        {{- if gt $n 0 -}}<div class="csf-seg-{{ index . 0 }}" style="width: {{ mul (div (float $n) (float $t)) 100 }}%;" title="{{ $n }} {{ index . 2 }}"></div>{{- end -}}
+      {{- end -}}
+    </div>
+    <div class="csf-legend">
+      <span class="csf-l-achieved">{{ .achieved }} achieved</span> ·
+      <span class="csf-l-largely">{{ .largely }} largely</span> ·
+      <span class="csf-l-partially">{{ .partially }} partially</span> ·
+      <span class="csf-l-not">{{ .not }} not achieved</span>
+      ({{ $t }} outcomes)
+    </div>
+  </div>

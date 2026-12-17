@@ -1,0 +1,17 @@
+{{- /*
+  One red/amber/green gauge per CSF function, from data/csf_profile.yaml.
+  {{< csf-gauge assessment="2026-12" >}}; without it, the newest assessment.
+  The bar shows the outcomes by status; the score (0–3) is red below 1, amber below 2, green from 2.
+*/ -}}
+{{- $want := .Get "assessment" -}}
+{{- $a := index site.Data.csf_profile.assessments 0 -}}
+{{- with $want -}}{{- range site.Data.csf_profile.assessments -}}{{- if eq .id $want -}}{{- $a = . -}}{{- end -}}{{- end -}}{{- end -}}
+{{- $T := dict "a" 0 "l" 0 "p" 0 "n" 0 -}}
+<div class="csf-gauge">
+{{- range $a.functions -}}
+  {{- $T = dict "a" (add $T.a .achieved) "l" (add $T.l .largely) "p" (add $T.p .partially) "n" (add $T.n .not) -}}
+  {{- partial "csf-row.html" . -}}
+{{- end -}}
+{{- partial "csf-row.html" (dict "name" "All functions" "achieved" $T.a "largely" $T.l "partially" $T.p "not" $T.n "total" true) -}}
+<div class="csf-asof">Scored {{ $a.date }}</div>
+</div>
