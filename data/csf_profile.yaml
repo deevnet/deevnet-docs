@@ -1,0 +1,15 @@
+# NIST CSF 2.0 Organizational Profile scores, one entry per assessment, newest first.
+# Counts are of in-scope subcategory outcomes by status; the csf-gauge shortcode
+# draws each function's bar and its score (Achieved 3, Largely 2, Partially 1, Not 0).
+# The outcome-by-outcome detail is the review's workbook.
+assessments:
+  - id: "2026-12"
+    date: 2026-12-17
+    review: /docs/architecture/reviews/2026-12-csf-baseline/
+    functions:
+      - { id: GV, name: Govern,   achieved: 7,  largely: 8,  partially: 14, not: 1 }
+      - { id: ID, name: Identify, achieved: 10, largely: 5,  partially: 6,  not: 0 }
+      - { id: PR, name: Protect,  achieved: 3,  largely: 10, partially: 9,  not: 0 }
+      - { id: DE, name: Detect,   achieved: 1,  largely: 0,  partially: 6,  not: 4 }
+      - { id: RS, name: Respond,  achieved: 3,  largely: 3,  partially: 7,  not: 0 }
+      - { id: RC, name: Recover,  achieved: 2,  largely: 3,  partially: 3,  not: 0 }
