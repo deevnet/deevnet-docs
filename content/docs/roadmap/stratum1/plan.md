@@ -49,6 +49,8 @@ Deploy a local Stratum 1 NTP server using GPS as the time source, so the home si
 
 **Targets (proposed, for the requirements task):** the server's clock within a few µs of UTC (chrony PPS standard deviation ≤ about 5 µs); the home core router within about 100 µs of it, 95% within 250 µs; when the GPS signal is lost, the router falls back to NIST and returns by itself.
 
+![The GPS stratum 1 against time over the internet, measured 2026-12-17: steady to about 0.3 µs, within 10 µs of UTC worst case; the mobile core router 1.55 ms off, about 155 times further](/docs/roadmap/stratum1/stratum1-perspective.svg)
+
 **Phase 1 result (2026-12-17):** running on `dv02rpi004p01` (`stratum1.mobile.deevnet.net`, also
 `ntp1`), on MicroSD card 07 with the factory's `pi-ntp` image. It locked to the GPS pulse at
 stratum 1 within minutes of the first fix.
