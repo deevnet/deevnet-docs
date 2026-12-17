@@ -49,6 +49,31 @@ Deploy a local Stratum 1 NTP server using GPS as the time source, so the home si
 
 **Targets (proposed, for the requirements task):** the server's clock within a few µs of UTC (chrony PPS standard deviation ≤ about 5 µs); the home core router within about 100 µs of it, 95% within 250 µs; when the GPS signal is lost, the router falls back to NIST and returns by itself.
 
+**Phase 1 result (2026-12-17):** running on `dv02rpi004p01` (`stratum1.mobile.deevnet.net`, also
+`ntp1`), on MicroSD card 07 with the factory's `pi-ntp` image. It locked to the GPS pulse at
+stratum 1 within minutes of the first fix.
+
+- **Accuracy:** worst case within **10 µs (10 millionths of a second) of UTC**, and most likely a
+  few µs; steady to a few hundred nanoseconds (chrony's PPS standard deviation 100–330 ns, against a
+  target of 5 µs).
+- **What the 10 µs covers:** chrony can see only the scatter of the pulse as the Pi timestamps it,
+  not delays that shift every pulse by the same amount: the GPS module's own pulse (about 10 ns),
+  the antenna lead (about 5 ns a metre) and, by far the largest, the Pi's GPIO interrupt (a few µs,
+  unmeasured). Doing better than about 1 µs needs hardware timestamping, which a GPIO pin does not
+  have.
+- **The pulse is what makes it:** without the PPS wire the Pi has only the GPS's NMEA messages,
+  which arrive about 0.2 s after the second they name and jitter by about 1.7 ms (measured). NMEA
+  alone is about a millisecond from UTC, no better than time over the internet; it is used only to
+  number the seconds.
+- **Against time over the internet:** the mobile core router, on NIST since
+  [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/), reads about **1.55 ms** from this
+  server (one LAN hop, uncertain by at most ±0.2 ms): the server is at least 150 times closer to
+  UTC, and most likely several hundred. NIST's servers seen from the mobile lab read 2–5 ms off, the
+  internet path's asymmetry.
+- **Antenna:** in a north-facing window it heard only 3 satellites (from mid-northern latitudes the
+  GPS satellites never pass high in the northern sky); laid flat by the window, facing up, it saw 8
+  and had a 3D fix in about a minute.
+
 ---
 
 ## Requirements ⏳
