@@ -27,6 +27,9 @@ waypoints:
     added: "2026-12-18"
     milestone: true
     status: planned
+  - title: "Mobile core router taking its time from the lab GPS time server, NIST as fallback"
+    added: "2026-12-18"
+    status: planned
   - title: "Wired single-board computer chosen and bought for the GPS time server"
     added: "2026-11-01"
     status: planned
@@ -53,9 +56,10 @@ The work is cut in versions. **v1** proves the appliance in the mobile lab. **v2
 a lasting board, and the home core router prefers it. **v3** adds settings behind a login,
 measurement of other clocks against GPS time, and history pushed to the site's metrics store.
 
-Out of scope for now: the mobile site, which keeps NIST (see
-[CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/)); its router may later add this server
-over the site link as a second source.
+The mobile core router, on NIST since [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/),
+takes the lab server as its preferred source while the server is in the lab
+([CHG-0124](/docs/changes/2026/0124-router-prefers-gps-time-server/), the owner's choice on
+2026-12-18), keeping NIST as fallback. It is beside v1, not part of its definition of done.
 
 {{< overall-progress >}}
 

@@ -10,7 +10,7 @@ weight: -123
 | **Date** | 2026-12-15 |
 | **Change type** | Configuration |
 | **Classification** | Routine. Each part changes where a clock takes its time from, not the time itself: a wrong source shows as a source going unreachable, which the checks below catch before the next part starts |
-| **Status** | **In Progress, run 2026-12-16.** A–D done on every reachable system; the router is on NIST at stratum 2 and measured no worse than on the pool, better on its median offset. Left: `dv02hyp003p01` and `dv02hyp004p01` (unreachable), committing the backups |
+| **Status** | **Complete, 2026-12-18.** Run 2026-12-16: A–D done on every reachable system; the router is on NIST at stratum 2 and measured no worse than on the pool, better on its median offset. `dv02hyp003p01` and `dv02hyp004p01` descoped by the owner on 2026-12-18 |
 | **Window** | About an hour, from the Builder. No outage expected |
 | **Site** | mobile |
 | **Systems** | `dv02cor002p01` (OPNsense: ntpd and Kea); the management-plane VMs; the hypervisors; `dv02acc001p01`; `dv02wap001p01` |
@@ -115,10 +115,10 @@ Pis, which take option 42 from B if their software uses it; lab Pis; any firewal
 
 - [x] A: router synced to NIST, stratum 2
 - [x] B: every Kea subnet hands out its gateway as NTP, declared in the role
-- [ ] C: every Fedora VM and Proxmox host syncs to its gateway only (all but `dv02hyp003p01`, `dv02hyp004p01`: unreachable)
+- [x] C: every Fedora VM and Proxmox host syncs to its gateway only (`dv02hyp003p01`, `dv02hyp004p01` descoped, 2026-12-18)
 - [x] D: switch and AP set, or recorded as not settable
 - [x] Before and after measured: the router's accuracy no worse than on the pool
-- [ ] Backups committed ([inventory #183](https://github.com/deevnet/ansible-inventory-deevnet/pull/183), to merge)
+- [x] Backups committed ([inventory #183](https://github.com/deevnet/ansible-inventory-deevnet/pull/183), merged 2026-12-16)
 
 ## Outcome
 
@@ -186,12 +186,32 @@ on average (`KoD RATE`, then silence): two runs at 4-s rounds and one that overl
 restart on the Builder lost most of their samples and were rerun. Measuring from a host while its
 own chrony restarts has the same effect.
 
+### Closing, 2026-12-18
+
+**The two unreachable hypervisors were descoped, and the hosts' jitter has settled.** The owner
+descoped `dv02hyp003p01` and `dv02hyp004p01`: they are likely to serve the home site, which is not
+decided yet, and whoever brings them back applies `time_sync` then (`--tags time_sync --limit
+<host>` in deevnet.builder). The jitter recheck, read with `chronyc -n tracking` on each host at
+about 14:00 UTC, found every host at stratum 3 on its own gateway:
+
+| Host | Gateway | RMS offset (ms) |
+|---|---|---|
+| `dv02bld001v01` | 10.20.99.1 | 0.046 |
+| `dv02col001v01` | 10.20.99.1 | 0.025 |
+| `dv02nms001v01` | 10.20.99.1 | 0.045 |
+| `dv02hyp001p01` | 10.20.99.1 | 0.044 |
+| `dv02hyp002p02` | 10.20.50.1 | 0.040 |
+| `dv02idn001v01` | 10.20.25.1 | 0.057 |
+| `dv02obj001v01` | 10.20.25.1 | 0.034 |
+| `dv02obs001v01` | 10.20.25.1 | 0.034 |
+| `dv02prv001v01` | 10.20.25.1 | 0.053 |
+| `dv02msg001v01` | 10.20.35.1 | 0.018 |
+
+The VMs settled from about 0.5 ms within an hour of the run to 0.02–0.06 ms.
+
 ## Follow-ups
 
-- Apply `time_sync` to `dv02hyp003p01` and `dv02hyp004p01` when they are back
-  (`--tags time_sync --limit <host>` in deevnet.builder).
-- Recheck the hosts' chrony jitter (`chronyc tracking`, RMS offset) once settled: the VMs read
-  about 0.5 ms within an hour of the restart, the hypervisors 0.03 ms.
-
-- When [Stratum 1 NTP](/docs/roadmap/stratum1/) has a server on the network, the router takes it
-  as its preferred source and keeps NIST as fallback; nothing downstream changes.
+- `dv02hyp003p01` and `dv02hyp004p01`: apply `time_sync` if they come back into service at this
+  site; descoped here.
+- The router's preferred source becomes the lab's GPS time server, NIST kept as fallback:
+  [CHG-0124](/docs/changes/2026/0124-router-prefers-gps-time-server/).

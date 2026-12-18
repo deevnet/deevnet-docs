@@ -8,7 +8,7 @@ aliases:
 weight: 16
 tasks_completed: 25
 tasks_in_progress: 1
-tasks_planned: 0
+tasks_planned: 1
 ---
 
 # NTP Appliance: Project Plan
@@ -113,6 +113,10 @@ The soak measures the whole card from the kernel's counters, not only the consol
 **Not in v1:** the move home and the lasting board (v2); settings, a login, measuring other clocks
 and pushing to the metrics store (v3); alerts (Later).
 
+**Beside v1 (owner, 2026-12-18):** the mobile core router prefers the lab server, NIST kept as
+fallback ([CHG-0124](/docs/changes/2026/0124-router-prefers-gps-time-server/)). It is not a
+definition-of-done point, and v1 closes without it.
+
 ### v2, at home (next)
 
 The appliance moves to the home site on a lasting board, and the home core router prefers it, NIST
@@ -124,6 +128,7 @@ lab. Its definition of done is written when it becomes current. Work already lis
 - Hardware acquisition {{< added "2026-01-22" >}}
 - Network position at the home site, with a fixed address {{< added "2026-01-22" >}}
 - Home core router prefers it, NIST kept as fallback (a change record at the home site) {{< added "2026-01-22" >}}
+- The mobile core router stops preferring it when it leaves the lab: back to NIST alone, or to a second appliance (a change record at the mobile site) {{< added "2026-12-18" >}}
 
 ### v3, more from the console
 
@@ -194,3 +199,9 @@ In the new `deevnet-ntp-appliance` repository.
 - 🔄 One-week soak in the lab: PPS unplug and recovery, 30-day pruning with an aged test row (passed 2026-12-18), card writes measured. The soak and the unplug test wait until the lab is set up at home: the mobile site moves too often for a week's uninterrupted run (owner, 2026-12-18) {{< added "2026-12-18" >}}
 - ✅ Build documentation: the factory's `pi-ntp` page updated for the console, and the repository's README {{< added "2026-01-22" >}}
 - ✅ A Deevnet Software page for `deevnet-ntp-appliance`, and its row in the Software Catalog {{< added "2026-12-18" >}}
+
+---
+
+## Beside v1: Mobile Core Router ⏳
+
+- ⏳ The mobile core router prefers the lab server, NIST kept as fallback, measured before and after ([CHG-0124](/docs/changes/2026/0124-router-prefers-gps-time-server/)) {{< added "2026-12-18" >}}
