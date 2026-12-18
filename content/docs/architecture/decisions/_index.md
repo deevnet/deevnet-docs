@@ -366,6 +366,11 @@ Grouped by topic, newest first within each. Numbers are assigned in the order re
 
 ### [Substrate](substrate/)
 
+- [ADR-0059: The NTP Appliance Reports on Itself](/docs/architecture/decisions/substrate/0059-ntp-appliance-reports-on-itself/) —
+  *Accepted (2026-12-18).* The GPS time server keeps 30 days of its own history in SQLite and serves a
+  read-only HTTPS console and `/api/v1` on the LAN, from one Go program that can read chrony and gpsd
+  but not change them. Its certificate is a site certificate laid down by `certs.yml`, with no
+  fallback. Releases are fetched by the build server and installed by the image or an mgmt role.
 - [ADR-0056: Hardware Discovery's Drive IDs and Data](/docs/architecture/decisions/substrate/0056-hardware-discovery-drive-ids/) —
   *Accepted (2026-12-06); built by CHG-0114.* Discovery names each drive by a keyed hash of its model
   and serial number, one key for every site, kept in the vault, so a drive is recognised when it
