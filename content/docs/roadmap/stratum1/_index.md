@@ -21,7 +21,8 @@ waypoints:
     date: "2026-12-18"
   - title: "NTP appliance console live over HTTPS with a site certificate on the lab time server"
     added: "2026-12-18"
-    status: planned
+    status: done
+    date: "2026-12-18"
   - title: "NTP Appliance v1 done: the GPS time server shows on its own console how good its time is, proven by a week's soak in the lab"
     added: "2026-12-18"
     milestone: true

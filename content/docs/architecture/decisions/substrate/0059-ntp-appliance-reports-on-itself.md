@@ -7,7 +7,7 @@ weight: -59
 
 |  |  |
 |--|--|
-| **Status** | Accepted (2026-12-18): the owner chose each part while shaping the [NTP Appliance proposal](/docs/architecture/proposals/ntp-appliance/) and planning its v1. Corrected the same day, while building v1: §3 and §6 (see Corrections) |
+| **Status** | Accepted (2026-12-18): the owner chose each part while shaping the [NTP Appliance proposal](/docs/architecture/proposals/ntp-appliance/) and planning its v1. Corrected the same day, while building v1: §3, §6 and the card's writes (see Corrections) |
 | **Date** | 2026-12-18 |
 | **Scope** | How the GPS time server shows its state and history: where the console and its history live, what the program is built with, how it reads the time service, how it is secured, and how it is installed and updated. Not the time service itself (chrony and gpsd, configured by the `pi-ntp` image), and not substrate metrics in general, which stay with the [Observability](/docs/roadmap/infrastructure/substrate/observability/) roadmap item |
 | **Related** | [NTP Appliance](/docs/roadmap/stratum1/) roadmap, [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/) (metrics for tenants only), [ADR-0030](/docs/architecture/decisions/substrate/0030-site-certificate-hierarchy/) (site certificates laid down by the build), [ADR-0031](/docs/architecture/decisions/substrate/0031-deevnet-pki/) §4 (the substrate never depends on OpenBao for a certificate), [ADR-0052](/docs/architecture/decisions/substrate/0052-ansible-configures-the-substrate/) (Ansible configures the substrate) |
@@ -132,8 +132,9 @@ roadmap's Later list.
   no internet still gets a working console. The same card works in the mobile lab and at home.
 - **History is 30 days.** Longer trends and comparisons across hosts wait for the push to the
   metrics store in v3, or for longer history on the card (Later).
-- **Writes to the card stay small.** About 43,000 rows in 30 days, a few MB, written in batches. The
-  v1 soak measures this rather than assuming it.
+- **Writes to the card stay well inside its endurance.** About 43,000 rows in 30 days, written in
+  batches. Each batch writes whole SQLite pages, so the card sees about 140 MB a month, not the few
+  MB the rows hold (measured 2026-12-18; the v1 soak checks it over a week).
 - **The console cannot harm the time service.** It cannot change chrony, and it changes only its
   own state directory.
 - **A new appliance shows nothing until its certificate is installed.** Flashing a card is not the
@@ -150,7 +151,7 @@ roadmap's Later list.
 
 ## Corrections
 
-**Corrected 2026-12-18, while building v1, the day the record was accepted.** Two facts were wrong
+**Corrected 2026-12-18, while building v1, the day the record was accepted.** Three things were wrong
 when the owner chose, and the choices stand on the corrected facts:
 
 - **§6 named OpenBao as the certificate's issuer.** Under ADR-0031 §4, every substrate certificate
@@ -161,3 +162,6 @@ when the owner chose, and the choices stand on the corrected facts:
   refuses both ("501 Not authorised"); only the Unix socket answers them, and the socket takes
   control commands too. The owner chose a fixed root timer that writes the two answers to files,
   keeping the console unable to change chrony.
+- **The consequences put the card's writes at a few MB a month.** One batch measured 16 KB, about
+  140 MB a month, because each commit writes whole pages. The owner kept the 5-minute batches and
+  set v1's target at under 500 MB a month.
