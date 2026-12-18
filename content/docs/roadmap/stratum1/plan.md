@@ -191,6 +191,6 @@ In the new `deevnet-ntp-appliance` repository.
 
 ## v1: Proof and Documentation 🔄
 
-- 🔄 One-week soak in the lab, from 2026-12-18: PPS unplug and recovery, 30-day pruning with an aged test row (passed 2026-12-18), card writes measured {{< added "2026-12-18" >}}
+- 🔄 One-week soak in the lab: PPS unplug and recovery, 30-day pruning with an aged test row (passed 2026-12-18), card writes measured. The soak and the unplug test wait until the lab is set up at home: the mobile site moves too often for a week's uninterrupted run (owner, 2026-12-18) {{< added "2026-12-18" >}}
 - ✅ Build documentation: the factory's `pi-ntp` page updated for the console, and the repository's README {{< added "2026-01-22" >}}
 - ✅ A Deevnet Software page for `deevnet-ntp-appliance`, and its row in the Software Catalog {{< added "2026-12-18" >}}
