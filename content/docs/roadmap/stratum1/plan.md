@@ -6,9 +6,9 @@ aliases:
   - /projects/stratum1/
   - /docs/roadmap/site-work/mobile/stratum1/plan/
 weight: 16
-tasks_completed: 10
+tasks_completed: 13
 tasks_in_progress: 0
-tasks_planned: 16
+tasks_planned: 13
 ---
 
 # NTP Appliance: Project Plan
@@ -152,11 +152,11 @@ did by hand; history is also pushed to the site's metrics store once substrate m
 
 ---
 
-## v1: Decisions ⏳
+## v1: Decisions ✅
 
-- ⏳ ADR: the NTP appliance keeps its own history and serves its own console (Go and SQLite on the card, HTTPS only with a site certificate, releases fetched by the build server, installed by the image and an mgmt role) {{< added "2026-12-18" >}}
-- ⏳ Decide how the service runs safely: its user, its access to chrony's command socket, and serving port 443 without root {{< added "2026-12-18" >}}
-- ⏳ Decide whether the page's JSON endpoints are a stable API from v1, ready for v3's metrics push and clock comparison {{< added "2026-12-18" >}}
+- ✅ ADR: the NTP appliance keeps its own history and serves its own console (Go and SQLite on the card, HTTPS only with a site certificate, releases fetched by the build server, installed by the image and an mgmt role): [ADR-0059](/docs/architecture/decisions/substrate/0059-ntp-appliance-reports-on-itself/) {{< added "2026-12-18" >}}
+- ✅ Decide how the service runs safely: its own user, chrony's localhost command port (monitoring only), `CAP_NET_BIND_SERVICE` for port 443, systemd sandboxing (ADR-0059 §3–4) {{< added "2026-12-18" >}}
+- ✅ Decide whether the page's JSON endpoints are a stable API from v1: yes, a read-only `/api/v1`, open on the LAN like the page (ADR-0059 §5) {{< added "2026-12-18" >}}
 - ✅ Change record: none for the lab work, as for other lab Pi work, though `certs.yml` issues its certificate from the mobile site's OpenBao (owner, 2026-12-18); v2's move home takes a home-site change {{< added "2026-12-18" >}}
 
 ---
