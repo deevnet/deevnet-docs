@@ -102,7 +102,8 @@ a decision needs one.**
   pulse still holds, or a standard deviation from 5 to 50 µs. **Red:** the pulse not selected
   (chrony fell back to NIST), or not synchronised. v1 builds them in; v2 makes them settings.
 - **The certificate comes from the site, as ADR-0030 lays down.** After a card is flashed,
-  `certs.yml` issues a one-year leaf from the site's OpenBao intermediate (CN
+  `certs.yml` issues a one-year leaf from the site's Substrate CA (corrected 2026-12-18: not
+  OpenBao, per ADR-0031 §4) (CN
   `stratum1.<site>.deevnet.net`, with `ntp1` and the host's FQDN as SANs) and installs it over SSH.
   The image carries no key, so the card stays generic.
 - **Without a certificate the console does not start.** NTP is not affected. There is no plain
@@ -115,7 +116,7 @@ a decision needs one.**
   new release and its configuration and restarts the service, with no reflash. The certificate
   tasks join `certs.yml` in the same collection.
 - **The server moves home only once v1 is running.** The console has to have proved itself in the
-  lab first. The move also waits on the home site having its own CA and OpenBao, to issue the
+  lab first. The move also waits on the home site having its own Substrate CA, to issue the
   certificate.
 
 ## Versions

@@ -6,9 +6,9 @@ aliases:
   - /projects/stratum1/
   - /docs/roadmap/site-work/mobile/stratum1/plan/
 weight: 16
-tasks_completed: 13
-tasks_in_progress: 0
-tasks_planned: 13
+tasks_completed: 20
+tasks_in_progress: 5
+tasks_planned: 1
 ---
 
 # NTP Appliance: Project Plan
@@ -96,7 +96,7 @@ The GPS time server, proven in the mobile lab, shows on its own console how good
 **Done when:**
 
 - [x] The GPS time server runs at stratum 1 on the GPS pulse in the mobile lab, from the `pi-ntp` image, within its accuracy target (PPS standard deviation ≤ 5 µs). Met 2026-12-17. {{< added "2026-12-18" >}}
-- [ ] `deevnet-ntp-appliance` has a tagged release: an arm64 binary and its sha256, built by CI. {{< added "2026-12-18" >}}
+- [x] `deevnet-ntp-appliance` has a tagged release: an arm64 binary and its sha256, built by CI. Met 2026-12-18 (v0.1.0). {{< added "2026-12-18" >}}
 - [ ] The `pi-ntp` image and a role in `ansible-collection-deevnet.mgmt` install that release on the lab server, and `certs.yml` gives it a mobile site certificate. {{< added "2026-12-18" >}}
 - [ ] `https://stratum1.mobile.deevnet.net` shows the lock state, the offset, jitter and frequency graphs (1 hour, 1 day, 30 days), the satellites, the clients and the event log. {{< added "2026-12-18" >}}
 - [ ] A one-week soak in the lab passes: unplugging the PPS wire turns the console red and is logged, and it recovers to green; history prunes at 30 days (checked with an aged test row); the card's writes measure a few MB a month or less. {{< added "2026-12-18" >}}
@@ -110,7 +110,7 @@ and pushing to the metrics store (v3); alerts (Later).
 ### v2, at home (next)
 
 The appliance moves to the home site on a lasting board, and the home core router prefers it, NIST
-kept as fallback. It waits on the home site having its own CA and OpenBao to issue the console's
+kept as fallback. It waits on the home site having its own Substrate CA to issue the console's
 certificate ([Home Site](/docs/roadmap/site-work/home-site/)). The borrowed Pi 4 goes back to the
 lab. Its definition of done is written when it becomes current. Work already listed for it:
 
@@ -157,34 +157,34 @@ did by hand; history is also pushed to the site's metrics store once substrate m
 - ✅ ADR: the NTP appliance keeps its own history and serves its own console (Go and SQLite on the card, HTTPS only with a site certificate, releases fetched by the build server, installed by the image and an mgmt role): [ADR-0059](/docs/architecture/decisions/substrate/0059-ntp-appliance-reports-on-itself/) {{< added "2026-12-18" >}}
 - ✅ Decide how the service runs safely: its own user, chrony's localhost command port (monitoring only), `CAP_NET_BIND_SERVICE` for port 443, systemd sandboxing (ADR-0059 §3–4) {{< added "2026-12-18" >}}
 - ✅ Decide whether the page's JSON endpoints are a stable API from v1: yes, a read-only `/api/v1`, open on the LAN like the page (ADR-0059 §5) {{< added "2026-12-18" >}}
-- ✅ Change record: none for the lab work, as for other lab Pi work, though `certs.yml` issues its certificate from the mobile site's OpenBao (owner, 2026-12-18); v2's move home takes a home-site change {{< added "2026-12-18" >}}
+- ✅ Change record: none for the lab work, as for other lab Pi work, though `certs.yml` issues its certificate from the mobile site's Substrate CA (owner, 2026-12-18); v2's move home takes a home-site change {{< added "2026-12-18" >}}
 
 ---
 
-## v1: Console Software ⏳
+## v1: Console Software ✅
 
 In the new `deevnet-ntp-appliance` repository.
 
-- ⏳ Repository with CI: tests, an arm64 cross-build, and a tagged release carrying the binary and its sha256 {{< added "2026-12-18" >}}
-- ⏳ Collector: chrony's command socket and gpsd's JSON on port 2947, sampled every 16 s into memory {{< added "2026-12-18" >}}
-- ⏳ Store: one row a minute (minimum, median, maximum) in SQLite, written in batches about every 5 minutes, pruned at 30 days {{< added "2026-12-18" >}}
-- ⏳ Health: green, amber and red from the fixed phase 1 thresholds, and an event log of fix, pulse and source changes {{< added "2026-12-18" >}}
-- ⏳ Console page: lock state, offset, jitter and frequency graphs (1 hour, 1 day, 30 days), satellites, clients and the event log, with every asset embedded {{< added "2026-12-18" >}}
-- ⏳ HTTPS only, from a certificate at a fixed path; the console does not start without one {{< added "2026-12-18" >}}
+- ✅ Repository with CI: tests, an arm64 cross-build, and a tagged release carrying the binary and its sha256 {{< added "2026-12-18" >}}
+- ✅ Collector: chrony's command port and gpsd's JSON on port 2947, sampled every 16 s into memory; the client list from a root timer's files, since chrony 4 refuses it on the port (ADR-0059, corrected) {{< added "2026-12-18" >}}
+- ✅ Store: one row a minute (minimum, median, maximum) in SQLite, written in batches about every 5 minutes, pruned at 30 days {{< added "2026-12-18" >}}
+- ✅ Health: green, amber and red from the fixed phase 1 thresholds, and an event log of fix, pulse and source changes {{< added "2026-12-18" >}}
+- ✅ Console page: lock state, offset, jitter and frequency graphs (1 hour, 1 day, 30 days), satellites, clients and the event log, with every asset embedded {{< added "2026-12-18" >}}
+- ✅ HTTPS only, from a certificate at a fixed path; the console does not start without one {{< added "2026-12-18" >}}
 
 ---
 
-## v1: Install and Certificate ⏳
+## v1: Install and Certificate 🔄
 
-- ⏳ The `pi-ntp` image fetches the release on the build server, checks its sha256 and installs it (`deevnet-image-factory`) {{< added "2026-12-18" >}}
-- ⏳ The lab time server in the mobile inventory, reachable by Ansible {{< added "2026-12-18" >}}
-- ⏳ A role in `ansible-collection-deevnet.mgmt` installs or upgrades the release and its configuration and restarts the service {{< added "2026-12-18" >}}
-- ⏳ `certs.yml` issues and installs the console's leaf (CN `stratum1.mobile.deevnet.net`, SANs `ntp1` and the host's FQDN) {{< added "2026-12-18" >}}
+- 🔄 The `pi-ntp` image fetches the release on the build server, checks its sha256 and installs it (`deevnet-image-factory`): written and tested on a copy of the image (image factory #60) {{< added "2026-12-18" >}}
+- 🔄 The lab time server in the mobile inventory, reachable by Ansible: the `ntp_appliances` group (inventory #186) {{< added "2026-12-18" >}}
+- 🔄 A role in `ansible-collection-deevnet.mgmt` installs or upgrades the release and its configuration and restarts the service (deevnet.mgmt #170) {{< added "2026-12-18" >}}
+- 🔄 `certs.yml` issues and installs the console's leaf (CN `stratum1.mobile.deevnet.net`, SANs `ntp1` and the host's FQDN) {{< added "2026-12-18" >}}
 
 ---
 
-## v1: Proof and Documentation ⏳
+## v1: Proof and Documentation 🔄
 
 - ⏳ One-week soak in the lab: PPS unplug and recovery, 30-day pruning with an aged test row, card writes measured {{< added "2026-12-18" >}}
-- ⏳ Build documentation: the factory's `pi-ntp` page updated for the console, and the repository's README {{< added "2026-01-22" >}}
-- ⏳ A Deevnet Software page for `deevnet-ntp-appliance`, and its row in the Software Catalog {{< added "2026-12-18" >}}
+- 🔄 Build documentation: the factory's `pi-ntp` page updated for the console (image factory #60), and the repository's README (done) {{< added "2026-01-22" >}}
+- ✅ A Deevnet Software page for `deevnet-ntp-appliance`, and its row in the Software Catalog {{< added "2026-12-18" >}}
