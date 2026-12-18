@@ -26,6 +26,9 @@ New records start from the [change record template](/docs/runbook/substrate/chan
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0124 | 2026-12-18 | [The Core Router Prefers the GPS Time Server](2026/0124-router-prefers-gps-time-server/) | Configuration | mobile | Planned |
+| CHG-0123 | 2026-12-15 | [The Core Router as the Site's Time Source](2026/0123-ntp-from-core-router/) | Configuration | mobile | Complete |
+| CHG-0122 | 2026-12-13 | [Core Router Moved to the VNOPN F12](2026/0122-core-router-f12/) | Deployment · Migration | mobile | Planned |
 | CHG-0121 | 2026-12-12 | [Gateway Ping and Controller Network Cleanup](2026/0121-gateway-ping-and-controller-cleanup/) | Configuration | mobile | Complete |
 | CHG-0120 | 2026-12-12 | [Core Router Updated to OPNsense 26.7.11](2026/0120-core-router-26-7-11/) | Upgrade | mobile | Complete |
 | CHG-0119 | 2026-12-12 | [Wireless AP Firmware 1.3.13](2026/0119-ap-firmware-1-3-13/) | Upgrade | mobile | Complete |

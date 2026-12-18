@@ -6,9 +6,9 @@ aliases:
   - /projects/stratum1/
   - /docs/roadmap/site-work/mobile/stratum1/plan/
 weight: 16
-tasks_completed: 25
-tasks_in_progress: 1
-tasks_planned: 0
+tasks_completed: 29
+tasks_in_progress: 2
+tasks_planned: 2
 ---
 
 # NTP Appliance: Project Plan
@@ -99,7 +99,7 @@ The GPS time server, proven in the mobile lab, shows on its own console how good
 - [x] `deevnet-ntp-appliance` has a tagged release: an arm64 binary and its sha256, built by CI. Met 2026-12-18 (v0.1.0). {{< added "2026-12-18" >}}
 - [x] The `pi-ntp` image and a role in `ansible-collection-deevnet.mgmt` install that release on the lab server, and `certs.yml` gives it a mobile site certificate. {{< added "2026-12-18" >}} Met 2026-12-18: the role installed v0.1.0 with a certificate from the Mobile Substrate CA, and the image's install was proven on a copy of the image.
 - [x] `https://stratum1.mobile.deevnet.net` shows the lock state, the offset, jitter and frequency graphs (1 hour, 1 day, 30 days), the satellites, the clients and the event log. {{< added "2026-12-18" >}} Met 2026-12-18, checked from the Builder over HTTPS verified against the Deevnet Root CA.
-- [ ] A one-week soak in the lab passes: unplugging the PPS wire turns the console red and is logged, and it recovers to green; history prunes at 30 days (checked with an aged test row); the card's writes measure under 500 MB a month. {{< added "2026-12-18" >}} Pruning passed 2026-12-18: an aged minute and event put in the live history were removed by the console's next write.
+- [ ] A one-week soak in the lab passes: unplugging the PPS wire turns the console red and is logged, and it recovers to green; history prunes at 30 days (checked with an aged test row); the card's writes measure under 500 MB a month. {{< added "2026-12-18" >}} Pruning passed 2026-12-18: an aged minute and event put in the live history were removed by the console's next write. The PPS unplug passed 2026-12-18 at home on console v0.2.0, after the fixes it found (see the failure tests below); the week's soak and the card's writes remain.
 
 Frozen 2026-12-18. A new idea goes to v2, v3 or Later; changing a point is the owner's call, noted
 here with its date.
@@ -113,6 +113,10 @@ The soak measures the whole card from the kernel's counters, not only the consol
 **Not in v1:** the move home and the lasting board (v2); settings, a login, measuring other clocks
 and pushing to the metrics store (v3); alerts (Later).
 
+**Beside v1 (owner, 2026-12-18):** the mobile core router prefers the lab server, NIST kept as
+fallback ([CHG-0124](/docs/changes/2026/0124-router-prefers-gps-time-server/)). It is not a
+definition-of-done point, and v1 closes without it.
+
 ### v2, at home (next)
 
 The appliance moves to the home site on a lasting board, and the home core router prefers it, NIST
@@ -124,6 +128,7 @@ lab. Its definition of done is written when it becomes current. Work already lis
 - Hardware acquisition {{< added "2026-01-22" >}}
 - Network position at the home site, with a fixed address {{< added "2026-01-22" >}}
 - Home core router prefers it, NIST kept as fallback (a change record at the home site) {{< added "2026-01-22" >}}
+- The mobile core router stops preferring it when it leaves the lab: back to NIST alone, or to a second appliance (a change record at the mobile site) {{< added "2026-12-18" >}}
 
 ### v3, more from the console
 
@@ -191,6 +196,29 @@ In the new `deevnet-ntp-appliance` repository.
 
 ## v1: Proof and Documentation 🔄
 
-- 🔄 One-week soak in the lab: PPS unplug and recovery, 30-day pruning with an aged test row (passed 2026-12-18), card writes measured. The soak and the unplug test wait until the lab is set up at home: the mobile site moves too often for a week's uninterrupted run (owner, 2026-12-18) {{< added "2026-12-18" >}}
+- 🔄 One-week soak in the lab: PPS unplug and recovery (passed 2026-12-18), 30-day pruning with an aged test row (passed 2026-12-18), card writes measured. The week waits until the lab is set up at home: the mobile site moves too often for a week's uninterrupted run (owner, 2026-12-18) {{< added "2026-12-18" >}}
+- ✅ Failure tests at home: the PPS wire pulled at the GPS end, the GPS covered, its power pulled, gpsd stopped, chrony stopped. Each turned the console red, named and logged, and it came back to green by itself (below) {{< added "2026-12-18" >}}
+- ✅ The console counts the pulse's edges itself (v0.2.0): a PPS wire pulled at the GPS end, left dangling from the Pi, picked up mains hum, which chrony kept selected as the pulse while the console showed green {{< added "2026-12-18" >}}
+- ✅ The PPS pin pulled down, in the `pi-ntp` image and on the lab server, so a loose wire reads low rather than floating {{< added "2026-12-18" >}}
+- ✅ The console shows the chain from the GPS to the clock, link by link (v0.2.1): after the GPS's power came back, gpsd stopped passing the time to chrony, chrony coasted on its last pulse, and the console showed green {{< added "2026-12-18" >}}
+- 🔄 chrony falls back to NIST when the pulse stops: `prefer` dropped and `maxclockerror 10` (owner, 2026-12-18), so it coasts about 70 minutes, then hands over; set on the lab server, image factory #63 for the image {{< added "2026-12-18" >}}
+- ⏳ The console says chrony is coasting, not "now PPS", when its pulse goes stale (v0.2.2, deevnet-ntp-appliance #3) {{< added "2026-12-18" >}}
+
+**The failure tests, 2026-12-18.** The console read every 5 to 15 s from the Builder.
+
+| Failure | Console | Back to green | What it found |
+|---|---|---|---|
+| PPS wire pulled at the GPS end (v0.1.0) | Stayed green | | The dangling wire picked up mains hum (329 edges in 5 s), and chrony kept it selected as the pulse. Fixed by the edge count and the pull-down |
+| The same, with the pull-down (v0.2.0) | Red in one reading: no pulse | When plugged back in | chrony kept the dead pulse selected (`prefer`) and coasted; the clock stayed true |
+| GPS covered | Red when its pulses stopped, 1½ minutes before gpsd reported losing the fix | When uncovered | The receiver's own antenna held a fix indoors until fully covered |
+| GPS power pulled | Red in one reading: no pulse, no fix | About a minute after power returned | Back up, the GPS gave a date a day out, and gpsd stopped passing the time to chrony until restarted. Fixed by the chain (v0.2.1) |
+| gpsd stopped (v0.2.1) | Red in 2 s: gpsd; after 64 s also gpsd → chrony and chrony coasting | 18 s after gpsd started | chrony, without `prefer` and with `maxclockerror 10`, coasted 72 minutes, then took NIST; the clock was 0.11 ms from NIST |
+| chrony stopped (v0.2.1) | Red in 12 s: chrony not answering | About 50 s after chrony started | |
 - ✅ Build documentation: the factory's `pi-ntp` page updated for the console, and the repository's README {{< added "2026-01-22" >}}
 - ✅ A Deevnet Software page for `deevnet-ntp-appliance`, and its row in the Software Catalog {{< added "2026-12-18" >}}
+
+---
+
+## Beside v1: Mobile Core Router ⏳
+
+- ⏳ The mobile core router prefers the lab server, NIST kept as fallback, measured before and after ([CHG-0124](/docs/changes/2026/0124-router-prefers-gps-time-server/)) {{< added "2026-12-18" >}}

@@ -846,7 +846,7 @@ tables:
       license: Apache-2.0
       what_it_builds: The MQTT log bridge
     - repository: '`deevnet-ntp-appliance`'
-      version: tag **v0.1.0**, staged on the Builder
+      version: tag **v0.2.1**, deployed on the lab time server
       license: Apache-2.0
       what_it_builds: The NTP appliance's console ([ADR-0059](/docs/architecture/decisions/substrate/0059-ntp-appliance-reports-on-itself/))
     - repository: '`ansible-collection-deevnet.builder`'
