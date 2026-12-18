@@ -1,25 +1,28 @@
 ---
-title: "Stratum 1 NTP: Project Plan"
+title: "NTP Appliance: Project Plan"
 linkTitle: "Project Plan"
 aliases:
   - /docs/projects/stratum1/
   - /projects/stratum1/
   - /docs/roadmap/site-work/mobile/stratum1/plan/
 weight: 16
-tasks_completed: 1
+tasks_completed: 9
 tasks_in_progress: 0
-tasks_planned: 13
+tasks_planned: 17
 ---
 
-# Stratum 1 NTP: Project Plan
+# NTP Appliance: Project Plan
 
-Stratum 1 NTP server for the home site: a wired single-board computer with a GPS pulse-per-second
-time source, preferred by the home core router.
+A stratum 1 NTP server for the home site that reports on itself: a wired single-board computer
+with a GPS pulse-per-second time source, preferred by the home core router, and its own console
+showing how good its time is. The console was shaped in the
+[NTP Appliance proposal](/docs/architecture/proposals/ntp-appliance/), whose design this plan
+builds.
 
-A Raspberry Pi is built by `deevnet-image-factory`; another board gets its vendor's image and the
-same configuration by Ansible.
+A Raspberry Pi is built by `deevnet-image-factory`; another board would get its vendor's image and
+the same configuration by Ansible (Later).
 
-**Roadmap item:** [Stratum 1 NTP](/docs/roadmap/stratum1/)
+**Roadmap item:** [NTP Appliance](/docs/roadmap/stratum1/)
 
 {{< overall-progress >}}
 
@@ -29,25 +32,26 @@ same configuration by Ansible.
 
 ## Project Vision & Scope
 
-Deploy a local Stratum 1 NTP server using GPS as the time source, so the home site keeps accurate time independent of internet connectivity.
+**The home site keeps accurate time without the internet, and the operator can see that it does
+without logging in.**
 
 **In Scope**
 - GPS-disciplined NTP server on a single-board computer with wired Ethernet (not Wi-Fi: its jitter would waste the GPS pulse)
+- Its console, `deevnet-ntp-appliance`: a read-only HTTPS page with 30 days of history kept on the card
 - The home core router prefers it and keeps NIST as fallback; home hosts get their time from the router
 - Air-gap capable (no internet required)
-- A Raspberry Pi as a baked image via deevnet-image-factory; another board by Ansible on its vendor image
+- A Raspberry Pi as a baked image via deevnet-image-factory
 
 **Out of Scope**
 - Public NTP service
 - Redundant time sources
+- Substrate metrics in general (the [Observability](/docs/roadmap/infrastructure/substrate/observability/) item)
 - The mobile site (later, perhaps, a second source over the site link)
 - GPS wired into the home core router: the ODYSSEY has no serial port with the DCD line PPS needs, short of a PCIe card in its M.2 slot (considered 2026-12-16)
 
-**Phases (owner, 2026-12-16):**
-1. **Build it in the mobile lab** on an 8 GB Pi 4 borrowed from the lab bank (`dv02rpi004p01`), on a new microSD card; the lab Pi's own card is kept aside. Get it working, and use it as a microsecond reference to measure the mobile core router (measurement only: the mobile site stays on NIST).
-2. **Move it home** as a placeholder: the home core router prefers it. Later, either a cheaper Pi takes the same card (the image runs on any Pi 4 or 3B+) and the borrowed Pi goes back to the lab with its own card, or the server moves to another board (Orange Pi Zero 3, Radxa Zero 3E) with the same configuration by Ansible.
-
-**Targets (proposed, for the requirements task):** the server's clock within a few µs of UTC (chrony PPS standard deviation ≤ about 5 µs); the home core router within about 100 µs of it, 95% within 250 µs; when the GPS signal is lost, the router falls back to NIST and returns by itself.
+**Targets:** the server's clock within a few µs of UTC (chrony PPS standard deviation ≤ about
+5 µs); the home core router within about 100 µs of it, 95% within 250 µs; when the GPS signal is
+lost, the router falls back to NIST and returns by itself.
 
 ![The GPS stratum 1 against time over the internet, measured 2026-12-17: steady to about 0.3 µs, within 10 µs of UTC worst case; the mobile core router 1.06 ms off over two hours, about 100 times further](/docs/roadmap/stratum1/stratum1-perspective.svg)
 
@@ -83,34 +87,104 @@ stratum 1 within minutes of the first fix.
 
 ---
 
-## Requirements ⏳
+## Versions
 
-- ⏳ Define time accuracy requirements {{< added "2026-01-22" >}}
-- ⏳ Define GPS antenna placement constraints {{< added "2026-01-22" >}}
-- ⏳ Define telemetry and alerting requirements {{< added "2026-01-22" >}}
+### v1, the lab appliance (current)
+
+The GPS time server, proven in the mobile lab, shows on its own console how good its time is.
+
+**Done when:**
+
+- [x] The GPS time server runs at stratum 1 on the GPS pulse in the mobile lab, from the `pi-ntp` image, within its accuracy target (PPS standard deviation ≤ 5 µs). Met 2026-12-17. {{< added "2026-12-18" >}}
+- [ ] `deevnet-ntp-appliance` has a tagged release: an arm64 binary and its sha256, built by CI. {{< added "2026-12-18" >}}
+- [ ] The `pi-ntp` image and a role in `ansible-collection-deevnet.mgmt` install that release on the lab server, and `certs.yml` gives it a mobile site certificate. {{< added "2026-12-18" >}}
+- [ ] `https://stratum1.mobile.deevnet.net` shows the lock state, the offset, jitter and frequency graphs (1 hour, 1 day, 30 days), the satellites, the clients and the event log. {{< added "2026-12-18" >}}
+- [ ] A one-week soak in the lab passes: unplugging the PPS wire turns the console red and is logged, and it recovers to green; history prunes at 30 days (checked with an aged test row); the card's writes measure a few MB a month or less. {{< added "2026-12-18" >}}
+
+Frozen 2026-12-18. A new idea goes to v2, v3 or Later; changing a point is the owner's call, noted
+here with its date.
+
+**Not in v1:** the move home and the lasting board (v2); settings, a login, measuring other clocks
+and pushing to the metrics store (v3); alerts (Later).
+
+### v2, at home (next)
+
+The appliance moves to the home site on a lasting board, and the home core router prefers it, NIST
+kept as fallback. It waits on the home site having its own CA and OpenBao to issue the console's
+certificate ([Home Site](/docs/roadmap/site-work/home-site/)). The borrowed Pi 4 goes back to the
+lab. Its definition of done is written when it becomes current. Work already listed for it:
+
+- Board selection: wired Ethernet, GPIO for the pulse; a cheaper Pi (same card), Orange Pi Zero 3 or Radxa Zero 3E {{< added "2026-01-22" >}}
+- Hardware acquisition {{< added "2026-01-22" >}}
+- Network position at the home site, with a fixed address {{< added "2026-01-22" >}}
+- Home core router prefers it, NIST kept as fallback (a change record at the home site) {{< added "2026-01-22" >}}
+
+### v3, more from the console
+
+Settings behind a login (the NMEA offset, the fallback servers, the health thresholds); the console
+measures other clocks against GPS time, such as the home core router, as phase 1's two-hour test
+did by hand; history is also pushed to the site's metrics store once substrate metrics are decided.
+
+### Later
+
+- Push alerts through ntfy when the fix, the lock or the offset degrades, and on recovery
+- Installation by Ansible on a board that is not a Pi
+- Longer history, downsampled
 
 ---
 
-## Hardware ⏳
+## v1: Requirements ✅
 
-- ⏳ Board selection: wired Ethernet, GPIO for the pulse. Phase 1 on a borrowed lab Pi 4 (8 GB); the lasting board still to choose (a cheaper Pi, Orange Pi Zero 3, Radxa Zero 3E) {{< added "2026-01-22" >}}
+- ✅ Define time accuracy requirements: the Targets above, met in phase 1 {{< added "2026-01-22" >}}
+- ✅ Define GPS antenna placement constraints: flat and facing the sky, not in a north window (phase 1) {{< added "2026-01-22" >}}
+- ✅ Define telemetry and alerting requirements: the console, history on the card, no alerts in v1 ([proposal](/docs/architecture/proposals/ntp-appliance/), 2026-12-18) {{< added "2026-01-22" >}}
+
+---
+
+## v1: Time Server ✅
+
 - ✅ GPS module: Adafruit Ultimate GPS breakout with an external antenna, already owned (UART and a separate PPS pin, 3.3 V; CR1220 cell for fast restarts) {{< added "2026-01-22" >}}
-- ⏳ Hardware acquisition {{< added "2026-01-22" >}}
+- ✅ Phase 1 board: the borrowed lab Pi 4 (8 GB), `dv02rpi004p01`, on MicroSD card 07 {{< added "2026-01-22" >}}
+- ✅ Base image for the Pi: the factory's `pi-ntp` target {{< added "2026-01-22" >}}
+- ✅ GPS daemon (gpsd) configuration {{< added "2026-01-22" >}}
+- ✅ chrony configuration for Stratum 1: the GPS pulse as the reference, the GPS messages to number the seconds (offset 0.223 s), NIST as fallback {{< added "2026-01-22" >}}
+- ✅ Test scripts for time accuracy validation: phase 1's two-hour comparison against the mobile core router and NIST {{< added "2026-01-22" >}}
 
 ---
 
-## Image Build ⏳
+## v1: Decisions ⏳
 
-- ⏳ Base image for the chosen board {{< added "2026-01-22" >}}
-- ⏳ GPS daemon (gpsd) configuration {{< added "2026-01-22" >}}
-- ⏳ chrony configuration for Stratum 1: the GPS pulse as the reference, the GPS messages to number the seconds, NIST as a cross-check only {{< added "2026-01-22" >}}
-- ⏳ Telemetry and alerting configuration {{< added "2026-01-22" >}}
-- ⏳ Test scripts for time accuracy validation {{< added "2026-01-22" >}}
+- ⏳ ADR: the NTP appliance keeps its own history and serves its own console (Go and SQLite on the card, HTTPS only with a site certificate, releases fetched by the build server, installed by the image and an mgmt role) {{< added "2026-12-18" >}}
+- ⏳ Decide how the service runs safely: its user, its access to chrony's command socket, and serving port 443 without root {{< added "2026-12-18" >}}
+- ⏳ Decide whether the page's JSON endpoints are a stable API from v1, ready for v3's metrics push and clock comparison {{< added "2026-12-18" >}}
+- ⏳ Change record: decide whether the lab appliance needs one now that it is treated as mobile substrate (lab Pi work needs none; `certs.yml` issues from the mobile site's OpenBao) {{< added "2026-12-18" >}}
 
 ---
 
-## Deployment ⏳
+## v1: Console Software ⏳
 
-- ⏳ Network position at the home site, with a fixed address {{< added "2026-01-22" >}}
-- ⏳ Home core router prefers it, NIST kept as fallback (a change record at the home site) {{< added "2026-01-22" >}}
-- ⏳ Build documentation {{< added "2026-01-04" >}}
+In the new `deevnet-ntp-appliance` repository.
+
+- ⏳ Repository with CI: tests, an arm64 cross-build, and a tagged release carrying the binary and its sha256 {{< added "2026-12-18" >}}
+- ⏳ Collector: chrony's command socket and gpsd's JSON on port 2947, sampled every 16 s into memory {{< added "2026-12-18" >}}
+- ⏳ Store: one row a minute (minimum, median, maximum) in SQLite, written in batches about every 5 minutes, pruned at 30 days {{< added "2026-12-18" >}}
+- ⏳ Health: green, amber and red from the fixed phase 1 thresholds, and an event log of fix, pulse and source changes {{< added "2026-12-18" >}}
+- ⏳ Console page: lock state, offset, jitter and frequency graphs (1 hour, 1 day, 30 days), satellites, clients and the event log, with every asset embedded {{< added "2026-12-18" >}}
+- ⏳ HTTPS only, from a certificate at a fixed path; the console does not start without one {{< added "2026-12-18" >}}
+
+---
+
+## v1: Install and Certificate ⏳
+
+- ⏳ The `pi-ntp` image fetches the release on the build server, checks its sha256 and installs it (`deevnet-image-factory`) {{< added "2026-12-18" >}}
+- ⏳ The lab time server in the mobile inventory, reachable by Ansible {{< added "2026-12-18" >}}
+- ⏳ A role in `ansible-collection-deevnet.mgmt` installs or upgrades the release and its configuration and restarts the service {{< added "2026-12-18" >}}
+- ⏳ `certs.yml` issues and installs the console's leaf (CN `stratum1.mobile.deevnet.net`, SANs `ntp1` and the host's FQDN) {{< added "2026-12-18" >}}
+
+---
+
+## v1: Proof and Documentation ⏳
+
+- ⏳ One-week soak in the lab: PPS unplug and recovery, 30-day pruning with an aged test row, card writes measured {{< added "2026-12-18" >}}
+- ⏳ Build documentation: the factory's `pi-ntp` page updated for the console, and the repository's README {{< added "2026-01-22" >}}
+- ⏳ A Deevnet Software page for `deevnet-ntp-appliance`, and its row in the Software Catalog {{< added "2026-12-18" >}}

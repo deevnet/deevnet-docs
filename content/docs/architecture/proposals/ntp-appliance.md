@@ -6,10 +6,10 @@ title: "NTP Appliance"
 
 | | |
 |---|---|
-| **Status** | Proposal, not decided and not built |
+| **Status** | Accepted 2026-12-18; its versions are on the roadmap as [NTP Appliance](/docs/roadmap/stratum1/) |
 | **Date** | 2026-12-18 |
 | **Where** | A new repository, `deevnet-ntp-appliance` (Go), installed into the `pi-ntp` image by `deevnet-image-factory` and kept current by a role in `ansible-collection-deevnet.mgmt`; runs on the GPS time server itself |
-| **Would extend** | [Stratum 1 NTP](/docs/roadmap/stratum1/) (taking over its open telemetry and alerting tasks), [ADR-0030](/docs/architecture/decisions/substrate/0030-site-certificate-hierarchy/), [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/) |
+| **Would extend** | [Stratum 1 NTP](/docs/roadmap/stratum1/), now the NTP Appliance item (taking over its open telemetry and alerting tasks), [ADR-0030](/docs/architecture/decisions/substrate/0030-site-certificate-hierarchy/), [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/) |
 
 The GPS time server works: built from the `pi-ntp` image on a lab Pi 4, it has been locked to the
 GPS pulse at stratum 1 since 2026-12-17. This proposal turns it into an **NTP appliance**, one
@@ -128,6 +128,9 @@ a decision needs one.**
 - **Later:** push alerts through ntfy when the fix, the lock or the offset degrades, and again when
   it recovers; installation by Ansible on a board that is not a Pi (an Orange Pi Zero 3 or a Radxa
   Zero 3E); longer history, downsampled.
+
+**On the roadmap these versions are numbered with the server's.** v1 there is this v1. v2 there is
+the move home on a lasting board. This page's v2 is v3 there.
 
 ## Open questions
 

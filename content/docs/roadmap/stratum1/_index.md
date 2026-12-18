@@ -1,5 +1,5 @@
 ---
-title: "Stratum 1 NTP"
+title: "NTP Appliance (GPS Stratum 1)"
 bookCollapseSection: true
 aliases:
   - /docs/roadmap/raspberry-pi/stratum1/
@@ -7,13 +7,25 @@ aliases:
 weight: 6
 value: [works-anywhere]
 waypoints:
-  - title: "GPS time server requirements defined: accuracy, antenna placement and alerting"
+  - title: "GPS time server accuracy targets set: within 5 µs of UTC, its antenna laid flat facing the sky"
     added: "2026-11-01"
+    status: done
+    date: "2026-12-17"
+  - title: "GPS time server built from a baked Raspberry Pi image and locked to the GPS pulse at stratum 1 in the mobile lab"
+    added: "2026-11-01"
+    status: done
+    date: "2026-12-17"
+  - title: "NTP appliance console software released: one Go program keeping 30 days of the time server's history"
+    added: "2026-12-18"
+    status: planned
+  - title: "NTP appliance console live over HTTPS with a site certificate on the lab time server"
+    added: "2026-12-18"
+    status: planned
+  - title: "NTP Appliance v1 done: the GPS time server shows on its own console how good its time is, proven by a week's soak in the lab"
+    added: "2026-12-18"
+    milestone: true
     status: planned
   - title: "Wired single-board computer chosen and bought for the GPS time server"
-    added: "2026-11-01"
-    status: planned
-  - title: "GPS time server built, with chrony on the GPS pulse, telemetry and accuracy tests"
     added: "2026-11-01"
     status: planned
   - title: "Home core router taking its time from the GPS time server, NIST as fallback"
@@ -21,18 +33,23 @@ waypoints:
     status: planned
 ---
 
-# Stratum 1 NTP Server
+# NTP Appliance
 
-A stratum 1 NTP server at the home site: a small single-board computer with wired Ethernet, its
-clock disciplined by a GPS receiver's pulse-per-second signal to within microseconds of UTC. The
-home core router takes its time from it, keeping NIST as a fallback, so the home site has correct
-time without the internet and nothing fails if the server does.
+A stratum 1 NTP server that reports on itself. It is a small single-board computer with wired
+Ethernet, its clock disciplined by a GPS receiver's pulse-per-second signal to within microseconds
+of UTC, and its own console: a read-only HTTPS page showing whether its time is good and how it has
+done over 30 days, with nothing else needed from the site. It is built for the home site, where the
+core router takes its time from it and keeps NIST as a fallback, so the home site has correct time
+without the internet and nothing fails if the appliance does.
 
-The GPS is in hand: an Adafruit Ultimate GPS breakout with an external antenna. It is built
-first in the mobile lab on a borrowed 8 GB Pi 4, then moved home as a placeholder until a cheaper
-Pi or another board (an Orange Pi Zero 3 or a Radxa Zero 3E) takes over. A Pi is built as an image
-by `deevnet-image-factory`, so a cheaper Pi takes the same card; another board gets its vendor's
-image and the same configuration by Ansible.
+The GPS time server runs today in the mobile lab, on a borrowed 8 GB Pi 4 built from
+`deevnet-image-factory`'s `pi-ntp` image, locked to the GPS pulse at stratum 1 since 2026-12-17.
+Its console, `deevnet-ntp-appliance`, is shaped in the
+[NTP Appliance proposal](/docs/architecture/proposals/ntp-appliance/) and comes next.
+
+The work is cut in versions. **v1** proves the appliance in the mobile lab. **v2** moves it home on
+a lasting board, and the home core router prefers it. **v3** adds settings behind a login,
+measurement of other clocks against GPS time, and history pushed to the site's metrics store.
 
 Out of scope for now: the mobile site, which keeps NIST (see
 [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/)); its router may later add this server
@@ -46,4 +63,4 @@ over the site link as a second source.
 
 {{< waypoints >}}
 
-**Project plan:** [Stratum 1 NTP](/docs/roadmap/stratum1/plan/)
+**Project plan:** [NTP Appliance](/docs/roadmap/stratum1/plan/)
