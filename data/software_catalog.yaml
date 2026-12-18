@@ -596,12 +596,12 @@ tables:
     - key: source
       title: Version source
     rows:
-    - component: '**Ubuntu**'
-      where: '`dv02rpi004p01`'
-      version: '**23.10**'
-      license: Free software, per package
-      support: '**Unmaintained** (end of life)'
-      source: Observed 2026-09-25 ([CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/))
+    - component: '**Raspberry Pi OS Lite** (arm64), the `pi-ntp` image'
+      where: '`dv02rpi004p01`, the GPS time server, on MicroSD card 07'
+      version: '**Bookworm**; chrony **4.3**, gpsd **3.22**'
+      license: Free software, with some proprietary firmware
+      support: Community (Raspberry Pi Ltd)
+      source: Observed 2026-12-18. Its own Ubuntu 23.10 card is set aside
     - component: (OS)
       where: '`dv02rpi001p01`, `…002p01`, `…003p01`'
       version: not recorded
@@ -845,6 +845,10 @@ tables:
       version: '**v0.1.1** deployed'
       license: Apache-2.0
       what_it_builds: The MQTT log bridge
+    - repository: '`deevnet-ntp-appliance`'
+      version: tag **v0.1.0**, staged on the Builder
+      license: Apache-2.0
+      what_it_builds: The NTP appliance's console ([ADR-0059](/docs/architecture/decisions/substrate/0059-ntp-appliance-reports-on-itself/))
     - repository: '`ansible-collection-deevnet.builder`'
       version: 1.0.0, no tags
       license: Apache-2.0

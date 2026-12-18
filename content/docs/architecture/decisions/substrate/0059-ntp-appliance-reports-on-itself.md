@@ -7,10 +7,10 @@ weight: -59
 
 |  |  |
 |--|--|
-| **Status** | Accepted (2026-12-18): the owner chose each part while shaping the [NTP Appliance proposal](/docs/architecture/proposals/ntp-appliance/) and planning its v1 |
+| **Status** | Accepted (2026-12-18): the owner chose each part while shaping the [NTP Appliance proposal](/docs/architecture/proposals/ntp-appliance/) and planning its v1. Corrected the same day, while building v1: §3 and §6 (see Corrections) |
 | **Date** | 2026-12-18 |
 | **Scope** | How the GPS time server shows its state and history: where the console and its history live, what the program is built with, how it reads the time service, how it is secured, and how it is installed and updated. Not the time service itself (chrony and gpsd, configured by the `pi-ntp` image), and not substrate metrics in general, which stay with the [Observability](/docs/roadmap/infrastructure/substrate/observability/) roadmap item |
-| **Related** | [NTP Appliance](/docs/roadmap/stratum1/) roadmap, [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/) (metrics for tenants only), [ADR-0030](/docs/architecture/decisions/substrate/0030-site-certificate-hierarchy/) (site certificates laid down by the build), [ADR-0042](/docs/architecture/decisions/substrate/0042-openbao-sealed-outside-work-sessions/) (OpenBao sealed outside work sessions), [ADR-0052](/docs/architecture/decisions/substrate/0052-ansible-configures-the-substrate/) (Ansible configures the substrate) |
+| **Related** | [NTP Appliance](/docs/roadmap/stratum1/) roadmap, [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/) (metrics for tenants only), [ADR-0030](/docs/architecture/decisions/substrate/0030-site-certificate-hierarchy/) (site certificates laid down by the build), [ADR-0031](/docs/architecture/decisions/substrate/0031-deevnet-pki/) §4 (the substrate never depends on OpenBao for a certificate), [ADR-0052](/docs/architecture/decisions/substrate/0052-ansible-configures-the-substrate/) (Ansible configures the substrate) |
 
 ---
 
@@ -52,7 +52,7 @@ How it reads chrony:
 
 | Option | For | Against |
 |---|---|---|
-| **chrony's command port on localhost** | Monitoring commands only (`tracking`, `sources`, `sourcestats`, `clients`, `serverstats`), so the console cannot change chrony; needs no privilege | chrony's binary protocol to implement |
+| **chrony's command port on localhost** | Monitoring commands only (`tracking`, `sources`, `sourcestats`), so the console cannot change chrony; needs no privilege | chrony's binary protocol to implement; chrony 4 refuses `clients` and `serverstats` there (see §3) |
 | chrony's Unix socket, from the `_chrony` group | The same protocol | The socket also takes control commands |
 | Running `chronyc` and parsing its output | Simplest to start | A process forked every sample; output meant for people |
 
@@ -87,7 +87,11 @@ minutes, and deletes rows older than 30 days. Its code is in its own repository,
 
 **3. It reads the time service and cannot change it.** It reads chrony through chrony's command port
 on localhost, which accepts monitoring commands only. It reads gpsd's JSON on localhost port 2947
-and sends gpsd only the request to stream reports.
+and sends gpsd only the request to stream reports. chrony 4 answers `clients` and `serverstats`
+only on its Unix socket, which also takes control commands, so the console never asks for them: a
+fixed root timer runs `chronyc -c clients` and `chronyc -c serverstats` every minute and writes
+their output to files the console reads. It keeps no position: gpsd's latitude, longitude and
+altitude are never stored or served.
 
 **4. It runs with as little as it needs.** It runs as its own system user, with one added
 capability (`CAP_NET_BIND_SERVICE`) to serve port 443. systemd keeps the filesystem read-only to it
@@ -100,8 +104,10 @@ changes the appliance, so neither the page nor the API needs a login. Settings, 
 need, wait for v3.
 
 **6. Its certificate is a site certificate, laid down as ADR-0030 lays down every other.** After a
-card is flashed, `certs.yml` issues a one-year leaf from the site's OpenBao intermediate and
-installs it over SSH. The CN is `stratum1.<site>.deevnet.net`, with `ntp1` and the host's FQDN as
+card is flashed, `certs.yml` issues a one-year leaf from the site's Substrate CA, signed on the
+control node through the `site_cert` role as every substrate certificate is
+([ADR-0031](/docs/architecture/decisions/substrate/0031-deevnet-pki/) §4), and installs it over SSH.
+The console picks up a renewed pair without a restart. The CN is `stratum1.<site>.deevnet.net`, with `ntp1` and the host's FQDN as
 SANs. **Without a certificate the console does not start.** There is no plain HTTP and no
 self-signed fallback. NTP is not affected.
 
@@ -131,9 +137,8 @@ roadmap's Later list.
 - **The console cannot harm the time service.** It cannot change chrony, and it changes only its
   own state directory.
 - **A new appliance shows nothing until its certificate is installed.** Flashing a card is not the
-  last step: `certs.yml` must run, which needs the site's OpenBao unsealed for a work session
-  ([ADR-0042](/docs/architecture/decisions/substrate/0042-openbao-sealed-outside-work-sessions/)).
-  At home, the move waits on the home site having its own CA and OpenBao.
+  last step: `certs.yml` must run, which needs the site's vault opened for the Substrate CA's key.
+  At home, the move waits on the home site having its own Substrate CA.
 - **Renewal is a person running `certs.yml`.** It is the same as for every other substrate
   certificate (ADR-0030 §6): no timer renews it, and an expired leaf stops the console, though not
   NTP.
@@ -142,3 +147,17 @@ roadmap's Later list.
   site network this is accepted. Neither the page nor the API carries a secret.
 - **The appliance is new software for the site to keep.** It needs a Deevnet Software page, a row
   in the Software Catalog, and its own patching through releases.
+
+## Corrections
+
+**Corrected 2026-12-18, while building v1, the day the record was accepted.** Two facts were wrong
+when the owner chose, and the choices stand on the corrected facts:
+
+- **§6 named OpenBao as the certificate's issuer.** Under ADR-0031 §4, every substrate certificate
+  is signed by the site's Substrate CA on the control node, and nothing in the substrate depends on
+  OpenBao for one. The appliance follows that rule: its certificate needs the vault, not an
+  unsealed OpenBao, and the move home waits on the home Substrate CA.
+- **§3 assumed chrony's command port answers `clients` and `serverstats`.** On chrony 4.3 it
+  refuses both ("501 Not authorised"); only the Unix socket answers them, and the socket takes
+  control commands too. The owner chose a fixed root timer that writes the two answers to files,
+  keeping the console unable to change chrony.

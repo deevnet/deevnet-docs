@@ -17,7 +17,8 @@ waypoints:
     date: "2026-12-17"
   - title: "NTP appliance console software released: one Go program keeping 30 days of the time server's history"
     added: "2026-12-18"
-    status: planned
+    status: done
+    date: "2026-12-18"
   - title: "NTP appliance console live over HTTPS with a site certificate on the lab time server"
     added: "2026-12-18"
     status: planned
