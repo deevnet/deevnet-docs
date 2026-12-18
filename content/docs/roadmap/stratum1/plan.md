@@ -6,9 +6,9 @@ aliases:
   - /projects/stratum1/
   - /docs/roadmap/site-work/mobile/stratum1/plan/
 weight: 16
-tasks_completed: 9
+tasks_completed: 10
 tasks_in_progress: 0
-tasks_planned: 17
+tasks_planned: 16
 ---
 
 # NTP Appliance: Project Plan
@@ -157,7 +157,7 @@ did by hand; history is also pushed to the site's metrics store once substrate m
 - ⏳ ADR: the NTP appliance keeps its own history and serves its own console (Go and SQLite on the card, HTTPS only with a site certificate, releases fetched by the build server, installed by the image and an mgmt role) {{< added "2026-12-18" >}}
 - ⏳ Decide how the service runs safely: its user, its access to chrony's command socket, and serving port 443 without root {{< added "2026-12-18" >}}
 - ⏳ Decide whether the page's JSON endpoints are a stable API from v1, ready for v3's metrics push and clock comparison {{< added "2026-12-18" >}}
-- ⏳ Change record: decide whether the lab appliance needs one now that it is treated as mobile substrate (lab Pi work needs none; `certs.yml` issues from the mobile site's OpenBao) {{< added "2026-12-18" >}}
+- ✅ Change record: none for the lab work, as for other lab Pi work, though `certs.yml` issues its certificate from the mobile site's OpenBao (owner, 2026-12-18); v2's move home takes a home-site change {{< added "2026-12-18" >}}
 
 ---
 
