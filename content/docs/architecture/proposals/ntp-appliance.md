@@ -8,8 +8,8 @@ title: "NTP Appliance"
 |---|---|
 | **Status** | Proposal, not decided and not built |
 | **Date** | 2026-12-18 |
-| **Where** | A new repository, `deevnet-ntp-appliance`, installed into the `pi-ntp` image by `deevnet-image-factory`; runs on the GPS time server itself |
-| **Would extend** | [Stratum 1 NTP](/docs/roadmap/stratum1/) (taking over its open telemetry and alerting tasks), [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/) |
+| **Where** | A new repository, `deevnet-ntp-appliance` (Go), installed into the `pi-ntp` image by `deevnet-image-factory` and kept current by a role in `ansible-collection-deevnet.mgmt`; runs on the GPS time server itself |
+| **Would extend** | [Stratum 1 NTP](/docs/roadmap/stratum1/) (taking over its open telemetry and alerting tasks), [ADR-0030](/docs/architecture/decisions/substrate/0030-site-certificate-hierarchy/), [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/) |
 
 The GPS time server works: built from the `pi-ntp` image on a lab Pi 4, it has been locked to the
 GPS pulse at stratum 1 since 2026-12-17. This proposal turns it into an **NTP appliance**, one
@@ -44,8 +44,9 @@ Grafana, no internet.
   1 GB board and to keep writes to the card light.
 - **Thirty days of history are kept on the card.** Older samples are deleted, so the store does
   not grow.
-- **The console is read-only and open on the LAN.** Anyone on the network can see the server's
-  state, and nothing on the page changes it.
+- **The console is read-only, open on the LAN and served over HTTPS.** Anyone on the network can
+  see the server's state, and nothing on the page changes it. Its certificate is a site
+  certificate: the mobile site's while the server is in the lab, the home site's once it moves.
 - **Its code lives in its own repository**, `deevnet-ntp-appliance`, with its own tests and
   releases. The image installs a release, so a later board built by Ansible can install the same
   release.
@@ -68,7 +69,7 @@ Grafana, no internet.
 
 **The console shows the operator, on first opening it, whether the time server is good and how it
 has done.** v1 is the app in its own repository, installed by the `pi-ntp` image, and running on
-the lab server (`stratum1.mobile.deevnet.net`) before the server moves home. Its page shows:
+the lab server (`stratum1.mobile.deevnet.net`), over HTTPS with a mobile site certificate, before the server moves home. Its page shows:
 
 - **Lock state at a glance:** green, amber or red for the GPS fix, the pulse lock and the stratum,
   and the source chrony is using.
@@ -81,6 +82,41 @@ the lab server (`stratum1.mobile.deevnet.net`) before the server moves home. Its
 
 On the first day, the operator opens the page and sees what the two-hour hand test showed, without
 SSH. After moving the server home, they check the page to see whether it still holds its lock.
+
+## The design so far
+
+**The owner settled the design below on 2026-12-18. Version planning will turn it into ADRs where
+a decision needs one.**
+
+- **One Go binary does all of it.** It is a static arm64 build with the page, its charts and their
+  scripts embedded. It loads nothing from the internet, so the console works on a site with no
+  internet.
+- **It reads chrony and gpsd through their own interfaces.** It uses chrony's command socket (what
+  `chronyc` uses) and gpsd's JSON on port 2947. It runs no CLI tools.
+- **It samples every 16 seconds and writes one row a minute.** The 16-second samples (chrony's
+  pulse poll) stay in memory for the live view. Each minute becomes one row (minimum, median,
+  maximum) in SQLite, written in batches about every 5 minutes. Thirty days is about 43,000 rows, a
+  few MB.
+- **Health uses fixed thresholds from the phase 1 results.** **Green:** a 3D fix, the pulse
+  selected, stratum 1, and the pulse's standard deviation under 5 µs. **Amber:** no fix while the
+  pulse still holds, or a standard deviation from 5 to 50 µs. **Red:** the pulse not selected
+  (chrony fell back to NIST), or not synchronised. v1 builds them in; v2 makes them settings.
+- **The certificate comes from the site, as ADR-0030 lays down.** After a card is flashed,
+  `certs.yml` issues a one-year leaf from the site's OpenBao intermediate (CN
+  `stratum1.<site>.deevnet.net`, with `ntp1` and the host's FQDN as SANs) and installs it over SSH.
+  The image carries no key, so the card stays generic.
+- **Without a certificate the console does not start.** NTP is not affected. There is no plain
+  HTTP and no self-signed fallback.
+- **Releases come from GitHub, through the Builder.** CI cross-builds the arm64 binary and attaches
+  it, with its sha256, to a tagged release. The `pi-ntp` image build and the role both fetch it on
+  the Builder, check the checksum, and copy it to the appliance. The appliance itself downloads
+  nothing.
+- **A role in `ansible-collection-deevnet.mgmt` keeps a running appliance current.** It installs a
+  new release and its configuration and restarts the service, with no reflash. The certificate
+  tasks join `certs.yml` in the same collection.
+- **The server moves home only once v1 is running.** The console has to have proved itself in the
+  lab first. The move also waits on the home site having its own CA and OpenBao, to issue the
+  certificate.
 
 ## Versions
 
@@ -95,17 +131,18 @@ SSH. After moving the server home, they check the page to see whether it still h
 
 ## Open questions
 
-- **The app's language and store.** Python or Go, SQLite or a round-robin database. To be settled
-  in an ADR at version planning, against a 1 GB board and the card's write rate.
-- **HTTP or HTTPS for the console.** HTTPS needs a site-CA certificate on the appliance, and the
-  home site has no certificate path yet. The owner decides, at version planning.
-- **Whether the move home waits for v1.** The server could move home as it is, with the console
-  following, or wait for the console. The owner decides.
+- **When the home site's CA is ready.** The move home waits on it, and it belongs to the
+  [Home Site](/docs/roadmap/site-work/home-site/) roadmap item. Version planning records it as a
+  dependency of the move, not as part of the appliance.
+- **Which ADRs this needs.** These candidates are decided at version planning:
+  - an appliance serving its own console on the substrate;
+  - Go with SQLite, kept on the card;
+  - a release fetched by the Builder rather than by the appliance.
 - **How v2's login works.** A local password, or the site's identity directory
   ([ADR-0025](/docs/architecture/decisions/platform-services/0025-identity-directory/)), which the
   home site does not have. An ADR when v2 is planned.
-- **How fast the card wears.** Measure the store's writes over a week on the lab server before
-  settling the retention and the sampling interval.
+- **How fast the card wears.** The design expects a few MB in 30 days. Measure the actual writes
+  over a week on the lab server to confirm it.
 - **Where the Stratum 1 plan's other open tasks go.** The appliance takes over the plan's telemetry
   and alerting tasks. The accuracy and antenna requirements stay with the server. Version planning
   rewrites the plan.
