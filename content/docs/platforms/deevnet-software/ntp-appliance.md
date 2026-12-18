@@ -24,6 +24,14 @@ and the pulse's standard deviation under 5 µs. Amber is no fix while the pulse 
 standard deviation from 5 to 50 µs. Red is the pulse not selected, chrony unsynchronised or not
 answering, or over 50 µs. Each change goes in the event log; nothing is pushed to anyone.
 
+**It checks the chain from the GPS to the clock itself, not only chrony's word.** chrony can be
+fooled: it kept a loose wire's mains hum selected as the pulse, and it keeps a pulse whose samples
+have stopped as its reference, coasting. So the console counts the pulse's edges from the kernel
+(one a second), and shows each link: gpsd reporting, the pulse on the wire, chrony answering, gpsd
+passing the time of day to chrony, and chrony taking pulse samples. A broken link is red, and
+named. All of these were found, and each fix proved, by the v1 failure tests
+([plan](/docs/roadmap/stratum1/plan/)).
+
 **It cannot change the time service, and it keeps no position.** The command port answers
 monitoring requests only, gpsd is sent only the request to stream reports, and the unit gives the
 console no capability but binding port 443. The antenna's location is never stored or served.
