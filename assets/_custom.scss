@@ -659,6 +659,21 @@ ul.acc-list {
   color: var(--badge-orange);
 }
 
+// Power Inventory (power-inventory shortcode): three columns and a heading row per
+// rail, so it fits without scrolling sideways, styled like the Hardware Register.
+.markdown table.pw-inventory {
+  width: 100%;
+  td { vertical-align: top; }
+  .pw-watts { width: 1%; min-width: 8em; font-size: 0.9em; }
+  .pw-meta, .pw-notes {
+    font-size: 0.82em;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .pw-notes { margin-top: 0.15em; }
+  tr.pw-rail th { text-align: left; background: var(--bg-subtle); }
+}
+
 // Hardware Register (hardware-register shortcode): three columns, status first,
 // so it fits without scrolling sideways. A unit's parts open beneath it from its
 // toggle, shaded and indented so they read as inside it.

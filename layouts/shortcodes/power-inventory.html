@@ -68,31 +68,42 @@
 {{- $md = $md | append (printf "| **Site** | **%d**%s | **%.1f** | **%s** | **%.1f** | **%.1f** |" $siteN $sn $siteRated (cond (gt $siteIdle 0.0) (printf "%.1f" $siteIdle) "—") $siteOn $siteAll) -}}
 {{- .Page.RenderString (dict "display" "block") (delimit $md "\n") -}}
 {{- else -}}
-{{- $md := slice "| Load | Input | Supply today | Rated, W | Measured idle / load / peak, W | Rail | Shared? |" "|---|---|---|--:|---|---|---|" -}}
+{{- /* Three columns, a heading row for each rail, so nothing scrolls sideways:
+       what the load is, what it takes in and from what, and its watts. */ -}}
+<table class="pw-inventory">
+<thead><tr><th>Load</th><th>Supply</th><th>Watts</th></tr></thead>
+<tbody>
 {{- range $r := $inv.rails -}}
-  {{- range $l := where $loads "rail" $r.id -}}
-    {{- $name := cond (isset $l "register") (printf "`%s`" $l.register) $l.id -}}
-    {{- $desc := printf "%s<br>%s · %s" $name $l.device $l.role -}}
-    {{- with $l.via -}}{{- $desc = printf "%s · *powered through %s*" $desc . -}}{{- end -}}
-    {{- if eq ($l.duty | default "always") "sometimes" -}}{{- $desc = printf "%s · *sometimes on*" $desc -}}{{- end -}}
-    {{- with $l.notes -}}{{- $desc = printf "%s<br><small>%s</small>" $desc . -}}{{- end -}}
-    {{- $inp := printf "%s V, %s" (string $l.input.volts) $l.input.connector -}}
-    {{- $sup := "—" -}}
-    {{- with $l.supply_now -}}{{- $sup = .type -}}{{- end -}}
-    {{- $rated := "—" -}}
-    {{- with $l.rated_w -}}{{- $rated = printf "[%v](%s)" . $l.source -}}
-      {{- with $l.source_kind -}}{{- $rated = printf "%s<br><small>%s</small>" $rated . -}}{{- end -}}
-    {{- end -}}
-    {{- $m := $l.measured | default dict -}}
-    {{- $meas := "—" -}}
-    {{- if or $m.idle_w $m.load_w $m.peak_w -}}
-      {{- $meas = printf "%v / %v / %v" ($m.idle_w | default "—") ($m.load_w | default "—") ($m.peak_w | default "—") -}}
-      {{- with $m.date -}}{{- $meas = printf "%s<br><small>%s</small>" $meas . -}}{{- end -}}
-    {{- end -}}
-    {{- $sh := $l.shareable -}}
-    {{- with $l.shareable_why -}}{{- $sh = printf "%s: %s" $sh . -}}{{- end -}}
-    {{- $md = $md | append (printf "| %s | %s | %s | %s | %s | %s | %s |" $desc $inp $sup $rated $meas $r.title $sh) -}}
+  {{- $in := where $loads "rail" $r.id -}}
+  {{- if $in }}
+<tr class="pw-rail"><th colspan="3">{{ $r.title }}</th></tr>
   {{- end -}}
-{{- end -}}
-{{- .Page.RenderString (dict "display" "block") (delimit $md "\n") -}}
+  {{- range $l := $in -}}
+    {{- $name := cond (isset $l "register") (printf "`%s`" $l.register) $l.id -}}
+    {{- $meta := slice $l.device $l.role -}}
+    {{- with $l.via -}}{{- $meta = $meta | append (printf "powered through %s" .) -}}{{- end -}}
+    {{- if eq ($l.duty | default "always") "sometimes" -}}{{- $meta = $meta | append "sometimes on" -}}{{- end -}}
+    {{- $m := $l.measured | default dict }}
+<tr>
+<td>{{ $.Page.RenderString $name }}
+<div class="pw-meta">{{ $.Page.RenderString (delimit $meta " · ") }}</div>
+  {{- with $l.notes }}<div class="pw-notes">{{ $.Page.RenderString . }}</div>{{ end -}}
+</td>
+<td>{{ $l.input.volts }} V, {{ $.Page.RenderString $l.input.connector }}
+  {{- with $l.supply_now }}<div class="pw-meta">Today: {{ $.Page.RenderString .type }}</div>{{ end }}
+<div class="pw-meta">Shared: {{ $l.shareable }}{{ with $l.shareable_why }}, {{ $.Page.RenderString . }}{{ end }}</div>
+</td>
+<td class="pw-watts">
+  {{- with $l.rated_w }}<div>Rated <a href="{{ $l.source }}">{{ . }}</a></div>
+    {{- with $l.source_kind }}<div class="pw-meta">{{ . }}</div>{{ end -}}
+  {{- end -}}
+  {{- if or $m.idle_w $m.load_w $m.peak_w }}<div>Measured {{ $m.idle_w | default "—" }} / {{ $m.load_w | default "—" }} / {{ $m.peak_w | default "—" }}</div>
+    <div class="pw-meta">idle / load / peak{{ with $m.date }}, {{ . }}{{ end }}</div>
+  {{- end -}}
+  {{- if not (or $l.rated_w $m.idle_w $m.load_w $m.peak_w) }}—{{ end -}}
+</td>
+</tr>
+  {{- end -}}
+{{- end }}
+</tbody></table>
 {{- end -}}
