@@ -1,0 +1,269 @@
+# The Power Inventory's rows: content/docs/platforms/hardware/power-inventory.md draws
+# them with {{< power-inventory >}}. One row per load the kit powers: the basis for
+# sizing one mains-fed supply for the whole kit.
+#
+# id: unique in this file. register: the unit's id in hardware_register.yaml, without
+#   backticks, when it has one.
+# input: what the load takes in, at its own connector.
+# supply_now: the supply it runs from today; watts is that supply's rating.
+# rated_w: the maker's maximum draw, with source: a URL. source_kind says when the
+#   figure is not the maker's datasheet (review, forum). Leave both out when there is
+#   none: the sizing then falls back to the supply's rating.
+# measured: {idle_w, load_w, peak_w, method, date}, at the wall through the load's own
+#   supply, by the page's Measuring method. Left out until measured.
+# rail: the DC rail a shared supply would feed it from (rails, below).
+# shareable: yes | caveat | no, with shareable_why.
+# duty: always (default) | sometimes: counted in the "everything on" total only.
+# via: the id of the load it is powered through (a HAT, a bus-powered drive): its draw
+#   is in that load's figure, and it is left out of the totals.
+# Notes must not contain a pipe character: the table is markdown.
+#
+# NO SERIAL NUMBERS: this repository is public.
+rails:
+  - id: 5V
+    title: 5 V
+  - id: 12V
+    title: 12 V
+  - id: 19V5
+    title: 19.5 V
+  - id: PoE
+    title: 48 V PoE
+  - id: USB-PD
+    title: USB-C PD
+  - id: AC
+    title: Mains only
+
+loads:
+  # --- 5 V ---
+  - id: edge-router
+    register: dv02edg001p01
+    site: mobile
+    device: GL-iNet GL-AXT1800 Slate AX
+    role: Edge router
+    input: {volts: 5, connector: "USB-C, 5 V only (no PD negotiation)"}
+    supply_now: {volts: 5, amps: 4, watts: 20, type: "Its own 5 V 4 A USB-C adapter, 20 W"}
+    rated_w: 8.75
+    source: https://static.gl-inet.com/www/images/products/datasheet/axt1800_datasheet_20260428.pdf
+    rail: 5V
+    shareable: "caveat"
+    shareable_why: "needs up to 4 A at 5 V; a USB-C PD source that will not give more than 3 A at 5 V is not enough"
+    notes: "Under 4.5 W in normal use, by the datasheet. Stays powered when the site is shut down"
+  - id: pi-bank-1
+    register: dv02rpi001p01
+    site: mobile
+    device: Raspberry Pi 4 Model B
+    role: Pi bank
+    input: {volts: 5.1, connector: USB-C}
+    supply_now: {volts: 5.1, amps: 3, type: "USB-C supply; check it is 5.1 V 3 A"}
+    rated_w: 6.4
+    source: https://pidramble.com/node/27
+    source_kind: review, all four cores busy
+    rail: 5V
+    shareable: "caveat"
+    shareable_why: "5.1 V at the board; a long or thin lead drops it below the undervoltage threshold"
+    notes: "About 2.6 W idle, by Raspberry Pi"
+  - id: pi-bank-2
+    register: dv02rpi002p01
+    site: mobile
+    device: Raspberry Pi 4 Model B
+    role: Pi bank
+    input: {volts: 5.1, connector: USB-C}
+    supply_now: {volts: 5.1, amps: 3, type: "USB-C supply; check it is 5.1 V 3 A"}
+    rated_w: 6.4
+    source: https://pidramble.com/node/27
+    source_kind: review, all four cores busy
+    rail: 5V
+    shareable: "caveat"
+    shareable_why: "5.1 V at the board; a long or thin lead drops it below the undervoltage threshold"
+    notes: "No undervoltage since boot (`vcgencmd get_throttled` 0x0, 2026-12-19)"
+  - id: pi-bank-3
+    register: dv02rpi003p02
+    site: mobile
+    device: Raspberry Pi 4 Model B
+    role: Pi bank
+    input: {volts: 5.1, connector: USB-C}
+    supply_now: {volts: 5.1, amps: 3, type: "USB-C supply; check it is 5.1 V 3 A"}
+    rated_w: 6.4
+    source: https://pidramble.com/node/27
+    source_kind: review, all four cores busy
+    rail: 5V
+    shareable: "caveat"
+    shareable_why: "5.1 V at the board; a long or thin lead drops it below the undervoltage threshold"
+  - id: pi-bank-4
+    register: dv02rpi004p01
+    site: mobile
+    device: Raspberry Pi 4 Model B
+    role: Pi bank, NTP appliance
+    input: {volts: 5.1, connector: USB-C}
+    supply_now: {volts: 5.1, amps: 3, type: "USB-C supply; check it is 5.1 V 3 A"}
+    rated_w: 6.4
+    source: https://pidramble.com/node/27
+    source_kind: review, all four cores busy
+    rail: 5V
+    shareable: "caveat"
+    shareable_why: "5.1 V at the board; a long or thin lead drops it below the undervoltage threshold"
+    notes: "No undervoltage since boot (`vcgencmd get_throttled` 0x0, 2026-12-19)"
+  - id: gps
+    site: mobile
+    device: Adafruit Ultimate GPS
+    role: PPS time source
+    via: pi-bank-4
+    input: {volts: "3.3–5", connector: "Pi header"}
+    rated_w: 0.13
+    source: https://www.adafruit.com/product/746
+    source_kind: "25 mA while acquiring, at 5 V"
+    rail: 5V
+    shareable: "yes"
+  - id: sdr-pi
+    register: dv00rpi001p02
+    site: mobile
+    device: Raspberry Pi 4 Model B
+    role: SDR, with the CaribouLite HAT
+    input: {volts: 5.1, connector: USB-C}
+    supply_now: {volts: 5.1, amps: 3, type: "USB-C supply; check it is 5.1 V 3 A"}
+    rated_w: 6.4
+    source: https://pidramble.com/node/27
+    source_kind: review, all four cores busy, without the HAT
+    rail: 5V
+    shareable: "caveat"
+    shareable_why: "5.1 V at the board, and the HAT's draw on top of the Pi's"
+  - id: cariboulite
+    site: mobile
+    device: CaribouLite SDR HAT
+    role: SDR radio
+    via: sdr-pi
+    input: {volts: 5, connector: "Pi header"}
+    rail: 5V
+    shareable: "yes"
+    notes: "No published draw: measure the Pi with the HAT receiving"
+  - id: backup-drive
+    site: mobile
+    device: USB backup drive
+    role: Site backup (ADR-0054)
+    via: mgmt-hypervisor
+    input: {volts: 5, connector: "USB, bus-powered"}
+    rail: 5V
+    shareable: "yes"
+    notes: "Model not yet recorded. A bus-powered 2.5-inch hard drive draws up to 1 A while spinning up, above the 900 mA a USB 3 port promises"
+
+  # --- 12 V ---
+  - id: core-router
+    register: dv02cor002p01
+    site: mobile
+    device: ZimaBoard 832
+    role: Core router
+    input: {volts: 12, connector: "5.5 × 2.5 mm barrel"}
+    supply_now: {volts: 12, amps: 3, watts: 36, type: "ZimaBoard 12 V 3 A adapter, 36 W"}
+    rail: 12V
+    shareable: "yes"
+    notes: "No maximum from the maker beyond a 6 W processor. Reviews measured 2.5 to 3.9 W idle and 9 W with every core busy, with no drives attached"
+  - id: builder
+    register: dv00bld001p01
+    site: mobile
+    device: AOOSTAR N1 PRO (Intel N150)
+    role: Builder
+    input: {volts: 12, connector: "DC barrel; 12 V by a review, size not published"}
+    supply_now: {watts: 35, type: "AOOSTAR adapter, 35 W by the manual; read its label"}
+    rail: 12V
+    shareable: "caveat"
+    shareable_why: "voltage and barrel to confirm from the adapter's label"
+    notes: "Reviews measured 4.5 to 8 W idle and about 28 W peak. Processor package 3.8 W at idle, limit 12 W (RAPL, 2026-12-19)"
+
+  # --- 19.5 V ---
+  - id: mgmt-hypervisor
+    register: dv02hyp001p01
+    site: mobile
+    device: Dell OptiPlex 7050 Micro (i7-6700T)
+    role: Management hypervisor
+    input: {volts: 19.5, connector: "4.5 mm barrel with Dell ID pin"}
+    supply_now: {volts: 19.5, watts: 65, type: "Dell 19.5 V adapter, 65 W for a 35 W processor; read its label"}
+    rail: 19V5
+    shareable: "caveat"
+    shareable_why: "needs a supply that answers on the ID pin as a Dell adapter"
+    notes: "Dell publishes no maximum draw. Processor package 8.2 W with the site running, limit 35 W (RAPL, 2026-12-19). Also powers the backup drive"
+  - id: tenant-hypervisor
+    register: dv02hyp002p02
+    site: mobile
+    device: Dell OptiPlex 7060 Micro (i5-8600T)
+    role: Tenant hypervisor
+    input: {volts: 19.5, connector: "4.5 mm barrel with Dell ID pin"}
+    supply_now: {volts: 19.5, watts: 90, type: "Dell 19.5 V adapter, 90 W for a 35 W processor; read its label"}
+    rail: 19V5
+    shareable: "caveat"
+    shareable_why: "needs a supply that answers on the ID pin as a Dell adapter"
+    notes: "Dell publishes no maximum draw. Processor package 5.0 W with the site running, limit 35 W (RAPL, 2026-12-19)"
+  - id: bench-hypervisor-3
+    register: dv02hyp003p01
+    site: mobile
+    device: Dell OptiPlex 7060 Micro
+    role: Hypervisor, test bench
+    duty: sometimes
+    input: {volts: 19.5, connector: "4.5 mm barrel with Dell ID pin"}
+    supply_now: {volts: 19.5, watts: 90, type: "Dell 19.5 V adapter, 90 W expected; read its label"}
+    rail: 19V5
+    shareable: "caveat"
+    shareable_why: "needs a supply that answers on the ID pin as a Dell adapter"
+    notes: "Off when not in use. A 65 W processor would need Dell's 130 W adapter: record its processor"
+  - id: bench-hypervisor-4
+    register: dv02hyp004p01
+    site: mobile
+    device: Dell OptiPlex 7060 Micro
+    role: Hypervisor, test bench
+    duty: sometimes
+    input: {volts: 19.5, connector: "4.5 mm barrel with Dell ID pin"}
+    supply_now: {volts: 19.5, watts: 90, type: "Dell 19.5 V adapter, 90 W expected; read its label"}
+    rail: 19V5
+    shareable: "caveat"
+    shareable_why: "needs a supply that answers on the ID pin as a Dell adapter"
+    notes: "Off when not in use. A 65 W processor would need Dell's 130 W adapter: record its processor"
+
+  # --- 48 V PoE ---
+  - id: access-point
+    register: dv02wap001p01
+    site: mobile
+    device: TP-Link Omada EAP650-Outdoor
+    role: Wireless access point
+    input: {volts: "42.5–57", connector: "802.3at or passive PoE, RJ45"}
+    supply_now: {volts: 48, watts: 18, type: "Passive PoE injector from the box, 48 V, 18 W by its datasheet; read its label"}
+    rated_w: 14.7
+    source: https://static.tp-link.com/upload/product-overview/2026/202606/20260615/Datasheet_EAP650-Outdoor%20V1.20.pdf
+    rail: PoE
+    shareable: "caveat"
+    shareable_why: "a shared supply feeds it through a 48 V PoE injector, not directly"
+    notes: "5.3 W idle, by the datasheet. The injector is for dry indoor use only"
+
+  # --- USB-C PD ---
+  - id: operator-laptop
+    site: mobile
+    device: Operator laptop, model to record
+    role: Operator seat
+    duty: sometimes
+    input: {volts: "5–20", connector: "USB-C PD"}
+    rail: USB-PD
+    shareable: "yes"
+    notes: "Charging draw depends on the model and its battery: record each laptop that travels"
+  - id: field-monitor
+    site: mobile
+    device: Field monitor, model to record
+    role: Console
+    duty: sometimes
+    input: {volts: "?", connector: "to record"}
+    rail: USB-PD
+    shareable: "caveat"
+    shareable_why: "depends on its input"
+
+  # --- mains only ---
+  - id: access-switch
+    register: dv02acc001p01
+    site: mobile
+    device: TP-Link Omada SG2218
+    role: Access switch
+    input: {volts: "100–240", connector: "AC, IEC mains, internal supply"}
+    supply_now: {type: "Internal mains supply"}
+    rated_w: 12.2
+    source: https://static.tp-link.com/upload/product-overview/2026/202608/20260828/SG2218%28UN%291.30_datasheet.pdf
+    source_kind: at 110 V, hardware version 1.30
+    rail: AC
+    shareable: "no"
+    shareable_why: "no DC input; it stays on mains"
+    notes: "3.5 W standby at 110 V, by the datasheet"
