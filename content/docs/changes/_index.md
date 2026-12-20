@@ -26,7 +26,7 @@ New records start from the [change record template](/docs/runbook/substrate/chan
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
-| CHG-0125 | 2026-12-20 | [OpenBao Patched to 2.7.4](2026/0125-openbao-2-7-4/) | Upgrade | mobile | Planned |
+| CHG-0125 | 2026-12-20 | [OpenBao Patched to 2.7.4](2026/0125-openbao-2-7-4/) | Upgrade | mobile | In Progress |
 | CHG-0124 | 2026-12-18 | [The Core Router Prefers the GPS Time Server](2026/0124-router-prefers-gps-time-server/) | Configuration | mobile | Planned |
 | CHG-0123 | 2026-12-15 | [The Core Router as the Site's Time Source](2026/0123-ntp-from-core-router/) | Configuration | mobile | Complete |
 | CHG-0122 | 2026-12-13 | [Core Router Moved to the VNOPN F12](2026/0122-core-router-f12/) | Deployment · Migration | mobile | Planned |
