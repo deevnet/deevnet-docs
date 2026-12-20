@@ -8,7 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
-| CHG-0125 | 2026-12-20 | [OpenBao Patched to 2.7.4](0125-openbao-2-7-4/) | Upgrade | mobile | In Progress |
+| CHG-0125 | 2026-12-20 | [OpenBao Patched to 2.7.4](0125-openbao-2-7-4/) | Upgrade | mobile | Complete |
 | CHG-0124 | 2026-12-18 | [The Core Router Prefers the GPS Time Server](0124-router-prefers-gps-time-server/) | Configuration | mobile | Planned |
 | CHG-0123 | 2026-12-15 | [The Core Router as the Site's Time Source](0123-ntp-from-core-router/) | Configuration | mobile | Complete |
 | CHG-0122 | 2026-12-13 | [Core Router Moved to the VNOPN F12](0122-core-router-f12/) | Deployment · Migration | mobile | Planned |
