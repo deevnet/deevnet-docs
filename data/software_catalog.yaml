@@ -237,10 +237,10 @@ tables:
       advisory_source: 'Watched daily: Fedora updates, with each advisory''s severity'
     - component: '**OpenBao**'
       vm: '`dv02idn001v01`'
-      version: '**2.7.3**'
+      version: '**2.7.4**'
       license: MPL-2.0
       support: Community (Linux Foundation project)
-      source: Pin; upgraded 2026-11-29 ([CHG-0104](/docs/changes/2026/0104-openbao-2-7-3/))
+      source: Pin; patched 2026-12-20 ([CHG-0125](/docs/changes/2026/0125-openbao-2-7-4/))
       release_source: 'Watched daily: tags of `openbao/openbao`. End of life from endoflife.date'
       advisory_source: 'Watched daily: GitHub security advisories of `openbao/openbao`'
     - component: '**PowerDNS Authoritative**'
