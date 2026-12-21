@@ -8,7 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
-| CHG-0126 | 2026-12-21 | [Metrics Store, vmauth and vmalert Patched to v1.158.0](0126-victoriametrics-1-158-0/) | Upgrade | mobile | Planned |
+| CHG-0126 | 2026-12-21 | [Metrics Store, vmauth and vmalert Patched to v1.158.0](0126-victoriametrics-1-158-0/) | Upgrade | mobile | In Progress |
 | CHG-0125 | 2026-12-20 | [OpenBao Patched to 2.7.4](0125-openbao-2-7-4/) | Upgrade | mobile | Complete |
 | CHG-0124 | 2026-12-18 | [The Core Router Prefers the GPS Time Server](0124-router-prefers-gps-time-server/) | Configuration | mobile | Planned |
 | CHG-0123 | 2026-12-15 | [The Core Router as the Site's Time Source](0123-ntp-from-core-router/) | Configuration | mobile | Complete |
