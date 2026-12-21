@@ -16,9 +16,12 @@ provisioning-only: nothing at runtime depends on it being up.
 |---|---|
 | **Repository** | `deevnet-provisioning-api`, Go ([version](/docs/platforms/software-catalog/#deevnets-own-software)) |
 | **Runs on** | `dv02prv001v01`, 10.20.25.20, as two podman containers under systemd: `deevnet-api` (on the host's loopback address; tenants reach it at `https://api.mobile.deevnet.net` through the host's [service proxy](/docs/platforms/management-plane/substrate-service-vms/#the-service-proxy)) and `deevnet-api-db` (PostgreSQL, on a private podman network, no published port) |
-| **Deployed by** | `deevnet.mgmt` role `deevnet_api`: `ansible-playbook playbooks/site.yml --limit deevnet_api`. The image is built and staged on the Builder (`make stage`) and pushed to the host, never pulled. The role ends by checking `/readyz` and that `/version` is the pinned version |
+| **Deployed by** | `make release` in the repository, on the Builder: it opens the release's pull request and one in `deevnet.mgmt` pinning the API and the log writer to the new tag, then, once both are merged, tags, stages the image and every binary, and runs the `deevnet_api` role (`ansible-playbook playbooks/site.yml --tags deevnet-api`), stopping for a work session when OpenBao is sealed. The image is pushed to the host, never pulled. The role ends by checking `/readyz` and that `/version` is the pinned version; the release checks `/version` again |
 | **Contract** | `api/openapi.yaml` in the repository (OpenAPI 3.1), published as the [API reference](https://deevnet.github.io/deevnet-provisioning-api/docs/reference/) |
 | **Documentation** | [deevnet.github.io/deevnet-provisioning-api](https://deevnet.github.io/deevnet-provisioning-api/), with [release notes](https://deevnet.github.io/deevnet-provisioning-api/docs/release-notes/) for every version |
+
+
+**Every release runs on the substrate.** One tag covers everything the repository builds: the API, its two writers and `tenant2backend`. A release is cut with `make release`, which carries it through to the API and the log writer running the tag, so the update watcher reports the API behind only for a release still waiting on its pull requests or a work session.
 
 ---
 
