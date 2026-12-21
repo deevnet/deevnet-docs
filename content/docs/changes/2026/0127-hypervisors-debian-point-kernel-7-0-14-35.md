@@ -10,8 +10,8 @@ weight: -127
 | **Date** | 2026-12-21 |
 | **Change type** | Upgrade |
 | **Classification** | Disruptive: each node reboots, and the guests on `dv02hyp002p02` and `dv02hyp001p01` restart with it |
-| **Status** | **In Progress.** Step 1 done 2026-12-21: both test-bench nodes on kernel 7.0.14-35, nothing waiting. Steps 2 and 3 wait for their windows |
-| **Window** | Step 1: 2026-12-21, the test bench, no guests. Steps 2 and 3: one window each, chosen by the operator; step 3 stops every substrate service VM for the length of a reboot |
+| **Status** | **Complete.** 2026-12-21: all four hypervisors on kernel 7.0.14-35 with nothing waiting, every guest back, the health watcher all well |
+| **Window** | 2026-12-21 13:37–14:00 UTC, operator at the Builder, one node at a time. Step 2 stopped the tenant VMs for about 1½ minutes and step 3 every substrate service VM for about 2 minutes, plus their staggered start; no tenant traffic in the window |
 | **Site** | mobile |
 | **Systems** | `dv02hyp003p01`, `dv02hyp004p01` (the test bench, no guests); `dv02hyp002p02` (5 tenant VMs); `dv02hyp001p01` (8 substrate service VMs) |
 | **Automation** | None for the updates: `apt` on each node, by hand, as in [CHG-0112](/docs/changes/2026/0112-hypervisors-openssl-point-updates/). Checked by the update and health watchers |
@@ -67,9 +67,9 @@ and can be picked at boot if the new one fails.
 ## To close
 
 - [x] Step 1: `dv02hyp003p01` and `dv02hyp004p01` upgraded, nothing waiting, both on 7.0.14-35 after a warm reboot
-- [ ] Step 2: `dv02hyp002p02` upgraded and rebooted, all 5 VMs running, SDN state unchanged, tenant egress works
-- [ ] Step 3: `dv02hyp001p01` upgraded and rebooted, all 8 VMs running, health watcher all well
-- [ ] The update watcher's fresh scan shows nothing waiting on any hypervisor
+- [x] Step 2: `dv02hyp002p02` upgraded and rebooted, all 5 VMs running, SDN state unchanged, tenant egress works
+- [x] Step 3: `dv02hyp001p01` upgraded and rebooted, all 8 VMs running, health watcher all well
+- [x] The update watcher's fresh scan shows nothing waiting on any hypervisor
 
 ## Outcome
 
@@ -91,3 +91,45 @@ the PXE chainload.** Ran 2026-12-21 13:37–13:44 UTC, `dv02hyp003p01` first.
 **The core router held throughout:** it answered `curl` to `https://10.20.99.1` before and after
 each download and each reboot, and the Builder's ping to `1.1.1.1` through it lost none of 151,
 with a round trip of at most 27 ms.
+
+### Step 2: `dv02hyp002p02`
+
+**The tenant hypervisor took the same 38 upgrades and came back with its tenants' network exactly as
+before.** It boots from its disk, not through PXE, as it did before the change.
+
+| Check | Before | After |
+|---|---|---|
+| Download, install | — | 165 MB in 18 s; success in 56 s, no errors or warnings; nothing waiting, no failed units |
+| Reboot | — | down 13:48:49, SSH back 13:49:35 UTC, kernel 7.0.14-35 |
+| VMs | 5 running (2040, 2080, 2160, 2161, 2162), all `onboot: 1`; template 100 stopped | the same 5 running, 100 stopped |
+| SDN zones, vnets | 4 EVPN zones, 4 vnets (tags 20010–20040) | identical |
+| VRFs | `vrf_cdeever`, `vrf_eds`, `vrf_mabell`, `vrf_tdemo` up | identical |
+| FRR running configuration (sha256) | `11c2d980…3c1a` | identical |
+| Tenant egress to `1.1.1.1` through the VRFs | `tdemo`, `cdeever`, `eds` 2 of 2 | all four 2 of 2 |
+
+### Step 3: `dv02hyp001p01`
+
+**The substrate hypervisor took the same upgrades, and its 8 service VMs came back in their startup
+order.** OpenBao was sealed before the reboot and is sealed after it; a session opens it as usual.
+
+| Check | Result |
+|---|---|
+| Download, install | 165 MB in 18 s; success in 48 s, no errors or warnings; nothing waiting, no failed units |
+| Reboot | down 13:53:41, SSH back 13:54:26 UTC, kernel 7.0.14-35 |
+| VMs | all 8 running (200–208, 203 absent as before); template 101 stopped |
+| Health watcher | the 13:55 UTC run, during the guests' staggered start, failed the service VMs once; the 14:00 UTC run: 16 checks, 0 failing, nothing raised |
+
+**The core router held throughout steps 2 and 3:** the Builder's ping to `1.1.1.1` through it lost
+none of 488, with a round trip of at most 60 ms, during the reboots.
+
+**The update watcher's fresh scan (13:58 UTC) shows nothing waiting on `dv02hyp001p01` or
+`dv02hyp002p02`;** the test-bench nodes are left out of its scans while they carry
+`watch_skip_reason`, and showed nothing waiting by hand.
+
+## Follow-ups
+
+- **`dv02hyp002p02` keeps 12 kernels in `/boot`,** back to 6.5, where the other three keep two
+  or three. Remove the old ones at its next patch.
+- **The patch server's `health_status` read the 13:55 UTC report after the 14:00 UTC run had
+  passed;** the watcher itself was current. To look into.
+
