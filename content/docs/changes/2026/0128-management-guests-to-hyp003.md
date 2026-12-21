@@ -1,0 +1,266 @@
+---
+title: "CHG-0128: Management Guests Moved to dv02hyp003p01"
+weight: -128
+---
+
+# CHG-0128: Management Guests Moved to dv02hyp003p01
+
+| | |
+|---|---|
+| **Date** | 2026-12-22 (planned) |
+| **Change type** | Migration |
+| **Classification** | Disruptive: each substrate service is down while its guest is rebuilt on the new node, one at a time |
+| **Status** | Planned |
+| **Window** | 2026-12-22, operator at the Builder, one guest at a time; no tenant work through the API during the `dv02idn001v01` and `dv02prv001v01` moves |
+| **Site** | mobile |
+| **Systems** | `dv02hyp003p01` (the stand-in), `dv02hyp001p01` (the node being emptied), `dv02acc001p01` (its port), and the guests `dv02idn001v01`, `dv02obj001v01`, `dv02prv001v01`, `dv02msg001v01`, `dv02col001v01`, `dv02obs001v01`, `dv02nms001v01`, `dv02bld001v01` |
+| **Automation** | `deevnet.net`: `make switch`, `playbooks/proxmox-node-network.yml`; `deevnet.builder`: `site.yml --tags proxmox-access,isos --limit dv02hyp003p01`, `make hypervisor-orphans`; `deevnet-image-factory`: a Fedora template on the new node; `deevnet.mgmt`: `site.yml --limit <guest>`, `playbooks/openbao.yml`, `make backup-now`, `make backup-restore`, `make reconcile`, `make discover`; against `ansible-inventory-deevnet/mobile` |
+| **Risk** | Medium. The `dv02idn001v01` move is the first real rebuild of OpenBao from the vault: its drill has never been run. Most likely to go wrong: a tenant secret that does not read back after it |
+| **Related changes** | [CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/) (the stand-in built to the standard), [CHG-0108](/docs/changes/2026/0108-restore-one-part/) (the one-part restore), [CHG-0036](/docs/changes/2026/0036-openbao-keys-from-the-vault/) (OpenBao's keys from the vault) |
+| **Related incidents** | None |
+| **Related runbooks** | [Build a Management-Hypervisor VM](/docs/runbook/substrate/building-recovery/build-management-hypervisor-vm/), [Backup and Restore](/docs/runbook/substrate/recovery/backup-and-restore/), [OpenBao Drills](/docs/runbook/substrate/recovery/substrate-secrets-drills/), [Omada Controller Recovery](/docs/runbook/substrate/recovery/omada-controller-recovery/) |
+
+---
+
+## Summary
+
+**Every substrate service VM moves from `dv02hyp001p01` to `dv02hyp003p01`, so that
+`dv02hyp001p01` can be reinstalled to the [Hypervisor Storage standard](/docs/standards/hypervisor-storage/).**
+This is the first move of the [Hypervisor Storage plan](/docs/roadmap/infrastructure/substrate/hypervisor-storage/plan/)'s
+converge approach. The tenant guests move to `dv02hyp004p01` in a later change.
+
+Today `dv02hyp001p01` runs eight service VMs and the substrate Fedora template, all on
+`local-lvm-big-thin`. `dv02hyp003p01` was built to the standard and has no guests: its port carries
+only the management VLAN, and its `vmbr0` is not VLAN-aware.
+
+**Each guest moves as a plain rebuild from code.** It keeps its name, MAC, IP and certificate
+([naming standard](/docs/standards/naming/) §3.5). Only `mgmt_vm.hypervisor`, `mgmt_vm.node` and
+its storage change in its host_vars. The old VM is stopped before the new one is built, because
+both have the same MAC and IP. Its data comes back from the backup, from its own export, or from a
+copy of its data directory. The old VM is removed once the new one's checks pass.
+
+| Guest | Data | Comes back from |
+|---|---|---|
+| `dv02idn001v01` | OpenBao; PowerDNS (tenant zones and records) | OpenBao: rebuilt from the vault. PowerDNS: its SQLite file, copied from the old VM |
+| `dv02obj001v01` | The state bucket; tenants' buckets | The state bucket: `make backup-restore ONLY=state`. Tenants' buckets: copied from the old VM's `/srv` |
+| `dv02prv001v01` | The API's database | `make backup-restore ONLY=database` |
+| `dv02msg001v01` | Broker accounts | The broker's data directory, copied from the old VM |
+| `dv02col001v01` | Nothing of note | Code |
+| `dv02obs001v01` | Logs, metrics, dashboards | Code and a reconcile. Stored logs and metrics are not kept |
+| `dv02nms001v01` | The Omada controller | Its settings backup in the inventory |
+| `dv02bld001v01` | None (the standby Builder) | Code |
+
+**Copies go small and slow.** Each data copy is measured first. One of a few megabytes goes
+through the Builder; anything large goes between the hypervisors on the management segment, never
+in bulk through the core router.
+
+## Goal
+
+- `qm list` on `dv02hyp001p01` shows no guests but the substrate template; `dv02hyp003p01` runs all
+  eight service VMs, on `local-lvm` or `data-lvm` as the standard places them.
+- Every guest's host_vars names `dv02hyp003p01` and a storage of the standard.
+- The health watcher reports all well, and `make discover` reports no drift.
+- Every tenant reads back with `secrets_stored` true, and both tenant CAs serve their baseline
+  fingerprints.
+- `make backup-now` runs from `dv02prv001v01` on its new node, to the backup drive.
+- The Omada controller sees every device.
+- `segment-check.sh` passes.
+
+## Scope
+
+**In scope:** preparing `dv02hyp003p01` (port, bridge, access, template, USB mapping); moving the
+eight service VMs; the hypervisor addresses hard-coded in checks.
+
+**Out of scope:** the tenant guests and `dv02hyp004p01` (a later change); reinstalling
+`dv02hyp001p01` (a later change); the substrate template on `dv02hyp001p01`, which goes with its
+reinstall.
+
+## Risk and impact
+
+| Risk | Where | Guard |
+|---|---|---|
+| A tenant secret does not read back after OpenBao's rebuild | `dv02idn001v01` | The OpenBao drill's baseline is taken first, and its checks run before anything else moves. Until the old VM is removed, it is the undo |
+| The old and new VM run at once, with the same MAC and IP | Every guest | The old VM is stopped, and confirmed stopped, before `site.yml` runs |
+| A bulk copy hangs the core router | Data copies | Measured first; large ones go between hypervisors on the management segment |
+| The backup drive is not seen by the new node | `dv02prv001v01` | The USB mapping is made and checked on `dv02hyp003p01` before `dv02prv001v01` moves |
+| The stand-in's port change cuts its management | `dv02acc001p01` gi1/0/6 | Only tagged VLANs are added; the management VLAN stays native |
+
+## Prerequisites
+
+- [ ] The inventory decrypted (`make unvault`), collections built
+- [ ] The code PRs merged: host_vars for `dv02hyp003p01` (network, USB mapping role) and for each guest (node, storage); `dv02acc001p01` gi1/0/6 to `[25, 35, 99]`; the image factory's template target for any node; `segment-check.sh` reading hypervisor addresses from inventory
+- [ ] The health watcher reports all well, and `make discover` no drift, before the start
+- [ ] A fresh backup: `make backup-now`, and `make backup-verify`
+- [ ] The Omada settings backup current: `make backup-wireless` in `deevnet.net`
+- [ ] The OpenBao drill's baseline: both tenant CAs' fingerprints, and every tenant with `secrets_stored` true
+- [ ] The unseal-share holders at hand for the OpenBao rebuild
+
+## Procedure
+
+**Each guest's move, from step 3 on, follows the same pattern:** export its data (where listed);
+stop it on `dv02hyp001p01`, and confirm it is stopped; merge its host_vars change; run
+`site.yml --limit <guest>`; restore its data; run its checks and the health watcher; remove the
+old VM. The next guest starts only after the checks pass.
+
+### Step 1: Prepare dv02hyp003p01
+
+Not disruptive: no guest runs on it.
+
+**Run:**
+
+```bash
+# deevnet.net: the port, then the bridge
+make switch
+ansible-playbook playbooks/proxmox-node-network.yml -e target=dv02hyp003p01 --tags interfaces
+# deevnet.builder: access (USB mapping role) and the Fedora ISO
+ansible-playbook playbooks/site.yml --tags proxmox-access,isos --limit dv02hyp003p01
+# deevnet-image-factory: the substrate template on the new node
+make proxmox-fedora-pve1 PVE1_HOST=dv02hyp003p01 PVE1_NODE=dv02hyp003p01 PVE1_STORAGE_POOL=data-lvm
+```
+
+Then make the `deevnet-backup` USB mapping on `dv02hyp003p01`, for the drive's `13fe:6300`.
+
+**Verify:**
+
+1. gi1/0/6 carries VLANs 25 and 35 tagged and 99 untagged; `dv02hyp003p01` still answers on 10.20.99.23.
+2. `vmbr0` is VLAN-aware.
+3. A `fedora-server-*` template is on `dv02hyp003p01`.
+4. The `deevnet-backup` mapping exists.
+
+**Undo:** [Undo Step 1](#undo-step-1)
+
+### Step 2: The hard-coded hypervisor addresses
+
+`segment-check.sh` reads the management hypervisor's address from inventory. Not disruptive.
+
+**Verify:** `segment-check.sh` passes before any guest moves.
+
+**Undo:** revert the PR.
+
+### Step 3: dv02idn001v01 (OpenBao, PowerDNS)
+
+Disruptive: name resolution for tenants and the substrate's secrets are down until it is back.
+Tenant work through the API stops for this step.
+
+**Run:** copy `/var/lib/powerdns/pdns.sqlite3` from the old VM, with PowerDNS stopped. Then stop the
+old VM, and build the new one. Then follow [OpenBao Drills: The rebuild](/docs/runbook/substrate/recovery/substrate-secrets-drills/#the-rebuild)
+steps 2 to 5 on the new VM: the new VM's empty storage stands in for the set-aside one, and the
+old VM holds the storage the old shares open. Put the PowerDNS file back and restart it.
+
+**Verify:** the drill's checks. Both tenant CAs serve the baseline fingerprints; every tenant reads
+back with `secrets_stored` true; the image factory's credentials still resolve; and every tenant's
+DNS zone answers with its records.
+
+**Undo:** [Undo Step 3](#undo-step-3)
+
+### Step 4: dv02obj001v01 (object store)
+
+Disruptive: the state store is down until it is back.
+
+**Run:** copy the tenants' buckets from the old VM's `/srv`, with MinIO stopped. Stop the old VM;
+build the new one; `make backup-restore CONFIRM=dv02prv001v01 ONLY=state`; put the tenants'
+buckets back; `make reconcile NAME=--all` for users and policies.
+
+**Verify:** the state bucket lists every tenant's state; each tenant's bucket lists what it held.
+
+**Undo:** [Undo a guest](#undo-a-guest)
+
+### Step 5: dv02prv001v01 (the API, with the backup drive)
+
+Disruptive: the API is down until it is back.
+
+**Run:** stop the old VM; move the backup drive to `dv02hyp003p01`; build the new one;
+`make backup-restore CONFIRM=dv02prv001v01 ONLY=database`.
+
+**Verify:** the API's tenant count and each tenant's workloads match the backup; `make backup-now`
+writes to the drive.
+
+**Undo:** [Undo a guest](#undo-a-guest), with the drive moved back.
+
+### Step 6: dv02msg001v01, dv02col001v01, dv02obs001v01
+
+One at a time, in that order. Disruptive per service.
+
+**Run:** copy the broker's data directory from the old `dv02msg001v01`, with the broker stopped,
+before it is stopped. Then each guest as in the pattern, and `make reconcile NAME=--all` after
+`dv02obs001v01` for its users and organizations.
+
+**Verify:** each tenant's broker account connects; logs and metrics arrive on the new
+`dv02obs001v01`.
+
+**Undo:** [Undo a guest](#undo-a-guest)
+
+### Step 7: dv02nms001v01 (Omada controller)
+
+Disruptive for management of the wireless network; Wi-Fi keeps running.
+
+**Run:** stop the old VM; build the new one; restore the settings backup as in
+[Omada Controller Recovery](/docs/runbook/substrate/recovery/omada-controller-recovery/).
+
+**Verify:** the controller sees the AP and the switch as connected; tenant PPSK keys are present.
+
+**Undo:** [Undo a guest](#undo-a-guest)
+
+### Step 8: dv02bld001v01 (standby Builder)
+
+Not disruptive: it is a standby.
+
+**Run:** stop the old VM; build the new one.
+
+**Verify:** the health watcher reports it well.
+
+**Undo:** [Undo a guest](#undo-a-guest)
+
+## Verification
+
+Every point under [Goal](#goal), checked after step 8. Then `make hypervisor-orphans` in
+`deevnet.builder` on `dv02hyp001p01` and `dv02hyp003p01` reports nothing left but the template.
+
+## Undo
+
+### Undo Step 1
+
+Revert the port and bridge PRs and run `make switch` and `proxmox-node-network.yml` again; remove the
+template and the mapping from `dv02hyp003p01`.
+
+### Undo a guest
+
+Until the old VM is removed: stop the new VM, revert its host_vars PR, and start the old VM on
+`dv02hyp001p01`. Once the old VM is removed, the undo is to rebuild it there from code, as the
+move did.
+
+### Undo Step 3
+
+As for any guest, with one addition: the old VM's OpenBao opens only with the old shares, so they
+are kept until the new OpenBao's checks pass, then replaced by the new ones.
+
+## To close
+
+**This change closes when every item below is done.**
+
+- [ ] Step 1: dv02hyp003p01 prepared (port, bridge, access, template, USB mapping)
+- [ ] Step 2: segment-check.sh reads hypervisor addresses from inventory
+- [ ] Step 3: dv02idn001v01 on dv02hyp003p01, OpenBao rebuilt, every tenant's secrets read back
+- [ ] Step 4: dv02obj001v01 on dv02hyp003p01, state and tenants' buckets back
+- [ ] Step 5: dv02prv001v01 on dv02hyp003p01, database back, a backup written to the drive
+- [ ] Step 6: dv02msg001v01, dv02col001v01, dv02obs001v01 on dv02hyp003p01
+- [ ] Step 7: dv02nms001v01 on dv02hyp003p01, the controller sees every device
+- [ ] Step 8: dv02bld001v01 on dv02hyp003p01
+- [ ] Verification: health watcher all well, `make discover` no drift, `make hypervisor-orphans` clean
+- [ ] Hypervisor Storage plan: the management move marked done
+
+## Outcome
+
+*Completed after the change has run.*
+
+| When | Steps | What happened |
+|---|---|---|
+| | | |
+
+### Departures from the plan
+
+-
+
+## Follow-ups
+
+- [ ] `dv02hyp004p01`'s stale "not cabled" note in its host_vars

@@ -122,6 +122,7 @@ outage per service: the old and new copy share a MAC and an IP, so they never ru
   they replace, a Fedora template on each (the image factory's per-node targets generalised), and
   no hypervisor address hard-coded in checks {{< added "2026-12-21" >}}
 - ⏳ Move the management guests to `dv02hyp003p01`, in build order, one change record
+  ([CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/), planned 2026-12-22)
   {{< added "2026-12-21" >}}
 - ⏳ Move the tenant guests to `dv02hyp004p01`, one change record {{< added "2026-12-21" >}}
 - ⏳ Reinstall `dv02hyp001p01` and `dv02hyp002p02` to the standard, one change record
