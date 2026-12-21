@@ -7,7 +7,7 @@ aliases:
 weight: 5
 tasks_completed: 5
 tasks_in_progress: 0
-tasks_planned: 3
+tasks_planned: 9
 ---
 
 # Hypervisor Storage: Project Plan
@@ -88,6 +88,22 @@ restore from backup; there is no redundancy.
 
 ## Converge the nodes 🔄
 
+**Approach.** `dv02hyp001p01` and `dv02hyp002p02` are converged through the two nodes already
+built to the standard: `dv02hyp003p01` stands in for `dv02hyp001p01`, and `dv02hyp004p01` for
+`dv02hyp002p02`.
+
+1. Each guest moves to its stand-in as a plain rebuild from code: same name, MAC, IP and
+   certificate ([naming standard](/docs/standards/naming/) §3.5). Only its node and storage
+   change in inventory. Its data is restored from backup, and the old VM is removed once the
+   guest's checks pass.
+2. `dv02hyp001p01` and `dv02hyp002p02` are reinstalled hands-free to the standard, the way
+   [CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/) installed the new nodes, each on a
+   new OS disk.
+3. Every guest moves back the same way.
+
+`dv02hyp003p01` and `dv02hyp004p01` end idle, still bound for the home site. Each move is a short
+outage per service: the old and new copy share a MAC and an IP, so they never run together.
+
 - ✅ Build `dv02hyp003p01` and `dv02hyp004p01` to the standard from their first install: NVMe OS
   disk with `local-lvm` and the reserved space, SATA data disk as `vg_data`/`data-lvm`
   ([CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/)) {{< added "2026-12-05" >}}
@@ -98,6 +114,20 @@ restore from backup; there is no redundancy.
 - ⏳ Fit a new OS disk in `dv02hyp001p01` and `dv02hyp002p02` as each is reinstalled, and keep each
   old disk, still working, as a spare in the [Hardware Register](/docs/platforms/hardware/register/)
   ([R-19](/docs/policies/risk-management/risk-register/)) {{< added "2026-12-06" >}}
+- ⏳ Research before any move: both nodes' disks against the standard, and whether new disks
+  are needed; how tenants are placed on `dv02hyp002p02` and what its network needs on
+  `dv02hyp004p01`; what becomes of VM 104; what each guest restores from, and the gaps (tenant
+  buckets on the object store, observability data) {{< added "2026-12-21" >}}
+- ⏳ Prepare the stand-ins: switch ports and bridges (`proxmox_node_network`) matching the nodes
+  they replace, a Fedora template on each (the image factory's per-node targets generalised), and
+  no hypervisor address hard-coded in checks {{< added "2026-12-21" >}}
+- ⏳ Move the management guests to `dv02hyp003p01`, in build order, one change record
+  {{< added "2026-12-21" >}}
+- ⏳ Move the tenant guests to `dv02hyp004p01`, one change record {{< added "2026-12-21" >}}
+- ⏳ Reinstall `dv02hyp001p01` and `dv02hyp002p02` to the standard, one change record
+  {{< added "2026-12-21" >}}
+- ⏳ Move every guest back, then run `make hypervisor-orphans` on all four nodes
+  {{< added "2026-12-21" >}}
 
 ## Guest configuration survives a rebuild ✅
 
