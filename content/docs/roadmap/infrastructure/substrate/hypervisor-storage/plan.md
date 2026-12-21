@@ -5,9 +5,9 @@ aliases:
   - /docs/projects/hypervisor-storage/
   - /projects/hypervisor-storage/
 weight: 5
-tasks_completed: 5
+tasks_completed: 6
 tasks_in_progress: 0
-tasks_planned: 9
+tasks_planned: 8
 ---
 
 # Hypervisor Storage: Project Plan
@@ -114,10 +114,36 @@ outage per service: the old and new copy share a MAC and an IP, so they never ru
 - ⏳ Fit a new OS disk in `dv02hyp001p01` and `dv02hyp002p02` as each is reinstalled, and keep each
   old disk, still working, as a spare in the [Hardware Register](/docs/platforms/hardware/register/)
   ([R-19](/docs/policies/risk-management/risk-register/)) {{< added "2026-12-06" >}}
-- ⏳ Research before any move: both nodes' disks against the standard, and whether new disks
+- ✅ Research before any move: both nodes' disks against the standard, and whether new disks
   are needed; how tenants are placed on `dv02hyp002p02` and what its network needs on
   `dv02hyp004p01`; what becomes of VM 104; what each guest restores from, and the gaps (tenant
   buckets on the object store, observability data) {{< added "2026-12-21" >}}
+
+Done 2026-12-21. Findings, and the owner's decisions on them:
+
+- **Disks.** Both nodes have a 512 GB SATA OS disk and a 2 TB SATA SSD data disk; the standard
+  node has a 1 TB NVMe OS disk. The data disks stay; each node gets the new OS disk already
+  planned. VM 104 is gone. `dv02hyp001p01` still holds ten snapshots taken before CHG-0094, which
+  go with its reinstall.
+- **Order.** The management guests move first, and the tenants only once the management plane is
+  proven on `dv02hyp003p01`: the tenant move needs the API, OpenBao and DNS up and stable.
+- **Management guests.** Each changes only its node and storage in inventory. The stand-in needs
+  its switch port to carry the guests' segments (25, 35), a VLAN-aware `vmbr0`, a Fedora template,
+  and the backup drive's USB mapping; the drive moves with `dv02prv001v01`. The move of
+  `dv02idn001v01` is the first real OpenBao rebuild from the vault.
+- **Tenants move together.** The API places every tenant on one node (`deevnet_tenant_fabric.node`),
+  so the node, the API's Proxmox address and token, the firewall rule to the tenant hypervisor
+  and `tenant_hypervisors` switch in one step. The stand-in needs the tenant VLANs (50, 51) on its
+  port, the transit and underlay interfaces, the egress agent, the API's Proxmox roles and token,
+  a tenant template and its own fabric directory in `deevnet-tenant-fabric`. It takes over the
+  exit node's addresses (`10.20.50.22`, `10.20.51.22`) while `dv02hyp002p02` is off the tenant
+  VLANs, so the router's route and the API's secret-reader binding stay as they are.
+- **Workloads come back by replace.** `make reconcile --all` rebuilds the tenant networks;
+  each workload is rebuilt with `terraform apply -replace`, one at a time, and keeps its VMID, MAC
+  and address. A plain apply does not rebuild a missing VM.
+- **Tenant data.** Nothing in the substrate backs up what is inside a tenant VM. `eds-services`'
+  data is kept: dumped before its VM stops and restored after. `cdeever` starts empty and `tdemo`
+  is rebuilt from its repository.
 - ⏳ Prepare the stand-ins: switch ports and bridges (`proxmox_node_network`) matching the nodes
   they replace, a Fedora template on each (the image factory's per-node targets generalised), and
   no hypervisor address hard-coded in checks {{< added "2026-12-21" >}}
