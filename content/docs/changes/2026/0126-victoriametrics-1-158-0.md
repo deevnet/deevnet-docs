@@ -10,7 +10,7 @@ weight: -126
 | **Date** | 2026-12-21 |
 | **Change type** | Upgrade |
 | **Classification** | Disruptive, briefly |
-| **Status** | **In Progress.** 2026-12-21: all five on v1.158.0 and every check passed; the pre-upgrade copy is still to delete |
+| **Status** | **Complete.** 2026-12-21: all five on v1.158.0, the pre-upgrade copy deleted |
 | **Window** | About half an hour, operator at the Builder. Metrics ingest and queries are refused for seconds while the store is copied (step 2) and at each container's restart (steps 3 and 4); log ingest and queries for seconds at vmauth's restart. Ran 2026-12-21 12:43–12:50 UTC, with no tenant traffic in the window |
 | **Site** | mobile |
 | **Systems** | `dv02obs001v01` (the observability store: vmstorage, vminsert, vmselect, vmauth, the tenants' vmalert); `dv00bld001p01` and `dv02bld001v01` (the artifact servers) |
@@ -222,7 +222,7 @@ Restore the inventory's artifact entries to v1.156.0. The v1.158.0 tarballs can 
 - [x] Step 4: vmauth on v1.158.0, its checks passing, new data written and found
 - [x] Step 5: `make discover` run, and the Software Catalog updated from its report
 - [x] The update watcher clear of vmauth and VictoriaMetrics cluster advisories
-- [ ] The copy `/srv/victoriametrics/storage-v1.156.0` deleted
+- [x] The copy `/srv/victoriametrics/storage-v1.156.0` deleted
 
 ## Outcome
 
@@ -247,6 +247,8 @@ operator's token proves the routing path.
 **v1.159.0 was released at 08:56 UTC the same day**, before the change ran but after the watcher's
 daily scan. It carries no update notes and no advisory, only a Go 1.27.5 toolchain bump, so this
 change stayed on v1.158.0; the watcher now shows v1.159.0 as the next release, for the next cycle.
+
+**The copy `/srv/victoriametrics/storage-v1.156.0` was deleted at 12:53 UTC the same day**, at the owner's word, closing the change. From here the way back for the store is forward; vmauth and vmalert can still go back by the image.
 
 ### Departures from the plan
 
