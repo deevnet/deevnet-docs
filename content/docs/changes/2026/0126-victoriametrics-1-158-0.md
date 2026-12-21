@@ -7,11 +7,11 @@ weight: -126
 
 | | |
 |---|---|
-| **Date** | 2026-12-21 (planned) |
+| **Date** | 2026-12-21 |
 | **Change type** | Upgrade |
 | **Classification** | Disruptive, briefly |
-| **Status** | Planned |
-| **Window** | About half an hour, operator at the Builder. Metrics ingest and queries are refused for seconds while the store is copied (step 2) and at each container's restart (steps 3 and 4); log ingest and queries for seconds at vmauth's restart |
+| **Status** | **In Progress.** 2026-12-21: all five on v1.158.0 and every check passed; the pre-upgrade copy is still to delete |
+| **Window** | About half an hour, operator at the Builder. Metrics ingest and queries are refused for seconds while the store is copied (step 2) and at each container's restart (steps 3 and 4); log ingest and queries for seconds at vmauth's restart. Ran 2026-12-21 12:43–12:50 UTC, with no tenant traffic in the window |
 | **Site** | mobile |
 | **Systems** | `dv02obs001v01` (the observability store: vmstorage, vminsert, vmselect, vmauth, the tenants' vmalert); `dv00bld001p01` and `dv02bld001v01` (the artifact servers) |
 | **Automation** | `deevnet.builder`: `playbooks/site.yml --tags container-images`. `deevnet.mgmt`: `playbooks/site.yml --tags metrics-store`, `--tags alerting`, `--tags log-store`, `make discover`. Inventory: `artifacts_podman_images` in `mobile/group_vars/artifact_servers.yml` |
@@ -83,9 +83,9 @@ notes, read 2026-12-21.
 
 ## Prerequisites
 
-- [ ] The inventory's and the collection's branches merged, or the change run from them: v1.158.0 in the three role defaults and the artifact list
-- [ ] Vault decrypted, collections built (`make install-dev` in `deevnet.builder` and `deevnet.mgmt`)
-- [ ] Free space on `/srv` on `dv02obs001v01` for a second copy of `/srv/victoriametrics/storage`
+- [x] The inventory's and the collection's branches merged, or the change run from them: v1.158.0 in the three role defaults and the artifact list (run from the branches)
+- [x] Vault decrypted, collections built (`make install-dev` in `deevnet.builder` and `deevnet.mgmt`)
+- [x] Free space on `/srv` on `dv02obs001v01` for a second copy of `/srv/victoriametrics/storage`
 
 ## Procedure
 
@@ -216,17 +216,46 @@ Restore the inventory's artifact entries to v1.156.0. The v1.158.0 tarballs can 
 
 **This change closes when every item below is done.**
 
-- [ ] Step 1: the v1.158.0 tarballs on the artifact servers
-- [ ] Step 2: the store copied, the copy identical
-- [ ] Step 3: the metrics store and vmalert on v1.158.0, data from before found
-- [ ] Step 4: vmauth on v1.158.0, its checks passing, new data written and found
-- [ ] Step 5: `make discover` run, and the Software Catalog updated from its report
-- [ ] The update watcher clear of vmauth and VictoriaMetrics cluster advisories
+- [x] Step 1: the v1.158.0 tarballs on the artifact servers
+- [x] Step 2: the store copied, the copy identical
+- [x] Step 3: the metrics store and vmalert on v1.158.0, data from before found
+- [x] Step 4: vmauth on v1.158.0, its checks passing, new data written and found
+- [x] Step 5: `make discover` run, and the Software Catalog updated from its report
+- [x] The update watcher clear of vmauth and VictoriaMetrics cluster advisories
 - [ ] The copy `/srv/victoriametrics/storage-v1.156.0` deleted
 
 ## Outcome
 
-Not run yet.
+**vmstorage, vminsert, vmselect, vmauth and every tenant's vmalert run v1.158.0 on `dv02obs001v01`.
+The samples stored before the change read back identically, a new one is written and found, vmauth
+routes a valid token and refuses a wrong one, and the update watcher reports no advisory for vmauth
+or the cluster.** The store upgraded in place.
+
+| When (2026-12-21, UTC) | Steps | What happened |
+|---|---|---|
+| 12:43–12:44 | 1 | The five v1.158.0 tarballs on both artifact servers (`dv00bld001p01`, `dv02bld001v01`), the same SHA-256 on each; the v1.156.0 tarballs kept. The core router answered before and after |
+| 12:44 | 2 | Before: an export of every stored sample, 6 series (the check samples of CHG-0070 and CHG-0071, 9 rows), fingerprinted. vmstorage stopped, `/srv/victoriametrics/storage` (312 KB) copied to `/srv/victoriametrics/storage-v1.156.0`; `diff -r` identical; restarted. Stopped for about eight seconds |
+| 12:45–12:46 | 3 | `--tags metrics-store`: `failed=0`, vmstorage, vminsert and vmselect recreated on `v1.158.0-cluster`. `--tags alerting`: `failed=0`, `vmalert -version` reports `v1.158.0`, `vmalert@tdemo` active. No error or panic in any of their logs. The export after: the same 6 series and the same fingerprint |
+| 12:47 | 4 | `--tags log-store`: `failed=0`, vmauth recreated on `v1.158.0`, its health and no-token (401) checks passing, no error in its log. A `chg0126_check` sample written through vminsert (204) into the substrate partition and read back through vmselect. Through vmauth: the operator's read token answered 200, a wrong token 401 |
+| 12:48–12:50 | 5 | `make discover` run. The update watcher run at once: vmauth and the cluster on v1.158.0, gone from the advisories |
+
+**Not checked:** a tenant's own token through vmauth, and logs arriving from the log bridge. No
+tenant wrote logs or metrics in the window (the newest log entry was from the day before), and the
+tenants' tokens are not held on the substrate. vmauth's config and routing were unchanged, and the
+operator's token proves the routing path.
+
+**v1.159.0 was released at 08:56 UTC the same day**, before the change ran but after the watcher's
+daily scan. It carries no update notes and no advisory, only a Go 1.27.5 toolchain bump, so this
+change stayed on v1.158.0; the watcher now shows v1.159.0 as the next release, for the next cycle.
+
+### Departures from the plan
+
+- **Run from the branches, before they merged** ([deevnet.mgmt #174](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/174),
+  [inventory #188](https://github.com/deevnet/ansible-inventory-deevnet/pull/188)).
+- **Step 2 was run through Ansible as root**, with a fingerprint of the stored samples taken first so
+  step 3 could compare them.
+- **`make discover` could not reach `dv02hyp003p01`, `dv02hyp004p01` or `dv02rpi001p01`**, none of
+  them part of this change; `dv02obs001v01` was read.
 
 ## Follow-ups
 

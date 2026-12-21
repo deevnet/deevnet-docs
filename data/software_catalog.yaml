@@ -307,26 +307,26 @@ tables:
       advisory_source: 'Watched daily: GitHub security advisories of `VictoriaMetrics/VictoriaLogs`'
     - component: '**vmauth**'
       vm: '`dv02obs001v01`'
-      version: '**v1.156.0**'
+      version: '**v1.158.0**'
       license: Apache-2.0
       support: Community, commercial available (VictoriaMetrics)
-      source: Pin; deployed 2026-11-30 ([CHG-0105](/docs/changes/2026/0105-log-store-upgrade/))
+      source: Pin; patched 2026-12-21 ([CHG-0126](/docs/changes/2026/0126-victoriametrics-1-158-0/))
       release_source: 'Watched daily: tags of `VictoriaMetrics/VictoriaMetrics`'
       advisory_source: 'Watched daily: GitHub security advisories of `VictoriaMetrics/VictoriaMetrics`'
     - component: '**VictoriaMetrics cluster** (vmstorage, vminsert, vmselect)'
       vm: '`dv02obs001v01`'
-      version: '**v1.156.0-cluster**'
+      version: '**v1.158.0-cluster**'
       license: Apache-2.0
       support: Community, commercial available (VictoriaMetrics)
-      source: Pin; deployed 2026-11-14 ([CHG-0070](/docs/changes/2026/0070-tenant-metrics-store/))
+      source: Pin; patched 2026-12-21 ([CHG-0126](/docs/changes/2026/0126-victoriametrics-1-158-0/))
       release_source: 'Watched daily: tags of `VictoriaMetrics/VictoriaMetrics`'
       advisory_source: 'Watched daily: GitHub security advisories of `VictoriaMetrics/VictoriaMetrics`'
     - component: '**vmalert**, one per tenant with rules'
       vm: '`dv02obs001v01`'
-      version: '**v1.156.0**, the binary from the vmutils image'
+      version: '**v1.158.0**, the binary from the vmutils image'
       license: Apache-2.0
       support: Community, commercial available (VictoriaMetrics)
-      source: Pin; deployed 2026-11-15 ([CHG-0071](/docs/changes/2026/0071-tenant-alerting/))
+      source: Pin; patched 2026-12-21 ([CHG-0126](/docs/changes/2026/0126-victoriametrics-1-158-0/))
       release_source: 'Not watched: discovery does not see it. Pinned on its own (`alerting_vmalert_version`), kept at the metrics store''s release'
       advisory_source: 'As the metrics store: GitHub security advisories of `VictoriaMetrics/VictoriaMetrics`'
     - component: '**Alertmanager**'
