@@ -10,7 +10,7 @@ weight: -127
 | **Date** | 2026-12-21 |
 | **Change type** | Upgrade |
 | **Classification** | Disruptive: each node reboots, and the guests on `dv02hyp002p02` and `dv02hyp001p01` restart with it |
-| **Status** | **In Progress.** Step 1 (the test-bench hypervisors) started 2026-12-21 |
+| **Status** | **In Progress.** Step 1 done 2026-12-21: both test-bench nodes on kernel 7.0.14-35, nothing waiting. Steps 2 and 3 wait for their windows |
 | **Window** | Step 1: 2026-12-21, the test bench, no guests. Steps 2 and 3: one window each, chosen by the operator; step 3 stops every substrate service VM for the length of a reboot |
 | **Site** | mobile |
 | **Systems** | `dv02hyp003p01`, `dv02hyp004p01` (the test bench, no guests); `dv02hyp002p02` (5 tenant VMs); `dv02hyp001p01` (8 substrate service VMs) |
@@ -66,11 +66,28 @@ and can be picked at boot if the new one fails.
 
 ## To close
 
-- [ ] Step 1: `dv02hyp003p01` and `dv02hyp004p01` upgraded, nothing waiting, both on 7.0.14-35 after a warm reboot
+- [x] Step 1: `dv02hyp003p01` and `dv02hyp004p01` upgraded, nothing waiting, both on 7.0.14-35 after a warm reboot
 - [ ] Step 2: `dv02hyp002p02` upgraded and rebooted, all 5 VMs running, SDN state unchanged, tenant egress works
 - [ ] Step 3: `dv02hyp001p01` upgraded and rebooted, all 8 VMs running, health watcher all well
 - [ ] The update watcher's fresh scan shows nothing waiting on any hypervisor
 
 ## Outcome
 
-To be written when the change has run.
+### Step 1: the test bench
+
+**Both test-bench nodes took all 38 upgrades and the new kernel, and came back on 7.0.14-35 through
+the PXE chainload.** Ran 2026-12-21 13:37–13:44 UTC, `dv02hyp003p01` first.
+
+| Check | `dv02hyp003p01` | `dv02hyp004p01` |
+|---|---|---|
+| Download at the 10 MB/s cap | 165 MB in 18 s | 165 MB in 18 s |
+| Install (`apt-get` in a transient unit) | success, 41 s, no errors or warnings | success, 38 s, no errors or warnings |
+| `dpkg --audit`, upgradable, failed units | empty, 0, 0 | empty, 0, 0 |
+| UEFI boot order before the reboot | the IPv4 NIC first | the IPv4 NIC first |
+| Reboot to SSH | about 65 s, booted from the NIC | about 60 s, booted from the NIC |
+| Running kernel, `pveversion` | 7.0.14-35, 9.3.1 | 7.0.14-35, 9.3.1 |
+| Storage `local`, `local-lvm`, `data-lvm` | all active | all active |
+
+**The core router held throughout:** it answered `curl` to `https://10.20.99.1` before and after
+each download and each reboot, and the Builder's ping to `1.1.1.1` through it lost none of 151,
+with a round trip of at most 27 ms.
