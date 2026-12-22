@@ -122,7 +122,7 @@ units:
     manufactured: '2018'
     manufactured_approx: true
     status: in service
-    notes: "Fitted by Dell. Holds Proxmox only. To be replaced when this host is reinstalled, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
+    notes: "Fitted by Dell. Holds Proxmox only. To be replaced by a 1 TB NVMe when this host is rebuilt at the home site, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
   - id: dv02hyp001p01-data
     site: mobile
     in: dv02hyp001p01
@@ -153,7 +153,7 @@ units:
     manufactured: '2019'
     manufactured_approx: true
     status: in service
-    notes: "Fitted by Dell. Also holds every tenant VM on this host. To be replaced when this host is reinstalled and its guests move to the data disk, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
+    notes: "Fitted by Dell. Also holds every tenant VM on this host. To be replaced by a 1 TB NVMe when this host is rebuilt at the home site, then kept as a spare ([R-19](/docs/policies/risk-management/risk-register/))"
   - id: dv02hyp002p02-data
     site: mobile
     in: dv02hyp002p02

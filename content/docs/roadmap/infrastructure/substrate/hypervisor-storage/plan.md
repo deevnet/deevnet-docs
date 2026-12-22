@@ -7,7 +7,7 @@ aliases:
 weight: 5
 tasks_completed: 6
 tasks_in_progress: 0
-tasks_planned: 8
+tasks_planned: 7
 ---
 
 # Hypervisor Storage: Project Plan
@@ -32,7 +32,7 @@ rebuild recreates it, and then improves it.
 **In Scope**
 - Recording each node's data-disk storage in inventory, and recreating it from there
 - A storage standard for hypervisors: which disk holds what, pool naming, thin versus thick
-- Bringing `dv02hyp001p01` and `dv02hyp002p02` in line with that standard
+- Moving this site's guests onto hypervisors built to that standard, and retiring the older pair from it
 - What happens to guest disks, and guest configuration, when a node's OS disk is rebuilt
 
 **Out of Scope**
@@ -88,31 +88,38 @@ restore from backup; there is no redundancy.
 
 ## Converge the nodes 🔄
 
-**Approach.** `dv02hyp001p01` and `dv02hyp002p02` are converged through the two nodes already
-built to the standard: `dv02hyp003p01` stands in for `dv02hyp001p01`, and `dv02hyp004p01` for
-`dv02hyp002p02`.
+**Approach.** This site converges by moving its guests, once, onto the two nodes already built
+to the standard: the management guests from `dv02hyp001p01` to `dv02hyp003p01`, and the tenant
+guests from `dv02hyp002p02` to `dv02hyp004p01`. The new nodes stay as this site's hypervisors.
+`dv02hyp001p01` and `dv02hyp002p02` then leave the site, for the home site, where they are rebuilt
+to the standard as `dv01` hosts ([Home Site](/docs/roadmap/site-work/home-site/plan/)).
 
-1. Each guest moves to its stand-in as a plain rebuild from code: same name, MAC, IP and
-   certificate ([naming standard](/docs/standards/naming/) §3.5). Only its node and storage
-   change in inventory. Its data is restored from backup, and the old VM is removed once the
-   guest's checks pass.
-2. `dv02hyp001p01` and `dv02hyp002p02` are reinstalled hands-free to the standard, the way
-   [CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/) installed the new nodes, each on a
-   new OS disk.
-3. Every guest moves back the same way.
+- **Each guest moves as a plain rebuild from code:** same name, MAC, IP and certificate
+  ([naming standard](/docs/standards/naming/) §3.5). Only its node and storage change in
+  inventory. Its data is restored from backup, and the old VM is removed once the guest's checks
+  pass. Each move is a short outage per service: the old and new copy share a MAC and an IP, so
+  they never run together.
+- **Guest disks go where they fit.** A guest's OS disk goes on `local-lvm`, on the NVMe; a large
+  data disk goes on `data-lvm`, on the SATA disk.
+- **The NVMe's reserved space stays unallocated,** for a storage service for tenants: a fast tier
+  on the NVMe and a larger one on the SATA disk, shaped later as its own proposal.
 
-`dv02hyp003p01` and `dv02hyp004p01` end idle, still bound for the home site. Each move is a short
-outage per service: the old and new copy share a MAC and an IP, so they never run together.
+**Why this way round (owner, 2026-12-22).** The old pair have 2 TB data disks; the new pair have a
+1 TB NVMe OS disk and a 1 TB SATA data disk. This site's guests use about 200 GB in all, while the
+home site will hold media. The old pair's larger data disks suit home; the new pair's faster disks
+suit this site; and every guest moves once instead of twice.
 
 - ✅ Build `dv02hyp003p01` and `dv02hyp004p01` to the standard from their first install: NVMe OS
   disk with `local-lvm` and the reserved space, SATA data disk as `vg_data`/`data-lvm`
   ([CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/)) {{< added "2026-12-05" >}}
-- ⏳ Bring `dv02hyp001p01` to the standard: retire or repurpose the unused `local-lvm`, move VM 104
-  off thick volumes or document why it stays, and rename storage where it is worth the migration {{< added "2026-09-14" >}}
-- ⏳ Apply the same standard to `dv02hyp002p02`, and drop the image factory's per-node storage
-  override if the pools converge {{< added "2026-09-14" >}}
-- ⏳ Fit a new OS disk in `dv02hyp001p01` and `dv02hyp002p02` as each is reinstalled, and keep each
-  old disk, still working, as a spare in the [Hardware Register](/docs/platforms/hardware/register/)
+- ⏳ Retire `dv02hyp001p01` from this site once its guests have moved: out of inventory, Wake-on-LAN,
+  DHCP and DNS, its switch port and its tokens, after `make hypervisor-orphans` finds nothing on it;
+  it goes to the home site {{< added "2026-09-14" >}}
+- ⏳ Retire `dv02hyp002p02` from this site the same way once the tenants have moved, and drop the
+  image factory's per-node storage override {{< added "2026-09-14" >}}
+- ⏳ Fit a 1 TB NVMe OS disk in `dv02hyp001p01` and `dv02hyp002p02` when each is rebuilt at the home
+  site, and keep each old disk, still working, as a spare in the
+  [Hardware Register](/docs/platforms/hardware/register/)
   ([R-19](/docs/policies/risk-management/risk-register/)) {{< added "2026-12-06" >}}
 - ✅ Research before any move: both nodes' disks against the standard, and whether new disks
   are needed; how tenants are placed on `dv02hyp002p02` and what its network needs on
@@ -122,9 +129,9 @@ outage per service: the old and new copy share a MAC and an IP, so they never ru
 Done 2026-12-21. Findings, and the owner's decisions on them:
 
 - **Disks.** Both nodes have a 512 GB SATA OS disk and a 2 TB SATA SSD data disk; the standard
-  node has a 1 TB NVMe OS disk. The data disks stay; each node gets the new OS disk already
-  planned. VM 104 is gone. `dv02hyp001p01` still holds ten snapshots taken before CHG-0094, which
-  go with its reinstall.
+  node has a 1 TB NVMe OS disk and a 1 TB SATA data disk. VM 104 is gone. `dv02hyp001p01` still
+  holds ten snapshots taken before CHG-0094, which leave with it. On 2026-12-22 the owner chose,
+  from these disks, which pair stays (see the approach above).
 - **Order.** The management guests move first, and the tenants only once the management plane is
   proven on `dv02hyp003p01`: the tenant move needs the API, OpenBao and DNS up and stable.
 - **Management guests.** Each changes only its node and storage in inventory. The stand-in needs
@@ -136,25 +143,22 @@ Done 2026-12-21. Findings, and the owner's decisions on them:
   and `tenant_hypervisors` switch in one step. The stand-in needs the tenant VLANs (50, 51) on its
   port, the transit and underlay interfaces, the egress agent, the API's Proxmox roles and token,
   a tenant template and its own fabric directory in `deevnet-tenant-fabric`. It takes over the
-  exit node's addresses (`10.20.50.22`, `10.20.51.22`) while `dv02hyp002p02` is off the tenant
-  VLANs, so the router's route and the API's secret-reader binding stay as they are.
+  exit node's addresses (`10.20.50.22`, `10.20.51.22`), so the router's route and the API's secret-reader binding stay as they are.
 - **Workloads come back by replace.** `make reconcile --all` rebuilds the tenant networks;
   each workload is rebuilt with `terraform apply -replace`, one at a time, and keeps its VMID, MAC
   and address. A plain apply does not rebuild a missing VM.
 - **Tenant data.** Nothing in the substrate backs up what is inside a tenant VM. `eds-services`'
   data is kept: dumped before its VM stops and restored after. `cdeever` starts empty and `tdemo`
   is rebuilt from its repository.
-- ⏳ Prepare the stand-ins: switch ports and bridges (`proxmox_node_network`) matching the nodes
+- ⏳ Prepare the new nodes: switch ports and bridges (`proxmox_node_network`) matching the nodes
   they replace, a Fedora template on each (the image factory's per-node targets generalised), and
   no hypervisor address hard-coded in checks {{< added "2026-12-21" >}}
 - ⏳ Move the management guests to `dv02hyp003p01`, in build order, one change record
   ([CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/), planned 2026-12-22)
   {{< added "2026-12-21" >}}
 - ⏳ Move the tenant guests to `dv02hyp004p01`, one change record {{< added "2026-12-21" >}}
-- ⏳ Reinstall `dv02hyp001p01` and `dv02hyp002p02` to the standard, one change record
-  {{< added "2026-12-21" >}}
-- ⏳ Move every guest back, then run `make hypervisor-orphans` on all four nodes
-  {{< added "2026-12-21" >}}
+- ⏳ Point tenant placement at `dv02hyp004p01` for good: the API's tenant storage and the image
+  factory's tenant template node {{< added "2026-12-22" >}}
 
 ## Guest configuration survives a rebuild ✅
 

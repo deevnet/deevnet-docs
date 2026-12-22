@@ -65,3 +65,8 @@ self-service: a change starts at the factory and arrives as a new image or a con
 
 - ⏳ **Kea for DHCP**, for the API support found wanting on the mobile site. {{< added "2026-10-25" >}}
 - ⏳ **A hypervisor at home**, when a tenant needs workloads there. {{< added "2026-10-25" >}}
+
+  The hardware is the mobile site's older pair, `dv02hyp001p01` and `dv02hyp002p02`, once their
+  guests have moved off them ([Hypervisor Storage](/docs/roadmap/infrastructure/substrate/hypervisor-storage/plan/)):
+  their 2 TB data disks suit the home site's media. Each is rebuilt to the
+  [storage standard](/docs/standards/hypervisor-storage/) as a `dv01` host, on a new 1 TB NVMe OS disk.
