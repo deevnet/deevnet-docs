@@ -10,7 +10,7 @@ weight: -128
 | **Date** | 2026-12-22 |
 | **Change type** | Migration |
 | **Classification** | Disruptive: each substrate service is down while its guest is rebuilt on the new node, one at a time |
-| **Status** | In progress. Steps 1 to 3 done 2026-12-22: `dv02idn001v01` moved |
+| **Status** | In progress. Steps 1 to 4 done 2026-12-22: `dv02idn001v01` and `dv02obj001v01` moved |
 | **Window** | 2026-12-22, operator at the Builder, one guest at a time; no tenant work through the API during the `dv02idn001v01` and `dv02prv001v01` moves |
 | **Site** | mobile |
 | **Systems** | `dv02hyp003p01` (the new management hypervisor), `dv02hyp001p01` (the node being emptied), `dv02acc001p01` (its port), and the guests `dv02idn001v01`, `dv02obj001v01`, `dv02prv001v01`, `dv02msg001v01`, `dv02col001v01`, `dv02obs001v01`, `dv02nms001v01`, `dv02bld001v01` |
@@ -245,7 +245,7 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 - [x] Step 1: dv02hyp003p01 prepared (port, bridge, access, template, USB mapping)
 - [x] Step 2: segment-check.sh reads hypervisor addresses from inventory
 - [x] Step 3: dv02idn001v01 on dv02hyp003p01, OpenBao rebuilt, every tenant's secrets read back
-- [ ] Step 4: dv02obj001v01 on dv02hyp003p01, state and tenants' buckets back
+- [x] Step 4: dv02obj001v01 on dv02hyp003p01, state and tenants' buckets back
 - [ ] Step 5: dv02prv001v01 on dv02hyp003p01, database back, a backup written to the drive
 - [ ] Step 6: dv02msg001v01, dv02col001v01, dv02obs001v01 on dv02hyp003p01
 - [ ] Step 7: dv02nms001v01 on dv02hyp003p01, the controller sees every device
@@ -262,6 +262,7 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 | 2026-12-22 15:05–15:19 UTC | 1 | Baseline: the health watcher all well. `make switch`: gi1/0/6 read back from the switch with 25 and 35 tagged and 99 untagged, the same as gi1/0/15; `dv02hyp003p01` answered throughout. The bridge play was refused (`403, /nodes/dv02hyp003p01, Sys.Modify`); after the grant below, `make hypervisor-access LIMIT=dv02hyp003p01` and the play again: `vmbr0` VLAN-aware (`vlan_filtering 1`, VLANs 2–4094), its address unchanged. The Fedora 44 ISO was already on the node from CHG-0110. Template `fedora-server-44-1.7` (VMID 100) built on `local-lvm` |
 | 2026-12-22 | 2 | `segment-check.sh` takes `HYPERVISOR=` (`deevnet.net` #73), accepted by the owner without a laptop run |
 | 2026-12-22 15:24–15:46 UTC | 3 | Prerequisites: `make backup-now` and `make backup-verify` (archive `20261222T152434Z`); `make discover`: 0 network drift, 0 pin drift. OpenBao was found sealed, as it is after any restart; the owner opened a work session and the baseline was taken: 4 tenants with `secrets_stored` true, both tenant CA fingerprints, 8 zones with their record counts. PowerDNS and OpenBao stopped on the old VM and their data copied to the Builder (108 KB and 9.7 MB); the old VM shut down and set not to start on boot. With the host_vars merged (inventory #192), the new VM built with the base plays only, the data put back, and `site.yml --limit dv02idn001v01` run: it stopped at "OpenBao is sealed", as expected; after `make bao-open` it ran clean. Tenants, CA fingerprints and zone record counts identical to the baseline; `pve2-env` resolves; tenant zones answer through the core router. Old VM 200 destroyed on `dv02hyp001p01`, with its pre-CHG-0094 snapshot; the data copy shredded |
+| 2026-12-22 15:50–16:35 UTC | 4 | Baseline: 115 object files in the tenants' buckets and the state store (264 KB and 2.4 MB). MinIO stopped on the old VM, both directories copied, the old VM shut down and set not to start on boot. With the host_vars merged (inventory #194; OS disk on `local-lvm`, both data disks on `data-lvm`), the base build failed twice at *Assert exactly one disk carries serial deevnet-data*: fixed in the `data_disk` role (`deevnet.mgmt` #176), then the build ran clean and the data went back. The silo image was not staged on the Builder: recovered from the old VM's disk (below). The site play then hung the core router while pushing that image to the VM; the owner rebooted the router. The image and the nginx image were then carried to the VM on a disk instead, and the play ran clean with every push skipped. All 115 files back with the same sizes; MinIO, the bucket store and the service proxy active; `tfstate` answers; `make reconcile NAME=--all` reconciled all four tenants. Old VM 208 destroyed on `dv02hyp001p01`; the data copy shredded |
 
 ### Departures from the plan
 
@@ -284,6 +285,25 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 - **The rebuilt VM has new SSH host keys.** The health watcher raised `Host key verification
   failed` for it until `make host-keys` (inventory #193) and `make host-keys-install`: each later
   guest gets the same refresh as part of its move.
+- **The core router hung during step 4.** The `podman_service` role pushes a container image
+  from the Builder to the guest, from management to Platform, through the core router. The silo
+  image (252 MB) hung it, about 16:05 UTC, until the owner rebooted it; the OpenBao and PowerDNS
+  images had crossed in step 3 without trouble. Clients' time service recovered on its own
+  within minutes. From then on each guest's images are carried instead: the Builder copies the
+  tarball to `dv02hyp003p01` on the management segment, writes it to a temporary `data-lvm`
+  volume, attaches that to the guest, and loads it there with `podman load`; the volume is then
+  removed. The role finds the image loaded and pushes nothing.
+- **The data disk was not found by serial.** Current udev names a QEMU disk in `/dev/disk/by-id`
+  by its device identifier (`drive-scsi1`), not by the serial PVE sets, so the `data_disk` role's
+  by-id lookup found nothing. The existing `dv02obs001v01` shows the same naming: any rebuild with
+  a data disk would have failed. The role now reads the serial with `lsblk` (`deevnet.mgmt` #176).
+- **The silo image was not staged.** The Builder had been rebuilt since it was built, and the image
+  is built from source, not pulled. Rather than build it from source through the core router
+  mid-change, the old VM's root disk was mapped read-only on `dv02hyp001p01`, its container store
+  copied to the Builder on the management segment, and the same image (factory commit `8df5e29`)
+  saved into the artifact store as `make stage` would.
+- **The state bucket was copied, not restored from the backup,** with the tenants' buckets: the
+  copy keeps the store's users and policies too. `make reconcile` still ran, as a check.
 - **The template is on `local-lvm`**, with every guest's OS disk, after the owner's 2026-12-22
   placement decision (OS disks on the NVMe, data disks on `data-lvm`).
 
@@ -296,3 +316,7 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 - [ ] Software Catalog: Proxmox SDN on `dv02hyp002p02` is 1.6.16 since CHG-0127 (`make discover`
   2026-12-22)
 - [ ] Schedule the OpenBao rebuild drill on its own: this change copied the storage instead
+- [ ] `podman_service` pushes images through the core router, which hung under one: give images
+  a path that does not cross it
+- [ ] Rebuild the silo image from source in a quiet window, so the staged image again comes from
+  `make stage`
