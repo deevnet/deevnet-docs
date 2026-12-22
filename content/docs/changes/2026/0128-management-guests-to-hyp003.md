@@ -10,7 +10,7 @@ weight: -128
 | **Date** | 2026-12-22 |
 | **Change type** | Migration |
 | **Classification** | Disruptive: each substrate service is down while its guest is rebuilt on the new node, one at a time |
-| **Status** | In progress. Steps 1 to 4 done 2026-12-22: `dv02idn001v01` and `dv02obj001v01` moved |
+| **Status** | In progress. Steps 1 to 5 done 2026-12-22: `dv02idn001v01`, `dv02obj001v01` and `dv02prv001v01` moved |
 | **Window** | 2026-12-22, operator at the Builder, one guest at a time; no tenant work through the API during the `dv02idn001v01` and `dv02prv001v01` moves |
 | **Site** | mobile |
 | **Systems** | `dv02hyp003p01` (the new management hypervisor), `dv02hyp001p01` (the node being emptied), `dv02acc001p01` (its port), and the guests `dv02idn001v01`, `dv02obj001v01`, `dv02prv001v01`, `dv02msg001v01`, `dv02col001v01`, `dv02obs001v01`, `dv02nms001v01`, `dv02bld001v01` |
@@ -246,7 +246,7 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 - [x] Step 2: segment-check.sh reads hypervisor addresses from inventory
 - [x] Step 3: dv02idn001v01 on dv02hyp003p01, OpenBao rebuilt, every tenant's secrets read back
 - [x] Step 4: dv02obj001v01 on dv02hyp003p01, state and tenants' buckets back
-- [ ] Step 5: dv02prv001v01 on dv02hyp003p01, database back, a backup written to the drive
+- [x] Step 5: dv02prv001v01 on dv02hyp003p01, database back, a backup written to the drive
 - [ ] Step 6: dv02msg001v01, dv02col001v01, dv02obs001v01 on dv02hyp003p01
 - [ ] Step 7: dv02nms001v01 on dv02hyp003p01, the controller sees every device
 - [ ] Step 8: dv02bld001v01 on dv02hyp003p01
@@ -263,6 +263,7 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 | 2026-12-22 | 2 | `segment-check.sh` takes `HYPERVISOR=` (`deevnet.net` #73), accepted by the owner without a laptop run |
 | 2026-12-22 15:24–15:46 UTC | 3 | Prerequisites: `make backup-now` and `make backup-verify` (archive `20261222T152434Z`); `make discover`: 0 network drift, 0 pin drift. OpenBao was found sealed, as it is after any restart; the owner opened a work session and the baseline was taken: 4 tenants with `secrets_stored` true, both tenant CA fingerprints, 8 zones with their record counts. PowerDNS and OpenBao stopped on the old VM and their data copied to the Builder (108 KB and 9.7 MB); the old VM shut down and set not to start on boot. With the host_vars merged (inventory #192), the new VM built with the base plays only, the data put back, and `site.yml --limit dv02idn001v01` run: it stopped at "OpenBao is sealed", as expected; after `make bao-open` it ran clean. Tenants, CA fingerprints and zone record counts identical to the baseline; `pve2-env` resolves; tenant zones answer through the core router. Old VM 200 destroyed on `dv02hyp001p01`, with its pre-CHG-0094 snapshot; the data copy shredded |
 | 2026-12-22 15:50–16:35 UTC | 4 | Baseline: 115 object files in the tenants' buckets and the state store (264 KB and 2.4 MB). MinIO stopped on the old VM, both directories copied, the old VM shut down and set not to start on boot. With the host_vars merged (inventory #194; OS disk on `local-lvm`, both data disks on `data-lvm`), the base build failed twice at *Assert exactly one disk carries serial deevnet-data*: fixed in the `data_disk` role (`deevnet.mgmt` #176), then the build ran clean and the data went back. The silo image was not staged on the Builder: recovered from the old VM's disk (below). The site play then hung the core router while pushing that image to the VM; the owner rebooted the router. The image and the nginx image were then carried to the VM on a disk instead, and the play ran clean with every push skipped. All 115 files back with the same sizes; MinIO, the bucket store and the service proxy active; `tfstate` answers; `make reconcile NAME=--all` reconciled all four tenants. Old VM 208 destroyed on `dv02hyp001p01`; the data copy shredded |
+| 2026-12-22 16:40–16:58 UTC | 5 | Baseline: every API table's row count (4 tenants, 5 workloads). `make backup-now` and `make backup-verify` passed; the old VM shut down and set not to start on boot; the owner moved the backup drive to `dv02hyp003p01`. With the host_vars merged (inventory #196), the base build ran clean and attached the drive through the `deevnet-backup` mapping. The API, PostgreSQL, nginx and silo images were carried to the VM on a disk; the site play then ran clean with every push skipped. `make backup-restore CONFIRM=dv02prv001v01 ONLY=database` restored 4 tenants from the 16:47 archive; every table's row count matches the baseline. With the new host keys (inventory #197) installed, `make reconcile NAME=--all` reconciled all four tenants, and `make backup-now` wrote to the drive and `make backup-verify` passed. Old VM 201 destroyed on `dv02hyp001p01` |
 
 ### Departures from the plan
 
@@ -302,6 +303,9 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
   mid-change, the old VM's root disk was mapped read-only on `dv02hyp001p01`, its container store
   copied to the Builder on the management segment, and the same image (factory commit `8df5e29`)
   saved into the artifact store as `make stage` would.
+- **The backup host needs the silo image, and nothing loads it.** The `backup` role runs the
+  state store's client from `backup_state_image` and only checks it is loaded; the old VM's had
+  been loaded by hand. It was carried to the new VM with the others.
 - **The state bucket was copied, not restored from the backup,** with the tenants' buckets: the
   copy keeps the store's users and policies too. `make reconcile` still ran, as a check.
 - **The template is on `local-lvm`**, with every guest's OS disk, after the owner's 2026-12-22
@@ -318,5 +322,7 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 - [ ] Schedule the OpenBao rebuild drill on its own: this change copied the storage instead
 - [ ] `podman_service` pushes images through the core router, which hung under one: give images
   a path that does not cross it
+- [ ] Have the `backup` role load `backup_state_image` itself, so a rebuilt backup host does not
+  stop at its check
 - [ ] Rebuild the silo image from source in a quiet window, so the staged image again comes from
   `make stage`
