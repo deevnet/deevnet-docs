@@ -5,7 +5,7 @@ aliases:
   - /docs/projects/hypervisor-storage/
   - /projects/hypervisor-storage/
 weight: 5
-tasks_completed: 6
+tasks_completed: 7
 tasks_in_progress: 0
 tasks_planned: 7
 ---
@@ -153,9 +153,12 @@ Done 2026-12-21. Findings, and the owner's decisions on them:
 - ⏳ Prepare the new nodes: switch ports and bridges (`proxmox_node_network`) matching the nodes
   they replace, a Fedora template on each (the image factory's per-node targets generalised), and
   no hypervisor address hard-coded in checks {{< added "2026-12-21" >}}
-- ⏳ Move the management guests to `dv02hyp003p01`, in build order, one change record
-  ([CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/), planned 2026-12-22)
+- ✅ Move the management guests to `dv02hyp003p01`, in build order, one change record
+  ([CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/), complete 2026-12-22; the
+  standby Builder taken out of it)
   {{< added "2026-12-21" >}}
+- ⏳ Rebuild the standby Builder (`dv02bld001v01`) on `dv02hyp003p01` in a change of its own, and
+  make it active again; inactive since it was taken out of CHG-0128 {{< added "2026-12-22" >}}
 - ⏳ Move the tenant guests to `dv02hyp004p01`, one change record {{< added "2026-12-21" >}}
 - ⏳ Point tenant placement at `dv02hyp004p01` for good: the API's tenant storage and the image
   factory's tenant template node {{< added "2026-12-22" >}}

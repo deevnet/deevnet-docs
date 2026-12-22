@@ -10,7 +10,7 @@ weight: -128
 | **Date** | 2026-12-22 |
 | **Change type** | Migration |
 | **Classification** | Disruptive: each substrate service is down while its guest is rebuilt on the new node, one at a time |
-| **Status** | In progress. Steps 1 to 6 done 2026-12-22: `dv02idn001v01`, `dv02obj001v01`, `dv02prv001v01`, `dv02msg001v01`, `dv02col001v01` and `dv02obs001v01` moved |
+| **Status** | Complete, 2026-12-22. Every service VM moved to `dv02hyp003p01`; step 8, the standby Builder, taken out of the change and made inactive |
 | **Window** | 2026-12-22, operator at the Builder, one guest at a time; no tenant work through the API during the `dv02idn001v01` and `dv02prv001v01` moves |
 | **Site** | mobile |
 | **Systems** | `dv02hyp003p01` (the new management hypervisor), `dv02hyp001p01` (the node being emptied), `dv02acc001p01` (its port), and the guests `dv02idn001v01`, `dv02obj001v01`, `dv02prv001v01`, `dv02msg001v01`, `dv02col001v01`, `dv02obs001v01`, `dv02nms001v01`, `dv02bld001v01` |
@@ -207,6 +207,11 @@ Disruptive for management of the wireless network; Wi-Fi keeps running.
 
 ### Step 8: dv02bld001v01 (standby Builder)
 
+**Taken out of this change on 2026-12-22, by the owner.** Its rebuild needs downloads through the
+core router (package updates and the artifact store), which hung under bulk traffic during step 4.
+Until a change of its own rebuilds it on `dv02hyp003p01`, it is inactive (inventory #206): in no
+group but `inactive`, so no play builds, patches, shuts down or discovers it.
+
 Not disruptive: it is a standby.
 
 **Run:** stop the old VM; build the new one.
@@ -248,10 +253,10 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 - [x] Step 4: dv02obj001v01 on dv02hyp003p01, state and tenants' buckets back
 - [x] Step 5: dv02prv001v01 on dv02hyp003p01, database back, a backup written to the drive
 - [x] Step 6: dv02msg001v01, dv02col001v01, dv02obs001v01 on dv02hyp003p01
-- [ ] Step 7: dv02nms001v01 on dv02hyp003p01, the controller sees every device
-- [ ] Step 8: dv02bld001v01 on dv02hyp003p01
-- [ ] Verification: health watcher all well, `make discover` no drift, `make hypervisor-orphans` clean
-- [ ] Hypervisor Storage plan: the management move marked done
+- [x] Step 7: dv02nms001v01 on dv02hyp003p01, the controller sees every device
+- [x] Step 8: taken out of this change; dv02bld001v01 inactive (inventory #206), rebuilt in a change of its own
+- [x] Verification: health watcher all well, `make discover` no drift, `make hypervisor-orphans` clean
+- [x] Hypervisor Storage plan: the management move marked done
 
 ## Outcome
 
@@ -267,6 +272,9 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 | 2026-12-22 17:00–17:20 UTC | 6 | `dv02msg001v01`: the broker, its database and the log bridge stopped, the old VM shut down. Its root disk mapped read-only on `dv02hyp001p01`: `/srv` (1,602 files) and the VerneMQ and log bridge images, staged on neither Builder, copied to the Builder on the management segment and the images saved into the artifact store; the broker account writer the role pins (v0.5.1) likewise, into `binaries/`. With the host_vars merged (inventory #198), the base build ran clean; images, `/srv` and the writer carried to the VM on a disk; the site play ran clean with nothing pushed. `/srv` identical to the old disk; 16 broker accounts; 9 tenant clients reconnected on their own. Host keys (inventory #199) installed, the API's site play re-run to pin the new host key, `make reconcile NAME=--all` reconciled all four tenants with no writer errors. Old VM 205 destroyed |
 | 2026-12-22 17:25–17:40 UTC | 6 | `dv02col001v01` (built empty, on management): old VM shut down, rebuilt with the host_vars merged (inventory #200), base and site plays clean, the update watcher's login back. Host keys inventory #201. Old VM 206 destroyed |
 | 2026-12-22 17:45–19:25 UTC | 6 | `dv02obs001v01` (logs and metrics not kept): old VM shut down; with the host_vars merged (inventory #202; OS disk on `local-lvm`, `/srv` on `data-lvm`) the base build ran clean. Its ten images carried on a disk; the tenant downloads tree (8.4 GB), identical on the Builder, carried the same way with its times kept, and a dry run of the role's rsync sent no file. The site play then ran clean with nothing pushed. Old VM 207 destroyed. Host keys (inventory #203) installed, the API's site play re-run to pin the new log host key, `make reconcile NAME=--all` reconciled all four tenants: their Grafana organisations, users and data sources written, vmauth's 20 users loaded. Both ingest names answer through the proxy (401 without credentials). No tenant had sent logs or metrics in the first half hour; first arrivals still to be seen |
+| 2026-12-22 19:35–20:05 UTC | 7 | Baseline: `make wireless` (read only): the AP connected, no drift, both PPSK networks present. The controller stopped and its data directory (1,825 files) copied to the Builder on the management segment; the old VM shut down. With the host_vars merged (inventory #204), the base build ran clean, the data went back, and the site play ran clean. The controller came up as the same one: 6.3.0.112, configured, the same `omadacId`. `make wireless` again: the same report as before, the AP connected without adopting it again. Host keys inventory #205. Old VM 204 and the Builder's copy removed |
+| 2026-12-22 20:10 UTC | 8 | Taken out of this change by the owner: `dv02bld001v01` made inactive (inventory #206), to be rebuilt on `dv02hyp003p01` in a change of its own |
+| 2026-12-22 20:15–20:45 UTC | Verify | VM 202 destroyed on `dv02hyp001p01`, with its snapshot, at the owner's word. With inventory #205 and #206 merged: host keys installed; the owner ran `make dns` and `make dhcp`; the OpenBao play on `dv02idn001v01` wrote Ansible's AppRole without the standby Builder's address; the watchers redeployed, now asking `dv02hyp003p01` and `dv02hyp004p01` too. The health watcher: all well, 19 checks. `make discover`: 15 systems, all answered, 0 pin drift, 0 network drift; Podman 5.8.11 on the seven rebuilt VMs (the catalog updated) and Proxmox SDN on `dv02hyp002p02` (below) the only mismatches. `make hypervisor-orphans`: nothing on `dv02hyp001p01` or `dv02hyp003p01`. `dv02hyp001p01` holds only the substrate template; `dv02hyp003p01` runs the seven service VMs and its template. The Goal's "all eight" is seven, the standby Builder being out of the change |
 
 ### Departures from the plan
 
@@ -315,6 +323,12 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 - **The API pins the broker's and the log store's ssh host keys** when its own play runs, so after
   `dv02msg001v01` and `dv02obs001v01` were rebuilt the API's site play was run again before
   reconciling. Not in the plan.
+- **The Omada controller's data directory was copied, not its settings backup restored** (step 7):
+  the same version on the same address, so the controller kept its identity and the AP stayed
+  adopted, with no browser restore and no backup to seal.
+- **Step 8 was taken out of the change** and the standby Builder made inactive (above). Until its
+  own change moves or retires it, VMID 202 is still on `dv02hyp001p01`, which cannot leave the site
+  before then.
 - **The state bucket was copied, not restored from the backup,** with the tenants' buckets: the
   copy keeps the store's users and policies too. `make reconcile` still ran, as a check.
 - **The template is on `local-lvm`**, with every guest's OS disk, after the owner's 2026-12-22
