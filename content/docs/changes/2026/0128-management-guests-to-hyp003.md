@@ -7,10 +7,10 @@ weight: -128
 
 | | |
 |---|---|
-| **Date** | 2026-12-22 (planned) |
+| **Date** | 2026-12-22 |
 | **Change type** | Migration |
 | **Classification** | Disruptive: each substrate service is down while its guest is rebuilt on the new node, one at a time |
-| **Status** | Planned |
+| **Status** | In progress. Steps 1 to 3 done 2026-12-22: `dv02idn001v01` moved |
 | **Window** | 2026-12-22, operator at the Builder, one guest at a time; no tenant work through the API during the `dv02idn001v01` and `dv02prv001v01` moves |
 | **Site** | mobile |
 | **Systems** | `dv02hyp003p01` (the new management hypervisor), `dv02hyp001p01` (the node being emptied), `dv02acc001p01` (its port), and the guests `dv02idn001v01`, `dv02obj001v01`, `dv02prv001v01`, `dv02msg001v01`, `dv02col001v01`, `dv02obs001v01`, `dv02nms001v01`, `dv02bld001v01` |
@@ -242,9 +242,9 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 
 **This change closes when every item below is done.**
 
-- [ ] Step 1: dv02hyp003p01 prepared (port, bridge, access, template, USB mapping)
-- [ ] Step 2: segment-check.sh reads hypervisor addresses from inventory
-- [ ] Step 3: dv02idn001v01 on dv02hyp003p01, OpenBao rebuilt, every tenant's secrets read back
+- [x] Step 1: dv02hyp003p01 prepared (port, bridge, access, template, USB mapping)
+- [x] Step 2: segment-check.sh reads hypervisor addresses from inventory
+- [x] Step 3: dv02idn001v01 on dv02hyp003p01, OpenBao rebuilt, every tenant's secrets read back
 - [ ] Step 4: dv02obj001v01 on dv02hyp003p01, state and tenants' buckets back
 - [ ] Step 5: dv02prv001v01 on dv02hyp003p01, database back, a backup written to the drive
 - [ ] Step 6: dv02msg001v01, dv02col001v01, dv02obs001v01 on dv02hyp003p01
@@ -259,12 +259,40 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 
 | When | Steps | What happened |
 |---|---|---|
-| | | |
+| 2026-12-22 15:05–15:19 UTC | 1 | Baseline: the health watcher all well. `make switch`: gi1/0/6 read back from the switch with 25 and 35 tagged and 99 untagged, the same as gi1/0/15; `dv02hyp003p01` answered throughout. The bridge play was refused (`403, /nodes/dv02hyp003p01, Sys.Modify`); after the grant below, `make hypervisor-access LIMIT=dv02hyp003p01` and the play again: `vmbr0` VLAN-aware (`vlan_filtering 1`, VLANs 2–4094), its address unchanged. The Fedora 44 ISO was already on the node from CHG-0110. Template `fedora-server-44-1.7` (VMID 100) built on `local-lvm` |
+| 2026-12-22 | 2 | `segment-check.sh` takes `HYPERVISOR=` (`deevnet.net` #73), accepted by the owner without a laptop run |
+| 2026-12-22 15:24–15:46 UTC | 3 | Prerequisites: `make backup-now` and `make backup-verify` (archive `20261222T152434Z`); `make discover`: 0 network drift, 0 pin drift. OpenBao was found sealed, as it is after any restart; the owner opened a work session and the baseline was taken: 4 tenants with `secrets_stored` true, both tenant CA fingerprints, 8 zones with their record counts. PowerDNS and OpenBao stopped on the old VM and their data copied to the Builder (108 KB and 9.7 MB); the old VM shut down and set not to start on boot. With the host_vars merged (inventory #192), the new VM built with the base plays only, the data put back, and `site.yml --limit dv02idn001v01` run: it stopped at "OpenBao is sealed", as expected; after `make bao-open` it ran clean. Tenants, CA fingerprints and zone record counts identical to the baseline; `pve2-env` resolves; tenant zones answer through the core router. Old VM 200 destroyed on `dv02hyp001p01`, with its pre-CHG-0094 snapshot; the data copy shredded |
 
 ### Departures from the plan
 
--
+- **The automation token could not change the node's network.** It holds `DeevnetAutomation`,
+  which has no `Sys.Modify`; `dv02hyp001p01`'s bridge was made VLAN-aware before the token was
+  narrowed. `dv02hyp003p01` now grants `DeevnetNodeNetwork` (`Sys.Audit`, `Sys.Modify`) on
+  `/nodes/dv02hyp003p01` only, as `dv02hyp002p02` grants `DeevnetFabricNode` (inventory #191).
+- **The USB mapping is made in step 5, not step 1.** The `proxmox_vm` role creates the
+  `deevnet-backup` mapping when it builds `dv02prv001v01` with the drive attached; step 1 only
+  gave the token the role for it.
+- **`segment-check.sh` does not read inventory.** It is a hand-written copy meant to run on a laptop
+  with nothing installed, so it takes the hypervisor's address as `HYPERVISOR=` instead, with
+  `dv02hyp001p01` as the default.
+- **OpenBao's storage was copied, not rebuilt from the vault** (owner, 2026-12-22). The copy keeps
+  every secret, AppRole and unseal share, so no shares were reissued; the rebuild drill stays
+  untried. The new VM opened the copied storage as initialized and sealed, and the existing
+  shares opened it.
+- **PowerDNS's database is at `/srv/pdns/data`** on the VM; `/var/lib/powerdns` is the path inside
+  its container.
+- **The rebuilt VM has new SSH host keys.** The health watcher raised `Host key verification
+  failed` for it until `make host-keys` (inventory #193) and `make host-keys-install`: each later
+  guest gets the same refresh as part of its move.
+- **The template is on `local-lvm`**, with every guest's OS disk, after the owner's 2026-12-22
+  placement decision (OS disks on the NVMe, data disks on `data-lvm`).
 
 ## Follow-ups
 
-- [ ] `dv02hyp004p01`'s stale "not cabled" note in its host_vars
+- [x] `dv02hyp004p01`'s stale "not cabled" note in its host_vars (inventory #190)
+- [ ] Redeploy the health and update watchers so they check `dv02hyp003p01` and `dv02hyp004p01`
+- [ ] The health watcher's "Deevnet API alive" passes while OpenBao is sealed, when the API
+  answers 503 to tenant work: add a check that sees it
+- [ ] Software Catalog: Proxmox SDN on `dv02hyp002p02` is 1.6.16 since CHG-0127 (`make discover`
+  2026-12-22)
+- [ ] Schedule the OpenBao rebuild drill on its own: this change copied the storage instead
