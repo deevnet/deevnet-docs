@@ -74,6 +74,16 @@ drives:
     read: '2026-12-22'
     trusted: true
     wear_due: false
+  d-74639199c7:
+    device: /dev/sdb
+    endurance_used: 10
+    host: dv02hyp001p01
+    hours: 36753
+    kind: ssd
+    model: SAMSUNG SSD PM871b M.2 2280 512GB
+    read: '2026-12-22'
+    trusted: true
+    wear_due: false
   d-7ce00f3603:
     device: /dev/sda
     endurance_used: 0
