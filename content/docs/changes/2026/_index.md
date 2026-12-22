@@ -8,6 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0129 | 2026-12-22 | [Tenant Guests Moved to dv02hyp004p01](0129-tenant-guests-to-hyp004/) | Migration | mobile | Planned |
 | CHG-0128 | 2026-12-22 | [Management Guests Moved to dv02hyp003p01](0128-management-guests-to-hyp003/) | Migration | mobile | Complete |
 | CHG-0127 | 2026-12-21 | [All Four Hypervisors Patched (Debian Point Updates, Kernel 7.0.14-35)](0127-hypervisors-debian-point-kernel-7-0-14-35/) | Upgrade | mobile | Complete |
 | CHG-0126 | 2026-12-21 | [Metrics Store, vmauth and vmalert Patched to v1.158.0](0126-victoriametrics-1-158-0/) | Upgrade | mobile | Complete |
