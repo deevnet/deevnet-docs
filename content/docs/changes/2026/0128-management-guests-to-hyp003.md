@@ -13,10 +13,10 @@ weight: -128
 | **Status** | Planned |
 | **Window** | 2026-12-22, operator at the Builder, one guest at a time; no tenant work through the API during the `dv02idn001v01` and `dv02prv001v01` moves |
 | **Site** | mobile |
-| **Systems** | `dv02hyp003p01` (the stand-in), `dv02hyp001p01` (the node being emptied), `dv02acc001p01` (its port), and the guests `dv02idn001v01`, `dv02obj001v01`, `dv02prv001v01`, `dv02msg001v01`, `dv02col001v01`, `dv02obs001v01`, `dv02nms001v01`, `dv02bld001v01` |
+| **Systems** | `dv02hyp003p01` (the new management hypervisor), `dv02hyp001p01` (the node being emptied), `dv02acc001p01` (its port), and the guests `dv02idn001v01`, `dv02obj001v01`, `dv02prv001v01`, `dv02msg001v01`, `dv02col001v01`, `dv02obs001v01`, `dv02nms001v01`, `dv02bld001v01` |
 | **Automation** | `deevnet.net`: `make switch`, `playbooks/proxmox-node-network.yml`; `deevnet.builder`: `site.yml --tags proxmox-access,isos --limit dv02hyp003p01`, `make hypervisor-orphans`; `deevnet-image-factory`: a Fedora template on the new node; `deevnet.mgmt`: `site.yml --limit <guest>`, `playbooks/openbao.yml`, `make backup-now`, `make backup-restore`, `make reconcile`, `make discover`; against `ansible-inventory-deevnet/mobile` |
 | **Risk** | Medium. The `dv02idn001v01` move is the first real rebuild of OpenBao from the vault: its drill has never been run. Most likely to go wrong: a tenant secret that does not read back after it |
-| **Related changes** | [CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/) (the stand-in built to the standard), [CHG-0108](/docs/changes/2026/0108-restore-one-part/) (the one-part restore), [CHG-0036](/docs/changes/2026/0036-openbao-keys-from-the-vault/) (OpenBao's keys from the vault) |
+| **Related changes** | [CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/) (the new node built to the standard), [CHG-0108](/docs/changes/2026/0108-restore-one-part/) (the one-part restore), [CHG-0036](/docs/changes/2026/0036-openbao-keys-from-the-vault/) (OpenBao's keys from the vault) |
 | **Related incidents** | None |
 | **Related runbooks** | [Build a Management-Hypervisor VM](/docs/runbook/substrate/building-recovery/build-management-hypervisor-vm/), [Backup and Restore](/docs/runbook/substrate/recovery/backup-and-restore/), [OpenBao Drills](/docs/runbook/substrate/recovery/substrate-secrets-drills/), [Omada Controller Recovery](/docs/runbook/substrate/recovery/omada-controller-recovery/) |
 
@@ -24,14 +24,18 @@ weight: -128
 
 ## Summary
 
-**Every substrate service VM moves from `dv02hyp001p01` to `dv02hyp003p01`, so that
-`dv02hyp001p01` can be reinstalled to the [Hypervisor Storage standard](/docs/standards/hypervisor-storage/).**
+**Every substrate service VM moves for good from `dv02hyp001p01` to `dv02hyp003p01`, a node built to
+the [Hypervisor Storage standard](/docs/standards/hypervisor-storage/), so that `dv02hyp001p01` can
+leave this site for the home site.**
 This is the first move of the [Hypervisor Storage plan](/docs/roadmap/infrastructure/substrate/hypervisor-storage/plan/)'s
 converge approach. The tenant guests move to `dv02hyp004p01` in a later change.
 
 Today `dv02hyp001p01` runs eight service VMs and the substrate Fedora template, all on
 `local-lvm-big-thin`. `dv02hyp003p01` was built to the standard and has no guests: its port carries
 only the management VLAN, and its `vmbr0` is not VLAN-aware.
+
+**Each guest's disks go where they fit:** its OS disk on `local-lvm`, on the NVMe, and a large data
+disk on `data-lvm`, on the SATA disk. The NVMe's reserved space stays unallocated.
 
 **Each guest moves as a plain rebuild from code.** It keeps its name, MAC, IP and certificate
 ([naming standard](/docs/standards/naming/) §3.5). Only `mgmt_vm.hypervisor`, `mgmt_vm.node` and
@@ -57,8 +61,8 @@ in bulk through the core router.
 ## Goal
 
 - `qm list` on `dv02hyp001p01` shows no guests but the substrate template; `dv02hyp003p01` runs all
-  eight service VMs, on `local-lvm` or `data-lvm` as the standard places them.
-- Every guest's host_vars names `dv02hyp003p01` and a storage of the standard.
+  eight service VMs, with every OS disk on `local-lvm` and every data disk on `data-lvm`.
+- Every guest's host_vars names `dv02hyp003p01` and those storages.
 - The health watcher reports all well, and `make discover` reports no drift.
 - Every tenant reads back with `secrets_stored` true, and both tenant CAs serve their baseline
   fingerprints.
@@ -71,9 +75,9 @@ in bulk through the core router.
 **In scope:** preparing `dv02hyp003p01` (port, bridge, access, template, USB mapping); moving the
 eight service VMs; the hypervisor addresses hard-coded in checks.
 
-**Out of scope:** the tenant guests and `dv02hyp004p01` (a later change); reinstalling
-`dv02hyp001p01` (a later change); the substrate template on `dv02hyp001p01`, which goes with its
-reinstall.
+**Out of scope:** the tenant guests and `dv02hyp004p01` (a later change); retiring
+`dv02hyp001p01` from this site (a later change); the substrate template and the snapshots on
+`dv02hyp001p01`, which leave with it.
 
 ## Risk and impact
 
@@ -83,7 +87,7 @@ reinstall.
 | The old and new VM run at once, with the same MAC and IP | Every guest | The old VM is stopped, and confirmed stopped, before `site.yml` runs |
 | A bulk copy hangs the core router | Data copies | Measured first; large ones go between hypervisors on the management segment |
 | The backup drive is not seen by the new node | `dv02prv001v01` | The USB mapping is made and checked on `dv02hyp003p01` before `dv02prv001v01` moves |
-| The stand-in's port change cuts its management | `dv02acc001p01` gi1/0/6 | Only tagged VLANs are added; the management VLAN stays native |
+| The new node's port change cuts its management | `dv02acc001p01` gi1/0/6 | Only tagged VLANs are added; the management VLAN stays native |
 
 ## Prerequisites
 
@@ -115,7 +119,7 @@ ansible-playbook playbooks/proxmox-node-network.yml -e target=dv02hyp003p01 --ta
 # deevnet.builder: access (USB mapping role) and the Fedora ISO
 ansible-playbook playbooks/site.yml --tags proxmox-access,isos --limit dv02hyp003p01
 # deevnet-image-factory: the substrate template on the new node
-make proxmox-fedora-pve1 PVE1_HOST=dv02hyp003p01 PVE1_NODE=dv02hyp003p01 PVE1_STORAGE_POOL=data-lvm
+make proxmox-fedora-pve1 PVE1_HOST=dv02hyp003p01 PVE1_NODE=dv02hyp003p01 PVE1_STORAGE_POOL=local-lvm
 ```
 
 Then make the `deevnet-backup` USB mapping on `dv02hyp003p01`, for the drive's `13fe:6300`.
