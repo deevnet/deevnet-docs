@@ -35,6 +35,10 @@ with inventory and vault access.
     <h3>Certificates</h3>
     <p>The site's TLS certificates: the root and its intermediates, what each signs, renewing, the appliances, rotating, and trusting the root.</p>
   </a>
+  <a class="section-card" href="credentials/">
+    <h3>Credentials</h3>
+    <p>Every long-lived credential: what it reaches, what uses it, and how to replace it without missing a consumer.</p>
+  </a>
   <a class="section-card" href="recovery/">
     <h3>Recovery</h3>
     <p>Getting service back when something has failed — console access, and restoring the Omada controller.</p>

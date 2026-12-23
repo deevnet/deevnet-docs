@@ -72,8 +72,8 @@ need (Omada, the switch, the AP, Grafana, MinIO) are in the inventory's vault, e
 - **A credential a change generates is encrypted, committed and pushed before its source is
   deleted.** A credential that exists only once cannot be recovered, and losing it means a rebuild
 - **Build and deploy secrets are fetched per run, never rendered to a file.** Packer and the
-  substrate's Terraform get their credentials from OpenBao, under a read-only identity with minute-long
-  tokens. They go into the build's own process environment, never onto a command line
+  substrate's Terraform get their credentials from the inventory's vault, never from OpenBao
+  ([CHG-0037](/docs/changes/2026/0037-builds-off-openbao/)). They go into the build's own process environment, never onto a command line
   ([Build-Time Secrets](/docs/runbook/substrate/building-recovery/build-secrets/),
   [CHG-0026](/docs/changes/2026/0026-build-secrets/))
 - **An exposed credential is rotated**, at once if a copy may have left Deevnet

@@ -5,10 +5,30 @@ weight: 3
 
 # Exposed Credentials
 
-What makes a credential exposed, how soon an exposed one is replaced, and what is recorded. An
-exposed credential is a risk with one treatment, rotation, and this page sets how quickly it is
+When a credential is replaced, what makes one exposed, how soon an exposed one is replaced, and what
+is recorded. An exposed credential is a risk with one treatment, rotation, and this page sets how quickly it is
 applied. Which credentials exist, what each reaches and how each is rotated are in the
-[Credential Rotation](/docs/roadmap/infrastructure/substrate/credential-rotation/plan/) plan.
+[Credentials](/docs/runbook/substrate/credentials/) runbook.
+
+---
+
+## When a credential is rotated
+
+**A credential is rotated when something happens to it, not on a calendar.** Most are changed by hand on
+both sides, so rotating them on a schedule would risk an outage each time to replace a value nobody has
+reason to doubt. These events call for a rotation:
+
+- it was exposed, as defined below
+- a person who knew it no longer has a role that needs it
+- a disk or device that held it is leaving Deevnet and cannot be wiped
+- it is about to expire, for one that has an expiry
+- a change replaces the system that issues or accepts it
+
+A credential that can be given an expiry or renewed by its role should be, so that its rotation is routine.
+
+**A credential shared with a tenant is rotated with that tenant.** Where the system accepts two values, the
+new one is issued and taken up before the old one is revoked. Where it accepts only one, the operator and
+the tenant agree when to change it. An exposed one that may have left Deevnet does not wait for the tenant.
 
 ---
 
@@ -45,19 +65,16 @@ copy is removed where it can be.
 the copy is not a fix: copies may already exist elsewhere, so only replacing the credential ends
 the exposure.
 
-1. **Rotate it**, with its procedure in the [Credential Rotation](/docs/roadmap/infrastructure/substrate/credential-rotation/plan/)
-   plan's list if there is one. Change it on the system that accepts it, then in the vault, then
-   on every consumer the list names, and confirm the automation that uses it still works.
+1. **Rotate it**, with its procedure in the [Credentials](/docs/runbook/substrate/credentials/)
+   runbook. Change it on the system that accepts it, then in the vault, then
+   on every consumer the procedure names, and confirm the automation that uses it still works.
 2. **Record the rotation as a change** ([Change Management](/docs/policies/change-management/)),
    naming the credential, never its value. Several credentials exposed together get one record, as
    CHG-0035 did.
-3. **Write the procedure if it had none.** The rotation just done becomes that credential's
-   procedure, in the same change, and the Credential Rotation list says so.
+3. **Correct the procedure**, and mark it exercised, in the same change. A credential that had none
+   gets one from the rotation just done.
 4. **Open an incident** ([Incident Management](/docs/policies/incident-management/)) if the
    credential was used by someone it was not issued to, or if rotating it cost service.
 5. **If it cannot be rotated yet**, record it in the
    [risk register](/docs/policies/risk-management/risk-register/) with what it reaches and what
    would let it be rotated. Treat it as exposed until it is.
-
-A credential shared with a tenant is rotated with that tenant: the operator issues the new value,
-the tenant takes it up, and the old value is revoked once both sides have moved.
