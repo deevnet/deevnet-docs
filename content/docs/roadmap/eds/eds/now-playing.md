@@ -30,7 +30,7 @@ waypoints:
   - title: "The turntable's audio captured on both stereo channels (EdS ADR-0048, INC-0004)"
     added: "2026-11-01"
     group: "Drivers"
-    status: planned
+    status: active
   - title: "MusicBee added as a now-playing source, deferred as a future enhancement (EdS ADR-0013)"
     added: "2026-11-01"
     group: "Drivers"

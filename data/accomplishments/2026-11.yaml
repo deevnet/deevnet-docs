@@ -1,6 +1,6 @@
 # November 2026. Written from the month's waypoints; each bullet names the roadmap items it rolls up.
 through: "2026-11-30"
-reached: 45
+reached: 46
 headline: "The site's secrets got harder to reach, tenants got more ways to stand on their own, and the site began telling its operator what needs patching."
 bullets:
   - text: "**The tenant backend now goes home three ways: on a Pi, as a virtual machine, or installed on an owner's own computer.** The take-home Pi image reached the tenant downloads on Deevnet certificates or an owner's own (Nov 8), then gained metrics, alerts and buckets, verified on a real Pi (Nov 16). The same backend, from the same configuration, became a virtual machine image and an installer ISO (CHG-0074, CHG-0075, Nov 17). The virtual machine then ran under VirtualBox, Hyper-V and UTM on Apple Silicon (CHG-0076, CHG-0077, Nov 18)."
@@ -11,8 +11,8 @@ bullets:
     items: [infrastructure/tenant-services/platform-services, infrastructure/tenant-services/observability, infrastructure/tenant-services/tenant-lifecycle, infrastructure/tenant-services/tenant-removal]
   - text: "**The site's secrets got harder to reach.** OpenBao is sealed between work sessions and opens only with split-key shares (CHG-0053, Nov 8). Builds no longer read it (Nov 13), it refuses certificates for the site's own names (Nov 7), and every long-lived credential is listed under a written policy (Nov 3)."
     items: [infrastructure/substrate/secrets-identity, infrastructure/substrate/credential-rotation, infrastructure/tenant-services/tenant-pki]
-  - text: "**The site is easier to restore and to account for.** The core router was restored from its backup in a rehearsal, and the network devices back themselves up after every change (Nov 11). The router now meets the tenant overlay through one transit network (Nov 12), and the site's own software is cataloged, pinned and checked on every pull request (Nov 3)."
-    items: [infrastructure/substrate/management-plane, infrastructure/tenant-services/tenant-fabric, infrastructure/substrate/patch-management, infrastructure/substrate/network-automation]
+  - text: "**The site is easier to restore and to account for.** The core router was restored from its backup in a rehearsal, and the network devices back themselves up after every change (Nov 11). The router now meets the tenant overlay through one transit network (Nov 12), and the site's own software is cataloged, pinned and checked on every pull request (Nov 3). Settings that existed only on the running router are declared in code (Nov 28)."
+    items: [infrastructure/substrate/reconciliation, infrastructure/substrate/management-plane, infrastructure/tenant-services/tenant-fabric, infrastructure/substrate/patch-management, infrastructure/substrate/network-automation]
   - text: "**EdS moved to names not tied to a site.** Its certificates were reissued, its console answers at `console.eds.deevnet.net`, and its home Pi was rebuilt with all of its back end (Nov 1)."
     items: [infrastructure/tenant-services/tenant-pki, eds/eds/screens-console, eds/eds/platform]
 next: "Patch Management v3 closes once the upstream watch has run a day on its own (CHG-0103); then a monthly patch cycle (v4). The Builder and six service VMs are still being patched (CHG-0094). The take-home tool is being renamed tenant2backend (CHG-0078), and the provisioning toolchain still has to be aligned to Proxmox 9."
