@@ -2,17 +2,18 @@
 title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 1
+tasks_completed: 2
 tasks_in_progress: 0
-tasks_planned: 20
+tasks_planned: 19
 ---
 
 # Slack Agent: Project Plan
 
-A Slack app on the Builder, `deevnet-slack-agent`, built on the Claude Agent SDK. Through it the
-operator holds Claude Code sessions from a phone, approves their steps, and opens OpenBao work
+A Slack app on the Builder, `deevnet-slack-agent`, that drives the unmodified Claude Code CLI
+(`claude -p`) on the operator's Claude subscription. Through it the operator holds Claude Code sessions from a phone, approves their steps, and opens OpenBao work
 sessions. It was shaped in the [Slack Agent proposal](/docs/architecture/proposals/slack-agent/),
-whose design this plan builds.
+whose design this plan builds, with one change: the proposal built on the Claude Agent SDK, which
+Anthropic's terms do not allow on a subscription login (found 2026-12-23, below).
 
 **Roadmap item:** [Slack Agent](/docs/roadmap/infrastructure/substrate/slack-agent/)
 
@@ -29,6 +30,7 @@ step approved and no secret in Slack or in Claude's context.**
 
 **In Scope**
 - A Socket Mode Slack app on the Builder, running as the operator, answering only the operator's Slack user
+- The unmodified Claude Code CLI run headless (`claude -p`, stream-json in and out), authenticated with a `claude setup-token` token on the operator's subscription
 - A thread is a session: the operator's settings, MCP servers and skills, resumed by session ID
 - Approve and Deny buttons for every step the permission settings do not allow, denied when unanswered
 - Refused in code, even with approval: merging a pull request, and Claude reading, decrypting or printing a vault or shares file
@@ -85,7 +87,7 @@ current.
 ## v1: Found Out First ⏳
 
 - ✅ The Builder has a TPM2 that systemd-creds can seal to (`systemd-analyze has-tpm2`: yes, 2026-12-23) {{< added "2026-12-23" >}}
-- ⏳ Which account the Agent SDK uses (an API key or the operator's Claude login), and whether Anthropic's terms allow it for this {{< added "2026-12-23" >}}
+- ✅ Which account it uses, and whether Anthropic's terms allow it {{< added "2026-12-23" >}} Found 2026-12-23: the Agent SDK must use an API key, because Anthropic does not allow agents built on it to use a claude.ai login without its approval ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview), [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)). A subscription is for ordinary use of the unmodified Claude Code binary, and `claude setup-token` makes a one-year token for scripts ([Authentication](https://code.claude.com/docs/en/authentication#generate-a-long-lived-token)). The owner chose the subscription: the service drives `claude -p` with that token instead of the SDK, which the terms do not name for a front end like this one. Not `--bare`, which ignores the token.
 - ⏳ The Slack app: Socket Mode, the scopes it needs, and the channel it answers in, in the operator's existing workspace {{< added "2026-12-23" >}}
 - ⏳ What a Slack session does while the terminal uses the same `/srv/dvnt` checkouts: refuse to start, or work in its own worktree {{< added "2026-12-23" >}}
 - ⏳ How long an approval waits before it is denied, and what the denial tells Claude {{< added "2026-12-23" >}}
@@ -104,8 +106,8 @@ current.
 
 - ⏳ Create the `deevnet-slack-agent` repository, with CI that tests it and publishes tagged releases {{< added "2026-12-23" >}}
 - ⏳ Socket Mode connection, one channel, only the operator's Slack user answered {{< added "2026-12-23" >}}
-- ⏳ A thread is a session: started by a message, resumed by session ID, the answer posted to the thread as it arrives {{< added "2026-12-23" >}}
-- ⏳ Approve and Deny buttons from the SDK's permission callback, denied after the set time {{< added "2026-12-23" >}}
+- ⏳ A thread is a session: started by a message with `claude -p`, carried on with `--resume <session-id>`, the stream-json output posted to the thread as it arrives {{< added "2026-12-23" >}}
+- ⏳ Approve and Deny buttons from a permission-prompt MCP tool (`--permission-prompt-tool`) served by the service, denied after the set time {{< added "2026-12-23" >}}
 - ⏳ The refusals in code, before any prompt is posted: `gh pr merge` and merges through the API; any read of a vault or shares file {{< added "2026-12-23" >}}
 - ⏳ `open_work_session` and `close_work_session` tools: the authenticator code checked, the secrets released from systemd-creds, `bao-open` run and Ansible given the vault password by a script, Claude told only "open" or "sealed" {{< added "2026-12-23" >}}
 - ⏳ A work session closes itself after four hours, on End, or when its thread ends: `bao-close` run and the secrets cleared from memory; extended from Slack with a fresh code {{< added "2026-12-23" >}}
@@ -116,7 +118,7 @@ current.
 ## v1: Install ⏳
 
 - ⏳ A role in `ansible-collection-deevnet.builder`: the release fetched and checked, a systemd user service for the operator, the Slack tokens from the inventory vault {{< added "2026-12-23" >}}
-- ⏳ Enrollment at the terminal: the vault password and the share sealed with systemd-creds, and the authenticator secret enrolled, never in an agent's session {{< added "2026-12-23" >}}
+- ⏳ Enrollment at the terminal: the `claude setup-token` token, the vault password and the share sealed with systemd-creds, and the authenticator secret enrolled, never in an agent's session; the token renewed yearly {{< added "2026-12-23" >}}
 - ⏳ Change record for installing it on the Builder {{< added "2026-12-23" >}}
 - ⏳ Runbook page: using the agent, opening and closing a work session, and what to do with a lost phone {{< added "2026-12-23" >}}
 
