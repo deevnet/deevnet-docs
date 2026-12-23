@@ -18,7 +18,11 @@ waypoints:
     added: "2026-12-05"
     status: done
     date: "2026-12-05"
-  - title: "Every guest at the mobile site on hypervisors built to the storage standard, and the older pair retired from it"
+  - title: "The mobile site's own service VMs moved onto a hypervisor built to the storage standard (CHG-0128)"
+    added: "2026-11-01"
+    status: done
+    date: "2026-12-22"
+  - title: "Tenants' workloads moved onto a hypervisor built to the storage standard, and the older pair of hypervisors retired from the mobile site"
     added: "2026-11-01"
     status: active
   - title: "A hypervisor OS reinstall proven to lose no guest: guests rebuilt from code, their leftover disk volumes reported and removed on request"

@@ -30,7 +30,8 @@ waypoints:
   - title: "The certificate on the Pi that runs EdS's back end renewed by a new request before 2027-10-28 (EdS CHG-0042)"
     added: "2026-11-01"
     group: "Renewals"
-    status: planned
+    status: done
+    date: "2026-12-13"
   - title: "EdS's lighting and color-finding services served over TLS (EdS CHG-0007)"
     added: "2026-11-01"
     group: "Hygiene"
