@@ -16,7 +16,8 @@ waypoints:
     date: "2026-11-03"
   - title: "A written rotation procedure for each kind of credential, naming everything that must change with it"
     added: "2026-11-01"
-    status: planned
+    status: done
+    date: "2026-12-23"
   - title: "Static credentials assessed for short lifetimes, and the ones that cannot be shortened recorded"
     added: "2026-11-01"
     status: planned
