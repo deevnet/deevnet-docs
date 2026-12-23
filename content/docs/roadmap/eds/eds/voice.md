@@ -22,6 +22,11 @@ waypoints:
     group: "Hearing"
     status: done
     date: "2026-10-24"
+  - title: "EdS wakes to its own phrase, \"Hey DJ Ed\", with a model trained for it (EdS CHG-0049)"
+    added: "2026-11-11"
+    group: "Hearing"
+    status: done
+    date: "2026-11-11"
   - title: "Voice transcription tried with silence, noise and hum through the real model (EdS INC-0001)"
     added: "2026-11-01"
     group: "Hearing"

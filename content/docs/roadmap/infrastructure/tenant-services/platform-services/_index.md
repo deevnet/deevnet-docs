@@ -31,6 +31,11 @@ waypoints:
     added: "2026-11-07"
     status: done
     date: "2026-11-07"
+  - title: "A Deevnet API release goes from merged work to running on the site in one step"
+    added: "2026-12-21"
+    value: [one-operator]
+    status: done
+    date: "2026-12-21"
 ---
 
 # Tenant Platform Services

@@ -3,6 +3,16 @@ title: "Security Hardening"
 weight: 13
 value: [secure-by-default, contained-failure]
 waypoints:
+  - title: "Substrate hosts' SSH keys kept in git, and trusted by both build servers from there (CHG-0099)"
+    added: "2026-11-27"
+    value: [secure-by-default, rebuild-from-code]
+    status: done
+    date: "2026-11-27"
+  - title: "The site scored against NIST's Cybersecurity Framework 2.0, as a baseline to improve on"
+    added: "2026-12-17"
+    value: [secure-by-default, no-surprises]
+    status: done
+    date: "2026-12-17"
   - title: "Tenant workloads keep their own source address at platform services, so a secrets reader is bound to its one workload"
     added: "2026-11-14"
     status: planned

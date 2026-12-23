@@ -1,6 +1,6 @@
 # December 2026. Written from the month's waypoints; each bullet names the roadmap items it rolls up.
-through: "2026-12-22"
-reached: 25
+through: "2026-12-23"
+reached: 27
 headline: "The site's own services moved onto a hypervisor that installs itself from code, its hardware went on record, and a GPS time server began running in the lab."
 bullets:
   - text: "**A hypervisor is now built with no one at the console, to a written storage standard.** Two new ones installed themselves over the network (CHG-0110), and reinstalling one lost no guest's disk (Dec 5). Every one of the site's service VMs moved onto one of them in a day (CHG-0128, Dec 22). The build server's caches moved off its home disk (Dec 2)."
@@ -15,5 +15,7 @@ bullets:
     items: [infrastructure/tenant-services/take-home-media, infrastructure/tenant-services/tenant-lifecycle, eds/eds/operations]
   - text: "**The core router's replacement was chosen and ordered** (Dec 7): a fanless appliance with four Intel network ports. Meanwhile the site was patched: the router, the Wi-Fi controller and the access point (Dec 12), OpenBao against seven advisories (CHG-0125, Dec 20), and all four hypervisors (CHG-0127, Dec 21)."
     items: [site-work/mobile/core-router-uplift]
+  - text: "**The site has a security baseline, and a shorter path to a release.** It was scored against NIST's Cybersecurity Framework 2.0, averaging 1.74 of 3, with detection the weakest at 0.82 (Dec 17). A Deevnet API release now goes from merged work to running on the site in one step (Dec 21)."
+    items: [infrastructure/substrate/security-hardening, infrastructure/tenant-services/platform-services]
 next: "The tenants move to the second new hypervisor (CHG-0129), and the older pair leave for the home site. The new core router is built and swapped in (CHG-0122), then tested under load. The GPS time server needs a week's soak to close its v1, and Patch Management v3 waits on the last hand checks (CHG-0103)."
 watch: "The core router hung three more times, each during a bulk transfer (Dec 1, 13 and 22), once at a throttled 10 MB/s. Its replacement can be returned only until 2027-01-31, so the load test has to come before then. The home network runs on a spare switch until its replacement arrives (INC-0008), and rebuilding OpenBao from the vault alone is still untried."

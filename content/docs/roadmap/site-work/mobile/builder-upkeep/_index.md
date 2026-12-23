@@ -7,6 +7,11 @@ waypoints:
     added: "2026-11-26"
     status: done
     date: "2026-11-26"
+  - title: "The build server rebuilt from code on Fedora 44 (CHG-0092)"
+    added: "2026-11-26"
+    value: [rebuild-from-code]
+    status: done
+    date: "2026-11-26"
   - title: "The build server's build caches under `/srv`"
     added: "2026-11-27"
     status: done

@@ -9,6 +9,10 @@ waypoints:
     value: [no-surprises, contained-failure]
     status: done
     date: "2026-09-24"
+  - title: "A failed service or unreachable host shows at login on the build server within about ten minutes (CHG-0086)"
+    added: "2026-11-24"
+    status: done
+    date: "2026-11-24"
   - title: "Metrics collected from the site's infrastructure hosts and shown on dashboards"
     added: "2026-11-01"
     status: active
