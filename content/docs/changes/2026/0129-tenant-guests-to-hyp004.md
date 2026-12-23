@@ -10,7 +10,7 @@ weight: -129
 | **Date** | 2026-12-22 (planned) |
 | **Change type** | Migration |
 | **Classification** | Disruptive: every tenant's network and workloads are down from the cutover until each is rebuilt on the new node |
-| **Status** | Planned |
+| **Status** | In Progress since 2026-12-23. Step 1 done |
 | **Window** | Operator at the Builder; all tenants at once for the cutover (step 4), then one workload at a time |
 | **Site** | mobile |
 | **Systems** | `dv02hyp004p01` (the new tenant hypervisor), `dv02hyp002p02` (the node being emptied), `dv02acc001p01` (their ports), `dv02prv001v01` (the API), `dv02cor002p01` (the rule to the tenant hypervisor's API); the tenants `tdemo`, `eds`, `mabell` and `cdeever` |
@@ -244,7 +244,7 @@ After step 6: rebuild it again by replace; `eds`' data is copied from the Builde
 
 **This change closes when every item below is done.**
 
-- [ ] Step 1: dv02hyp004p01 prepared (port, bridge, access, API token, template)
+- [x] Step 1: dv02hyp004p01 prepared (port, bridge, access, API token, template)
 - [ ] Step 2: cdeever and tdemo removed
 - [ ] Step 3: eds' data and images ready
 - [ ] Step 4: cutover; the API, fabric and egress on dv02hyp004p01
@@ -259,3 +259,4 @@ After step 6: rebuild it again by replace; `eds`' data is copied from the Builde
 
 | When | Steps | What happened |
 |---|---|---|
+| 2026-12-23 | 1 | gi1/0/7 trunks 50 and 51 tagged, 99 untagged (`switch-vlans.yml` with only that port in `-e switch_ports`; the switch's CLI cannot run in check mode). `deevnet-api@pve!tenants` issued on `dv02hyp004p01` by hand, `privsep` 1 as on `dv02hyp002p02`, its secret written straight into the deevnet_api vault as `vault_deevnet_api_proxmox_token_secret_dv02hyp004p01`; it reads `/nodes` and the node's storage. `proxmox-access,isos`: the four tenant roles and eight ACL entries, idempotent on a second run; both Fedora ISOs were already there. `vmbr0` VLAN-aware (`2-4094`), address and gateway kept. `fedora-tenant-44-1.7` built as VMID 100 on `local-lvm` in 10 minutes |
