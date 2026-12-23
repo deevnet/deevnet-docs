@@ -2,9 +2,9 @@
 title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 2
+tasks_completed: 3
 tasks_in_progress: 0
-tasks_planned: 19
+tasks_planned: 20
 ---
 
 # Slack Agent: Project Plan
@@ -89,7 +89,7 @@ current.
 - ✅ The Builder has a TPM2 that systemd-creds can seal to (`systemd-analyze has-tpm2`: yes, 2026-12-23) {{< added "2026-12-23" >}}
 - ✅ Which account it uses, and whether Anthropic's terms allow it {{< added "2026-12-23" >}} Found 2026-12-23: the Agent SDK must use an API key, because Anthropic does not allow agents built on it to use a claude.ai login without its approval ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview), [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)). A subscription is for ordinary use of the unmodified Claude Code binary, and `claude setup-token` makes a one-year token for scripts ([Authentication](https://code.claude.com/docs/en/authentication#generate-a-long-lived-token)). The owner chose the subscription: the service drives `claude -p` with that token instead of the SDK, which the terms do not name for a front end like this one. Not `--bare`, which ignores the token.
 - ⏳ The Slack app: Socket Mode, the scopes it needs, and the channel it answers in, in the operator's existing workspace {{< added "2026-12-23" >}}
-- ⏳ What a Slack session does while the terminal uses the same `/srv/dvnt` checkouts: refuse to start, or work in its own worktree {{< added "2026-12-23" >}}
+- ✅ What a Slack session does while the terminal uses the same `/srv/dvnt` checkouts {{< added "2026-12-23" >}} Decided 2026-12-23 (owner): it works in `/srv/dvnt` itself, under a lock, not in a second tree or worktrees. It will not start while a terminal Claude Code session is running. It leaves alone any repository that has uncommitted changes, or is on a branch it did not create, and says so in the thread; the operator decides what happens to that work. A terminal session is never blocked, only warned that a Slack session is running. Found alongside: the repositories refer to each other only by sibling paths (`../ansible-inventory-deevnet.mobile`), all Claude Code configuration is at user scope, and Claude's memory is kept per working folder, so `/srv/dvnt` keeps the terminal's memory too.
 - ⏳ How long an approval waits before it is denied, and what the denial tells Claude {{< added "2026-12-23" >}}
 
 ---
@@ -111,6 +111,8 @@ current.
 - ⏳ The refusals in code, before any prompt is posted: `gh pr merge` and merges through the API; any read of a vault or shares file {{< added "2026-12-23" >}}
 - ⏳ `open_work_session` and `close_work_session` tools: the authenticator code checked, the secrets released from systemd-creds, `bao-open` run and Ansible given the vault password by a script, Claude told only "open" or "sealed" {{< added "2026-12-23" >}}
 - ⏳ A work session closes itself after four hours, on End, or when its thread ends: `bao-close` run and the secrets cleared from memory; extended from Slack with a fresh code {{< added "2026-12-23" >}}
+- ⏳ The terminal lock: a Claude Code `SessionStart` hook at user scope writes a lock with its process ID and `SessionEnd` removes it; a lock whose process has gone is stale and ignored; the service refuses to start a session while one is held, and a terminal session that starts while a Slack session runs is warned in its first lines {{< added "2026-12-23" >}}
+- ⏳ The repository guard: before an edit, commit or branch change in a repository, the service checks it is clean and on `main` or a branch this session made; otherwise the step is denied and the thread is told which repository and why {{< added "2026-12-23" >}}
 - ⏳ The transcript check: the service searches a session's transcript for the secrets it holds, without printing them {{< added "2026-12-23" >}}
 
 ---
