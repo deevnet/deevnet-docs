@@ -11,7 +11,7 @@ weight: -5
 | **Site** | mobile |
 | **Systems** | `dv02cor002p01` (core router); by consequence, every routed path at the site. `dv02prv001v01` (provisioning VM), which was being rebuilt. Seen from `dv00bld001p01` (the Builder). |
 | **Severity** | Site gateway lost for about 45 minutes: no routing between segments, no site DNS, the operator's normal path to the Builder cut. The Deevnet API and the state store were down for 53 minutes, most of it beyond the outage the rebuild had planned. Recovery needed the router's console. |
-| **Status** | Open · {{< inc-status "Mitigated" >}}. Service is restored. The fault is the one [INC-0004](/docs/incidents/2026/0004-core-router-lost/) left unfixed, and it will recur; it did on 2026-12-01 and 2026-12-13 ([Recurrences](#recurrences)). |
+| **Status** | Open · {{< inc-status "Mitigated" >}}. Service is restored. The fault is the one [INC-0004](/docs/incidents/2026/0004-core-router-lost/) left unfixed, and it will recur; it did on 2026-12-01, 2026-12-13 and 2026-12-22 ([Recurrences](#recurrences)). |
 | **Times** | EDT (UTC−4) |
 
 ---
@@ -170,7 +170,7 @@ The router's configuration was not checked against inventory after the power cyc
 |---|--------|-------|--------|
 | 1 | Install Realtek's vendor driver on the router, as its own change record (INC-0004, Follow-up 3 and corrective action 4). Two hard hangs now rest on it | new CHG | {{< action-status "Open" >}} |
 | 2 | Enable a crash dump device on the router before the next bulk transfer across it, so a third hang leaves evidence (INC-0004, preventive action 2) | `dv02cor002p01` | {{< action-status "Open" >}} |
-| 3 | Check the router's firewall rules, reservations and resolver overrides against inventory after the power cycle | `dv02cor002p01` | {{< action-status "Open" >}} |
+| 3 | Check the router's firewall rules, reservations and resolver overrides against inventory after the power cycle | `dv02cor002p01` | {{< action-status "Done" >}} firewall rules without drift 2026-11-11 ([CHG-0061](/docs/changes/2026/0061-core-router-restore-rehearsal/)); `make discover` found no network drift 2026-12-22, before that day's hang ([CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/)) |
 
 ## Preventive actions
 
@@ -178,7 +178,7 @@ The router's configuration was not checked against inventory after the power cyc
 |---|--------|-------|--------|
 | 1 | Until corrective action 1 is done and measured, treat any image push to a Platform or IoT Backend VM as a change that can take the router down: console attached, operator present, and a way back that does not cross the router | change management | {{< action-status "Open" >}} |
 | 2 | Add the risk to CHG-0039, and decide how its rehearsal rebuilds the provisioning VM without a bulk transfer across the router, or after the driver change. Done: images on an ISO from the VM's hypervisor, first-boot upgrade off, and the rehearsal passed that way | [CHG-0039](/docs/changes/2026/0039-backup-to-an-attached-ssd/) | {{< action-status "Done" >}} 2026-10-07 |
-| 3 | Give the Builder's operator account a console password that survives a rebuild | `deevnet.builder`, inventory | {{< action-status "In Progress" >}} |
+| 3 | Give the Builder's operator account a console password that survives a rebuild | `deevnet.builder`, inventory | {{< action-status "Done" >}} the `workstation` role gives a new account a starting password that must be changed at first login; seen working on a rebuilt builder in [CHG-0091](/docs/changes/2026/0091-temporary-builder-f44/) |
 | 4 | Keep a change's working files on disk, not in memory, when losing them would cost the change its evidence | practice | {{< action-status "Open" >}} |
 | 5 | Decide whether every substrate VM is built without a first-boot upgrade, and how images reach Platform and IoT Backend VMs as a matter of course, not only in this rehearsal | CHG-0008's open item; `deevnet.mgmt` | {{< action-status "Open" >}} |
 | 6 | Throttle every bulk transfer across the router to 10 MB/s until it is replaced. The tenant downloads push carries the limit in its role (`tenant_downloads_bwlimit`); a copy by hand takes `rsync --bwlimit=10m` | practice; [CHG-0106](/docs/changes/2026/0106-tenant-downloads-guard/) | {{< action-status "In Progress" >}} |
@@ -226,6 +226,19 @@ but not here. A published file is checked where it lies (`sha256sum -c` on the s
 what the site says of it (a `HEAD` request's length, the served `.sha256`), never by downloading it
 across the router; and the watchdog runs until every transfer is done.
 
+### 2026-12-22: an image push for CHG-0128
+
+**The router hung while a 252 MB container image crossed it.** In
+[CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/) step 4, the
+site play was pushing the object store's image from the Builder to `dv02obj001v01`, from management to
+Platform, when the router stopped at about 16:05 UTC. The owner rebooted it. The smaller OpenBao and
+PowerDNS images had crossed in step 3 without trouble, and the hosts' time service recovered on its
+own within minutes.
+
+**For the rest of that change nothing large crossed the router.** Each guest's images and files went to
+its hypervisor on the management segment, and from there into the guest on a temporary disk. A path of
+this kind for every image push is a follow-up of CHG-0128.
+
 ## Lessons learned
 
 - **A fault left open is a risk on every later change that touches its trigger.** INC-0004 recorded
@@ -246,6 +259,8 @@ across the router; and the watchdog runs until every transfer is done.
   its step 1 was in progress at the 2026-12-01 recurrence.
 - [CHG-0078: The Take-Home Tool Renamed tenant2backend](/docs/changes/2026/0078-take-home-tenant2backend/):
   its step 4's check after the push was running at the 2026-12-13 recurrence.
+- [CHG-0128: Management Guests Moved to dv02hyp003p01](/docs/changes/2026/0128-management-guests-to-hyp003/):
+  its step 4 was in progress at the 2026-12-22 recurrence.
 
 ## Related runbooks
 

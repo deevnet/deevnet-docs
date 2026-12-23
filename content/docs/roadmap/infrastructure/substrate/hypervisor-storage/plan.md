@@ -6,8 +6,8 @@ aliases:
   - /projects/hypervisor-storage/
 weight: 5
 tasks_completed: 7
-tasks_in_progress: 0
-tasks_planned: 7
+tasks_in_progress: 1
+tasks_planned: 6
 ---
 
 # Hypervisor Storage: Project Plan
@@ -150,9 +150,11 @@ Done 2026-12-21. Findings, and the owner's decisions on them:
 - **Tenant data.** Nothing in the substrate backs up what is inside a tenant VM. `eds-services`'
   data is kept: dumped before its VM stops and restored after. `cdeever` starts empty and `tdemo`
   is rebuilt from its repository.
-- ⏳ Prepare the new nodes: switch ports and bridges (`proxmox_node_network`) matching the nodes
+- 🔄 Prepare the new nodes: switch ports and bridges (`proxmox_node_network`) matching the nodes
   they replace, a Fedora template on each (the image factory's per-node targets generalised), and
-  no hypervisor address hard-coded in checks {{< added "2026-12-21" >}}
+  no hypervisor address hard-coded in checks. `dv02hyp003p01` done 2026-12-22 ([CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/));
+  `dv02hyp004p01`'s code is merged, and is applied in step 1 of
+  [CHG-0129](/docs/changes/2026/0129-tenant-guests-to-hyp004/) {{< added "2026-12-21" >}}
 - ✅ Move the management guests to `dv02hyp003p01`, in build order, one change record
   ([CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/), complete 2026-12-22; the
   standby Builder taken out of it)

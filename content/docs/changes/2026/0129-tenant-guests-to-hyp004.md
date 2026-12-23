@@ -98,7 +98,8 @@ which still names `dv02hyp001p01`.
 ## Prerequisites
 
 - [ ] The inventory decrypted (`make unvault`), collections built
-- [ ] Merged: inventory #207 (tenant hypervisor by group; `dv02hyp004p01` port, bridge, access), image factory #65 (tenant slot), tenant fabric #20 (`fabric/mobile-dv02hyp004p01`)
+- [x] Merged: inventory #207 (tenant hypervisor by group; `dv02hyp004p01` port, bridge, access), image factory #65 (tenant slot), tenant fabric #20 (`fabric/mobile-dv02hyp004p01`).
+  All three merged 2026-12-22.
 - [ ] The cutover inventory PR open and reviewed, not merged: `tenant_hypervisors` to `dv02hyp004p01`; transit, underlay, fabric identity, management routing and egress moved from `dv02hyp002p02`'s host_vars to `dv02hyp004p01`'s; gi1/0/13 to `[99]`
 - [ ] `eds`' Terraform from `main` (`cdeever/eds`), its `.backend.env` from the owner, `terraform plan` showing no workload change
 - [ ] `tdemo`'s `.backend.env`

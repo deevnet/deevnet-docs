@@ -11,7 +11,7 @@ weight: -6
 | **Site** | mobile |
 | **Systems** | `dv02prv001v01` (VMID 201 on `dv02hyp001p01`): the Deevnet API and its database. Seen by `dv02hyp002p02`'s egress agent |
 | **Severity** | Low in effect. The API VM was dead for about 10 h 45 min, overnight. OpenBao was sealed throughout, as it is outside work sessions, so the API was already answering 503 before the crash and would have until a work session began. Tenant workloads kept their routes: the egress agent leaves them as they are when the API can't be reached |
-| **Status** | Open · {{< inc-status "Mitigated" >}}. The VM was reset and came back whole. The preventive actions are open |
+| **Status** | Open · {{< inc-status "Mitigated" >}}. The VM was reset and came back whole. One preventive action is open: the rate of large backups and restores |
 | **Times** | EST (UTC−5) |
 
 ---
@@ -106,7 +106,7 @@ it": the state it was in before the crash.
 
 | # | Action | Where | Status |
 |---|--------|-------|--------|
-| 2 | Give every VM one declared hardware profile, `virtio-scsi-single` with IO Thread among it, applied by every builder: [ADR-0046](/docs/architecture/decisions/substrate/0046-vm-hardware-profile/), then a change record to move the existing VMs | the template, `proxmox_vm`, the Deevnet API; every VM | {{< action-status "Open" >}} |
+| 2 | Give every VM one declared hardware profile, `virtio-scsi-single` with IO Thread among it, applied by every builder: [ADR-0046](/docs/architecture/decisions/substrate/0046-vm-hardware-profile/), then a change record to move the existing VMs | the template, `proxmox_vm`, the Deevnet API; every VM | {{< action-status "Done" >}} 2026-11-27: every builder applies the profile and every VM is on it ([CHG-0098](/docs/changes/2026/0098-vm-builders-apply-profile/), [CHG-0100](/docs/changes/2026/0100-tenant-vms-vm-profile/), [CHG-0101](/docs/changes/2026/0101-vm-profile-verified-and-watched/)) |
 | 3 | Run large backups and restores on a hypervisor at a rate its service VMs can absorb, well under 100 MiB/s, or with the service VMs on another disk | the operator's procedure; *Build a Hypervisor* | {{< action-status "Open" >}} |
 | 4 | Alert when the API stops answering, as INC-0002's action 3 asks for the controller | observability | {{< action-status "Done" >}} the health watcher on the Builder, [CHG-0086](/docs/changes/2026/0086-health-watcher/), 2026-11-24 |
 

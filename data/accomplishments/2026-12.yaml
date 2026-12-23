@@ -1,6 +1,6 @@
 # December 2026. Written from the month's waypoints; each bullet names the roadmap items it rolls up.
 through: "2026-12-22"
-reached: 23
+reached: 25
 headline: "The site's own services moved onto a hypervisor that installs itself from code, its hardware went on record, and a GPS time server began running in the lab."
 bullets:
   - text: "**A hypervisor is now built with no one at the console, to a written storage standard.** Two new ones installed themselves over the network (CHG-0110), and reinstalling one lost no guest's disk (Dec 5). Every one of the site's service VMs moved onto one of them in a day (CHG-0128, Dec 22). The build server's caches moved off its home disk (Dec 2)."
@@ -8,11 +8,11 @@ bullets:
   - text: "**Every piece of hardware is on record, with the day it is due for replacement.** The home network's access switch died on Dec 6 (INC-0008), and the hardware register and its replacement policy were written the same day: Hardware Lifecycle v1. A scan also reads each drive's wear and proposes changes to the register itself (CHG-0114)."
     items: [infrastructure/substrate/hardware-lifecycle]
   - text: "**A GPS time server runs in the lab.** It locked to the GPS pulse on Dec 17, within 10 µs of UTC at worst, and its own console went live over HTTPS the next day. The site does not use it yet: its service VMs, build server, two older hypervisors, access switch and access point take their time from the core router, which follows NIST (CHG-0123, Dec 16)."
-    items: [stratum1]
+    items: [stratum1, infrastructure/substrate/network-automation]
   - text: "**What a deleted host leaves behind is found, and removed when asked.** Leftover DHCP, DNS and boot entries were cleared, and a report shows anything live on the network that no code declares (Dec 2). That finished Declarative Reconciliation."
     items: [infrastructure/substrate/reconciliation]
   - text: "**Tenants carry more away with them.** Every take-home image was rebuilt around tenant2backend, a tool named for its owner rather than for Deevnet (Take-Home Media v5, Dec 13). It was proven first on EdS's home Pi, which got a new card and certificate the same day. A newly admitted tenant now gets a setup bundle on a card (CHG-0115, Dec 9)."
-    items: [infrastructure/tenant-services/take-home-media, eds/eds/operations]
+    items: [infrastructure/tenant-services/take-home-media, infrastructure/tenant-services/tenant-lifecycle, eds/eds/operations]
   - text: "**The core router's replacement was chosen and ordered** (Dec 7): a fanless appliance with four Intel network ports. Meanwhile the site was patched: the router, the Wi-Fi controller and the access point (Dec 12), OpenBao against seven advisories (CHG-0125, Dec 20), and all four hypervisors (CHG-0127, Dec 21)."
     items: [site-work/mobile/core-router-uplift]
 next: "The tenants move to the second new hypervisor (CHG-0129), and the older pair leave for the home site. The new core router is built and swapped in (CHG-0122), then tested under load. The GPS time server needs a week's soak to close its v1, and Patch Management v3 waits on the last hand checks (CHG-0103)."

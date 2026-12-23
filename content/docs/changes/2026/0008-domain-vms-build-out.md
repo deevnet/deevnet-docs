@@ -519,7 +519,8 @@ The change is complete; these are carried separately.
 - [ ] The vault holds one controller's credentials - Owner, automation account and Open API client. The Builder fallback controller's own credentials are now only in the vault file's git history. Decide whether that is acceptable for a fallback whose database is derived state (found in Step 9).
 - [ ] `proxmox_vm`: decide on first-boot upgrades. A host can turn them off since 2026-10-07
   (`mgmt_vm.ciupgrade`, CHG-0039); the default is still open, in CHG-0028's follow-ups. Either set `ciupgrade` off and keep the template current through image-factory rebuilds, or keep it on and reboot the guest when `dnf needs-restarting -r` asks (found in Step 7)
-- [ ] `opnsense_dhcp`: compare IP, hostname and description before updating a reservation, so a run with no drift reports no change (found in Step 2)
+- [x] `opnsense_dhcp`: compare IP, hostname and description before updating a reservation, so a run with no drift reports no change (found in Step 2).
+  Done 2026-11-28 (`deevnet.net` 37a1c5f): only a reservation that differs is written.
 - [x] The VerneMQ broker and its auth database in `dv02msg001v01`, with the `mqtt` name and
       `mqtt_brokers` membership ([ADR-0012 §8](/docs/architecture/decisions/tenant-model/0012-iot-platform-api/)).
       Done 2026-09-20 in [CHG-0015](/docs/changes/2026/0015-vernemq-broker/).

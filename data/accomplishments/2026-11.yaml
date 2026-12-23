@@ -15,5 +15,5 @@ bullets:
     items: [infrastructure/substrate/reconciliation, infrastructure/substrate/management-plane, infrastructure/tenant-services/tenant-fabric, infrastructure/substrate/patch-management, infrastructure/substrate/network-automation]
   - text: "**EdS moved to names not tied to a site.** Its certificates were reissued, its console answers at `console.eds.deevnet.net`, and its home Pi was rebuilt with all of its back end (Nov 1)."
     items: [infrastructure/tenant-services/tenant-pki, eds/eds/screens-console, eds/eds/platform]
-next: "Patch Management v3 closes once the upstream watch has run a day on its own (CHG-0103); then a monthly patch cycle (v4). The Builder and six service VMs are still being patched (CHG-0094). The take-home tool is being renamed tenant2backend (CHG-0078), and the provisioning toolchain still has to be aligned to Proxmox 9."
+next: "Patch Management v3 closes once the upstream watch has run a day on its own (CHG-0103); then a monthly patch cycle (v4). The Builder and six service VMs are still being patched (CHG-0094). The take-home tool is being renamed tenant2backend (CHG-0078)."
 watch: "The core router's hangs remain open (INC-0004, INC-0005). INC-0006 is mitigated, with preventive actions still open."

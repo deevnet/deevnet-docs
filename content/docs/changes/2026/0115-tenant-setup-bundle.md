@@ -182,4 +182,5 @@ the others are approximate, from the session.
   [docs#608](https://github.com/deevnet/deevnet-docs/pull/608), which also records the owner's rule:
   a tenant's own card or stick stays with them, a site card is handed back and cleared
 - [x] [builder#82](https://github.com/deevnet/ansible-collection-deevnet.builder/pull/82) merged, so a rebuilt Builder has `zip`, `dosfstools` and `exfatprogs`
-- [ ] Next version of the bundle, if wanted: tdemo's starter files for `infra/` and the provider's install scripts
+- [x] Next version of the bundle, if wanted: tdemo's starter files for `infra/` and the provider's install scripts.
+  Taken up by [CHG-0116](/docs/changes/2026/0116-setup-bundle-v2/).

@@ -41,6 +41,10 @@ waypoints:
     added: "2026-11-01"
     status: done
     date: "2026-11-01"
+  - title: "A new tenant is handed a setup bundle at admission, on a card or USB stick (CHG-0115)"
+    added: "2026-12-09"
+    status: done
+    date: "2026-12-09"
 ---
 
 # Tenant Lifecycle

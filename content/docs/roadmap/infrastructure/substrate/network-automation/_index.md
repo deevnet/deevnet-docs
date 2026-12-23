@@ -23,6 +23,11 @@ waypoints:
     added: "2026-11-01"
     status: done
     date: "2026-11-03"
+  - title: "The core router made the mobile site's one time source, following NIST (CHG-0123)"
+    added: "2026-12-16"
+    value: [no-surprises]
+    status: done
+    date: "2026-12-16"
 ---
 
 # Network Automation

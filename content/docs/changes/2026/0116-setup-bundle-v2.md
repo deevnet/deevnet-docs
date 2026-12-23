@@ -72,7 +72,7 @@ MicroPython and the take-home images on the card; formatting cards.
 
 ## Prerequisites
 
-- [ ] [provider#40](https://github.com/deevnet/terraform-provider-deevnet/pull/40),
+- [x] [provider#40](https://github.com/deevnet/terraform-provider-deevnet/pull/40),
   [mgmt#164](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/164) and
   [tdemo#24](https://github.com/deevnet/deevnet-tenant-tdemo/pull/24) merged
 - [ ] A work session open for Steps 3 and 5: `ANSIBLE_ASK_VAULT_PASS=true make bao-open`, closed after
@@ -222,4 +222,5 @@ and `make stage`; `provider/0.13.1/` can stay, unused.
 
 ## Follow-ups
 
-- [ ] The site's tenant downloads serve the 0.13.1 scripts and Terraform 1.17.3 after the next push of the Builder's tree (the `tenant_downloads` role); until then they serve 0.13.0's scripts, which still install both providers, and Terraform 1.16.4
+- [x] The site's tenant downloads serve the 0.13.1 scripts and Terraform 1.17.3 after the next push of the Builder's tree (the `tenant_downloads` role); until then they serve 0.13.0's scripts, which still install both providers, and Terraform 1.16.4.
+  Done by 2026-12-22: [CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/) rebuilt the downloads host from the Builder's tree, and a dry run of the role found nothing left to send.

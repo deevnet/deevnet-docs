@@ -26,8 +26,9 @@ waypoints:
     status: done
     date: "2026-11-21"
   - title: "The provisioning toolchain aligned to Proxmox 9"
-    added: "2026-11-01"
-    status: planned
+    added: "2026-08-31"
+    status: done
+    date: "2026-08-31"
 ---
 
 # Hypervisor Platform Uplift

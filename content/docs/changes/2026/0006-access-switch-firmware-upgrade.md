@@ -207,7 +207,8 @@ attributed to the new firmware:
   wins again after an outage.
 - [ ] Find the cause of the intermittent `switch-vlans.yml` command timeouts seen shortly after boot.
 - [ ] Decide on `telnet enable`. If it goes, declare it.
-- [ ] Set the switch's NTP servers and time zone from inventory.
+- [x] Set the switch's NTP servers and time zone from inventory.
+  Done 2026-12-16 in [CHG-0123](/docs/changes/2026/0123-ntp-from-core-router/).
 - [x] Identify what is on `gi1/0/5`, and declare the port or unplug it. Done 2026-09-25 in
   [CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/): `dv02rpi004p01`'s IoT port.
 - [ ] Make VLAN 1 membership consistent across declared ports, and declare it.

@@ -49,8 +49,9 @@ without the internet and nothing fails if the appliance does.
 
 The GPS time server runs today in the mobile lab, on a borrowed 8 GB Pi 4 built from
 `deevnet-image-factory`'s `pi-ntp` image, locked to the GPS pulse at stratum 1 since 2026-12-17.
-Its console, `deevnet-ntp-appliance`, is shaped in the
-[NTP Appliance proposal](/docs/architecture/proposals/ntp-appliance/) and comes next.
+Its console, `deevnet-ntp-appliance`, shaped in the
+[NTP Appliance proposal](/docs/architecture/proposals/ntp-appliance/), has been live over HTTPS since
+2026-12-18. A week's soak is what v1 still needs.
 
 The work is cut in versions. **v1** proves the appliance in the mobile lab. **v2** moves it home on
 a lasting board, and the home core router prefers it. **v3** adds settings behind a login,

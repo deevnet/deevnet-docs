@@ -5,9 +5,9 @@ aliases:
   - /docs/projects/hypervisor-uplift/
   - /projects/hypervisor-uplift/
 weight: 1
-tasks_completed: 8
+tasks_completed: 9
 tasks_in_progress: 0
-tasks_planned: 1
+tasks_planned: 0
 ---
 
 # Hypervisor Platform Uplift: Project Plan
@@ -100,13 +100,17 @@ Confirm the platform now supports what the tenant fabric design assumes.
   node — the fabric is self-contained per hypervisor, not cluster-scoped
 - `frr` present on the tenant hypervisor; an EVPN zone will not come up without it
 
-## Align the provisioning toolchain ⏳
+## Align the provisioning toolchain ✅
 
 - Re-baseline the `bpg/proxmox` Terraform provider pin against the upgraded platform. The provider's
   supported target is PVE 9.x; on 8.x it documents that functionality may be limited and that 8.x
   issues will not be addressed.
 - Prefer the short-form `proxmox_sdn_*` resource names — the older
   `proxmox_virtual_environment_sdn_*` forms are deprecated and are removed at provider v1.0.
+
+Done 2026-08-31, and found so on 2026-12-23: the tenant fabric was applied to the upgraded node that day
+with the provider pinned to `~> 0.101`, which targets PVE 9.x, and only short-form `proxmox_sdn_*`
+resources (`deevnet-tenant-fabric` 3842a65).
 
 ---
 

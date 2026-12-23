@@ -10,7 +10,7 @@ weight: -94
 | **Date** | 2026-11-26 |
 | **Change type** | Upgrade |
 | **Classification** | Routine |
-| **Status** | **In progress**: started 2026-11-26; the six VMs first, then the Builder |
+| **Status** | **Complete**: the six VMs, then the Builder, patched from 2026-11-26; the last snapshots went on 2026-12-22, with the VMs that held them |
 | **Window** | One work session, operator at the Builder, one host at a time. Each host is down for its reboot, about a minute. In turn: the Omada controller (the APs and switch keep forwarding), the log and metrics path, the MQTT broker, OpenBao and tenant DNS, then the Deevnet API, its database and the service proxy. Each VM's download at 1 MB/s takes several minutes |
 | **Site** | mobile |
 | **Systems** | `dv00bld001p01` (the Builder); on `dv02hyp001p01`: `dv02nms001v01` (VMID 204), `dv02col001v01` (206), `dv02msg001v01` (205), `dv02obs001v01` (207), `dv02idn001v01` (200), `dv02prv001v01` (201) |
@@ -202,7 +202,8 @@ snapshot is dropped in Step 5.
 - [x] Step 2: the Builder updated, rebooted, its watchers and `deevnet-patch` working
 - [x] Step 3: the six VMs updated and rebooted, each one's service answering, no ping missed
 - [x] Step 4: the watcher shows no Critical or Important advisory on the seven hosts; catalog updated
-- [ ] Step 5: the six snapshots dropped, three days or more after (on or after 2026-11-29; `dv02col001v01`'s went with its rebuild in CHG-0101)
+- [x] Step 5: the six snapshots dropped, three days or more after (on or after 2026-11-29; `dv02col001v01`'s went with its rebuild in CHG-0101).
+  Done 2026-12-22: gone with the old VMs, which [CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/) destroyed once each was rebuilt on `dv02hyp003p01`.
 - [x] For an Upgrade: `make discover` (`deevnet.mgmt`) run after it (by the operator, 2026-11-27), and the Software Catalog updated from its report (Step 4)
 
 ## Outcome
@@ -252,4 +253,5 @@ snapshot is dropped in Step 5.
 
 - [ ] Why `dnf`'s `throttle` does not limit downloads on Fedora 44, or another way to cap a host's bulk transfer across the core router (INC-0005)
 
-- [ ] A change record for the hypervisors' waiting updates (33 each, 6 security, without a severity)
+- [x] A change record for the hypervisors' waiting updates (33 each, 6 security, without a severity).
+  Done 2026-11-27 in [CHG-0095](/docs/changes/2026/0095-hypervisors-proxmox-9-3/).

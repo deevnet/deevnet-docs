@@ -205,6 +205,7 @@ core router on the newest OPNsense point release.
 
 ## Follow-ups
 
-- [ ] Make the view-only Omada Open API client and put its id and secret in the vault, so the AP's firmware is checked; then mark Patch Management v2 done
+- [x] Make the view-only Omada Open API client and put its id and secret in the vault, so the AP's firmware is checked; then mark Patch Management v2 done.
+  Done 2026-11-28; Patch Management v2 closed the same day.
 - [x] ~~Update dnf5 on `dv02bld002v01`~~: declined, the VM is to be removed ([CHG-0083](/docs/changes/2026/0083-patch-pilot/))
 - [ ] The hypervisors' Proxmox notifications also leave by direct mail on port 25 (CHG-0079), which the site's current network blocks: decide how they reach the operator
