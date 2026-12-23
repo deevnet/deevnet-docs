@@ -7,7 +7,7 @@ waypoints:
   - title: "Decision to let the build server hold the vault password and one OpenBao unseal share, sealed to its TPM and released only on an authenticator code (amends ADR-0042)"
     added: "2026-12-23"
     value: [secure-by-default]
-    status: planned
+    status: active
   - title: "The operator asks Claude Code questions from Slack on the phone and gets the answers in the thread"
     added: "2026-12-23"
     status: planned

@@ -3,8 +3,8 @@ title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
 tasks_completed: 4
-tasks_in_progress: 0
-tasks_planned: 19
+tasks_in_progress: 1
+tasks_planned: 21
 ---
 
 # Slack Agent: Project Plan
@@ -102,7 +102,7 @@ current.
 
 ## v1: Decisions ⏳
 
-- ⏳ ADR: the Builder holds the vault password and one share, sealed to its TPM, released only on an authenticator code, amending ADR-0042 §1 and its failure table; where the authenticator secret is held and what a lost phone takes {{< added "2026-12-23" >}}
+- 🔄 ADR: the Builder holds the vault password and one share, sealed to its TPM, released only on an authenticator code, amending ADR-0042 §1 and its failure table; where the authenticator secret is held and what a lost phone takes {{< added "2026-12-23" >}} Written as [ADR-0060](/docs/architecture/decisions/substrate/0060-work-sessions-opened-from-slack/), Proposed 2026-12-23. In writing it the owner chose (2026-12-23): Claude's settings and the approval gate are the boundary, since the operator account can become root; a work session also releases an SSH key of its own for `a_autoprov`, because the operator's host keys are forwarded from the laptop and none is on the Builder; the factory maintenance key stays at the terminal.
 - ⏳ ADR: the agent's authority: it runs as the operator, the approval gate, the refusals, and what may be posted to Slack, which keeps its history on its own servers {{< added "2026-12-23" >}}
 - ⏳ Amend the [OpenBao keys runbook](/docs/runbook/substrate/building-recovery/openbao-keys/)'s rule on agent sessions to name the service as the one path a secret takes to a tool {{< added "2026-12-23" >}}
 
@@ -115,7 +115,9 @@ current.
 - ⏳ A thread is a session: started by a message with `claude -p`, carried on with `--resume <session-id>`, the stream-json output posted to the thread as it arrives {{< added "2026-12-23" >}}
 - ⏳ Approve and Deny buttons from a permission-prompt MCP tool (`--permission-prompt-tool`) served by the service: it waits until answered, sending MCP progress so the call is not cut off as idle; Deny opens a form with an optional reason; the deny message tells Claude to stop, post where it got to and end its turn {{< added "2026-12-23" >}}
 - ⏳ The refusals in code, before any prompt is posted: `gh pr merge` and merges through the API; any read of a vault or shares file {{< added "2026-12-23" >}}
-- ⏳ `open_work_session` and `close_work_session` tools: the authenticator code checked, the secrets released from systemd-creds, `bao-open` run and Ansible given the vault password by a script, Claude told only "open" or "sealed" {{< added "2026-12-23" >}}
+- ⏳ The session broker (ADR-0060 §1–§2): a system service holding the kit sealed with systemd-creds; it checks the code (each once, five wrong lock it), unseals OpenBao, serves the vault password to Ansible over a socket, loads the session key into its own SSH agent, and closes the session {{< added "2026-12-23" >}}
+- ⏳ `open_work_session` and `close_work_session` tools that ask the broker, Claude told only "open" or "sealed" {{< added "2026-12-23" >}}
+- ⏳ Claude Code's deny rules at user scope (ADR-0060 §3): the broker's files, `systemd-creds`, and the vault-password script outside Ansible; `sudo` always put to the operator in a Slack session {{< added "2026-12-23" >}}
 - ⏳ A work session closes itself after four hours, on End, or when its thread ends: `bao-close` run and the secrets cleared from memory; extended from Slack with a fresh code {{< added "2026-12-23" >}}
 - ⏳ The terminal lock: a Claude Code `SessionStart` hook at user scope writes a lock with its process ID and `SessionEnd` removes it; a lock whose process has gone is stale and ignored; the service refuses to start a session while one is held, and a terminal session that starts while a Slack session runs is warned in its first lines {{< added "2026-12-23" >}}
 - ⏳ The repository guard: before an edit, commit or branch change in a repository, the service checks it is clean and on `main` or a branch this session made; otherwise the step is denied and the thread is told which repository and why {{< added "2026-12-23" >}}
@@ -126,7 +128,8 @@ current.
 ## v1: Install ⏳
 
 - ⏳ A role in `ansible-collection-deevnet.builder`: the release fetched and checked, a systemd user service for the operator, the Slack tokens from the inventory vault {{< added "2026-12-23" >}}
-- ⏳ Enrollment at the terminal: the `claude setup-token` token, the vault password and the share sealed with systemd-creds, and the authenticator secret enrolled, never in an agent's session; the token renewed yearly {{< added "2026-12-23" >}}
+- ⏳ Enrollment at the terminal: the `claude setup-token` token, the vault password, share 2 and the session key sealed with systemd-creds, and the authenticator secret enrolled, never in an agent's session; the token renewed yearly; the share and vault-password rotations enroll again {{< added "2026-12-23" >}}
+- ⏳ The session key's public half on every host as an authorized key for `a_autoprov`, from the inventory {{< added "2026-12-23" >}}
 - ⏳ Change record for installing it on the Builder {{< added "2026-12-23" >}}
 - ⏳ Runbook page: using the agent, opening and closing a work session, and what to do with a lost phone {{< added "2026-12-23" >}}
 

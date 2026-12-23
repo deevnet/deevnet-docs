@@ -15,6 +15,7 @@ aliases:
 | **Scope** | How the Mobile Factory's OpenBao is sealed and opened, what the Deevnet API does while it is sealed, where the keys it uses are authoritatively held, and how it is rebuilt. Not the CA hierarchy ([ADR-0039](/docs/architecture/decisions/substrate/0039-factory-tenant-cas-serve-every-site/)) |
 | **Amends** | [ADR-0016](/docs/architecture/decisions/substrate/0016-substrate-secrets-openbao/) §2 (the static seal becomes Shamir; the seal key leaves the vault) and §6 (the rebuild order); the [Certificates standard](/docs/standards/certificates/) §5 (where the tenant CA keys are held), once accepted. Extends [CHG-0036](/docs/changes/2026/0036-openbao-keys-from-the-vault/)'s rule (keys held in the vault, imported) to the Tenant Service CA |
 | **Resolves** | The conflict between ADR-0016 and [ADR-0033](/docs/architecture/decisions/tenant-model/0033-code-is-the-state/) for OpenBao: once this is built, nothing in OpenBao is kept data |
+| **Amended by** | [ADR-0060](/docs/architecture/decisions/substrate/0060-work-sessions-opened-from-slack/) *(Proposed)*: §1 and §5, for a sealed work-session kit on the Builder released on an authenticator code |
 | **Related** | [ADR-0012](/docs/architecture/decisions/tenant-model/0012-iot-platform-api/), [ADR-0031](/docs/architecture/decisions/substrate/0031-deevnet-pki/), [INC-0003](/docs/incidents/2026/0003-openbao-credential-loss/) |
 
 ---
