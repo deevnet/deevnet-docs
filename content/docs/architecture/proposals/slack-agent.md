@@ -6,7 +6,7 @@ title: "Slack Agent"
 
 | | |
 |---|---|
-| **Status** | Proposal, not decided and not built |
+| **Status** | Accepted 2026-12-23, not built: [Slack Agent](/docs/roadmap/infrastructure/substrate/slack-agent/) |
 | **Date** | 2026-12-23 |
 | **Where** | A small service on the Claude Agent SDK, in a repository of its own, installed by a role in `ansible-collection-deevnet.builder`; runs on the Builder as the operator and connects to Slack outbound |
 | **Would extend** | [Workstation role](/docs/platforms/management-plane/builder-node/workstation-role/), [CHG-0089](/docs/changes/2026/0089-patch-tools-for-claude/), [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/), [ADR-0042](/docs/architecture/decisions/substrate/0042-openbao-sealed-outside-work-sessions/) (would amend §1), the [OpenBao keys runbook](/docs/runbook/substrate/building-recovery/openbao-keys/), the [Substrate Job Runner](/docs/architecture/proposals/substrate-job-runner/) proposal |

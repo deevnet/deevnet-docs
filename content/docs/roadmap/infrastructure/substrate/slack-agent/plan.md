@@ -1,0 +1,127 @@
+---
+title: "Slack Agent: Project Plan"
+linkTitle: "Project Plan"
+weight: 1
+tasks_completed: 1
+tasks_in_progress: 0
+tasks_planned: 20
+---
+
+# Slack Agent: Project Plan
+
+A Slack app on the Builder, `deevnet-slack-agent`, built on the Claude Agent SDK. Through it the
+operator holds Claude Code sessions from a phone, approves their steps, and opens OpenBao work
+sessions. It was shaped in the [Slack Agent proposal](/docs/architecture/proposals/slack-agent/),
+whose design this plan builds.
+
+**Roadmap item:** [Slack Agent](/docs/roadmap/infrastructure/substrate/slack-agent/)
+
+{{< overall-progress >}}
+
+**Legend:** ✅ Complete | 🔄 In Progress | ⏳ Planned
+
+---
+
+## Project Vision & Scope
+
+**The operator can do from a phone what they do with Claude Code at the terminal, with each risky
+step approved and no secret in Slack or in Claude's context.**
+
+**In Scope**
+- A Socket Mode Slack app on the Builder, running as the operator, answering only the operator's Slack user
+- A thread is a session: the operator's settings, MCP servers and skills, resumed by session ID
+- Approve and Deny buttons for every step the permission settings do not allow, denied when unanswered
+- Refused in code, even with approval: merging a pull request, and Claude reading, decrypting or printing a vault or shares file
+- OpenBao work sessions opened from Slack: the vault password and one share sealed to the Builder's TPM, released on an authenticator code, closed after four hours
+- A role in `ansible-collection-deevnet.builder` that installs it from a tagged release
+
+**Out of Scope**
+- Secrets typed into or posted to Slack
+- Replacing ntfy, which stays the pager and reports a dead Builder
+- Changes without a change record
+- Tenants: it serves the operator only
+- Scheduled checks, which are the [Substrate Job Runner](/docs/architecture/proposals/substrate-job-runner/)'s
+
+---
+
+## Versions
+
+### v1, ask and approve (current)
+
+The operator works with Claude Code from Slack, approving its steps and opening work sessions,
+away from the terminal.
+
+**Done when:**
+
+- [ ] An ADR is accepted that lets the Builder hold the vault password and one OpenBao share, sealed to its TPM and released only on an authenticator code, amending ADR-0042 §1 and its failure table. {{< added "2026-12-23" >}}
+- [ ] From the phone, a question in the agent's channel gets a Claude Code answer in its thread, using the `deevnet-patch` tools; a reply in the thread carries the same session on; a message from any other Slack user is ignored. {{< added "2026-12-23" >}}
+- [ ] A step the permission settings do not allow is put to the operator with Approve and Deny; Deny and an unanswered prompt both stop it; a merge, and Claude reading a vault or shares file, are refused even after Approve. Each case is tested. {{< added "2026-12-23" >}}
+- [ ] A work session opened from Slack with an authenticator code opens OpenBao, and a playbook that needs the vault runs in it; the session's transcript holds no secret, checked by the service without printing one; the session closes itself when its time runs out, tested with a short limit. {{< added "2026-12-23" >}}
+- [ ] A role in `ansible-collection-deevnet.builder` installs it from a tagged `deevnet-slack-agent` release, with its Slack tokens from the inventory vault, under a change record; a runbook page says how to use it. {{< added "2026-12-23" >}}
+
+Frozen 2026-12-23. A new idea goes to v2 or Later; changing a point is the owner's call, noted here
+with its date.
+
+**Not in v1:** alerts posted to Slack and long tasks that report back (v2); scheduled runs, more
+than one session at a time, files sent into a session, and handing a session between Slack and the
+terminal (Later).
+
+### v2, alerts and long tasks (next)
+
+Findings from the Job Runner and the health watcher are posted to a channel, and asking about one in
+its thread starts a session that already holds that finding. A task the operator starts and leaves
+posts its result to the thread when it is done. Its definition of done is written when it becomes
+current.
+
+### Later
+
+- Scheduled Claude runs that post a morning summary {{< added "2026-12-23" >}}
+- More than one session at a time, each in its own git worktree {{< added "2026-12-23" >}}
+- Files and screenshots sent into a session {{< added "2026-12-23" >}}
+- A session handed between Slack and the terminal {{< added "2026-12-23" >}}
+
+---
+
+## v1: Found Out First ⏳
+
+- ✅ The Builder has a TPM2 that systemd-creds can seal to (`systemd-analyze has-tpm2`: yes, 2026-12-23) {{< added "2026-12-23" >}}
+- ⏳ Which account the Agent SDK uses (an API key or the operator's Claude login), and whether Anthropic's terms allow it for this {{< added "2026-12-23" >}}
+- ⏳ The Slack app: Socket Mode, the scopes it needs, and the channel it answers in, in the operator's existing workspace {{< added "2026-12-23" >}}
+- ⏳ What a Slack session does while the terminal uses the same `/srv/dvnt` checkouts: refuse to start, or work in its own worktree {{< added "2026-12-23" >}}
+- ⏳ How long an approval waits before it is denied, and what the denial tells Claude {{< added "2026-12-23" >}}
+
+---
+
+## v1: Decisions ⏳
+
+- ⏳ ADR: the Builder holds the vault password and one share, sealed to its TPM, released only on an authenticator code, amending ADR-0042 §1 and its failure table; where the authenticator secret is held and what a lost phone takes {{< added "2026-12-23" >}}
+- ⏳ ADR: the agent's authority: it runs as the operator, the approval gate, the refusals, and what may be posted to Slack, which keeps its history on its own servers {{< added "2026-12-23" >}}
+- ⏳ Amend the [OpenBao keys runbook](/docs/runbook/substrate/building-recovery/openbao-keys/)'s rule on agent sessions to name the service as the one path a secret takes to a tool {{< added "2026-12-23" >}}
+
+---
+
+## v1: Agent Service ⏳
+
+- ⏳ Create the `deevnet-slack-agent` repository, with CI that tests it and publishes tagged releases {{< added "2026-12-23" >}}
+- ⏳ Socket Mode connection, one channel, only the operator's Slack user answered {{< added "2026-12-23" >}}
+- ⏳ A thread is a session: started by a message, resumed by session ID, the answer posted to the thread as it arrives {{< added "2026-12-23" >}}
+- ⏳ Approve and Deny buttons from the SDK's permission callback, denied after the set time {{< added "2026-12-23" >}}
+- ⏳ The refusals in code, before any prompt is posted: `gh pr merge` and merges through the API; any read of a vault or shares file {{< added "2026-12-23" >}}
+- ⏳ `open_work_session` and `close_work_session` tools: the authenticator code checked, the secrets released from systemd-creds, `bao-open` run and Ansible given the vault password by a script, Claude told only "open" or "sealed" {{< added "2026-12-23" >}}
+- ⏳ A work session closes itself after four hours, on End, or when its thread ends: `bao-close` run and the secrets cleared from memory; extended from Slack with a fresh code {{< added "2026-12-23" >}}
+- ⏳ The transcript check: the service searches a session's transcript for the secrets it holds, without printing them {{< added "2026-12-23" >}}
+
+---
+
+## v1: Install ⏳
+
+- ⏳ A role in `ansible-collection-deevnet.builder`: the release fetched and checked, a systemd user service for the operator, the Slack tokens from the inventory vault {{< added "2026-12-23" >}}
+- ⏳ Enrollment at the terminal: the vault password and the share sealed with systemd-creds, and the authenticator secret enrolled, never in an agent's session {{< added "2026-12-23" >}}
+- ⏳ Change record for installing it on the Builder {{< added "2026-12-23" >}}
+- ⏳ Runbook page: using the agent, opening and closing a work session, and what to do with a lost phone {{< added "2026-12-23" >}}
+
+---
+
+## v1: Proof ⏳
+
+- ⏳ The definition of done's checks run and recorded in the change record: a question and its follow-up from the phone, Approve, Deny, a timeout, both refusals, a work session with a playbook that needs the vault, the transcript check, and a session closing on a short limit {{< added "2026-12-23" >}}
