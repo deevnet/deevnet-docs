@@ -2,8 +2,8 @@
 title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 4
-tasks_in_progress: 2
+tasks_completed: 5
+tasks_in_progress: 1
 tasks_planned: 20
 ---
 
@@ -90,11 +90,11 @@ current.
 
 ---
 
-## v1: Found Out First ⏳
+## v1: Found Out First ✅
 
 - ✅ The Builder has a TPM2 that systemd-creds can seal to (`systemd-analyze has-tpm2`: yes, 2026-12-23) {{< added "2026-12-23" >}}
 - ✅ Which account it uses, and whether Anthropic's terms allow it {{< added "2026-12-23" >}} Found 2026-12-23: the Agent SDK must use an API key, because Anthropic does not allow agents built on it to use a claude.ai login without its approval ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview), [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)). A subscription is for ordinary use of the unmodified Claude Code binary, and `claude setup-token` makes a one-year token for scripts ([Authentication](https://code.claude.com/docs/en/authentication#generate-a-long-lived-token)). The owner chose the subscription: the service drives `claude -p` with that token instead of the SDK, which the terms do not name for a front end like this one. Not `--bare`, which ignores the token.
-- 🔄 The Slack app: Socket Mode, the scopes it needs, and the channel it answers in, in the operator's existing workspace {{< added "2026-12-23" >}} Scopes and setup settled 2026-12-23 (below); the operator creates the app in their private workspace.
+- ✅ The Slack app: Socket Mode, the scopes it needs, and the channel it answers in, in the operator's existing workspace {{< added "2026-12-23" >}} Scopes and setup settled 2026-12-23 (below). Created 2026-12-23 in the operator's private workspace from the manifest, installed, and its bot invited to a private channel; the tokens are held by the operator until the builder role puts them in the vault.
 - ✅ What a Slack session does while the terminal uses the same `/srv/dvnt` checkouts {{< added "2026-12-23" >}} Decided 2026-12-23 (owner): it works in `/srv/dvnt` itself, under a lock, not in a second tree or worktrees. It will not start while a terminal Claude Code session is running. It leaves alone any repository that has uncommitted changes, or is on a branch it did not create, and says so in the thread; the operator decides what happens to that work. A terminal session is never blocked, only warned that a Slack session is running. Found alongside: the repositories refer to each other only by sibling paths (`../ansible-inventory-deevnet.mobile`), all Claude Code configuration is at user scope, and Claude's memory is kept per working folder, so `/srv/dvnt` keeps the terminal's memory too.
 - ✅ How long an approval waits before it is denied, and what the denial tells Claude {{< added "2026-12-23" >}} Decided 2026-12-23 (owner): it waits until answered. A deny, from the button with an optional reason, tells Claude not to retry the step or work around it, to post where it got to, and to end its turn; the operator carries on by replying in the thread. Found: the prompt tool answers `{"behavior": "allow"}` or `{"behavior": "deny", "message": …}`; the CLI allows an MCP call about 28 hours (`MCP_TOOL_TIMEOUT`), but a call on a stdio server that sends nothing for 30 minutes fails, so the tool sends progress while it waits; no other timeout runs while a permission is pending ([MCP time limits](https://code.claude.com/docs/en/mcp#time-limits-on-mcp-tool-calls), [Errors](https://code.claude.com/docs/en/errors#permission-prompt-tool-returned-an-invalid-result)). The docs do not say whether Claude sees the deny message under `claude -p`, nor that a deny ends the turn; both are tested in the proof.
 
