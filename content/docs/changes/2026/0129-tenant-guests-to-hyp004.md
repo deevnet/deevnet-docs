@@ -7,10 +7,10 @@ weight: -129
 
 | | |
 |---|---|
-| **Date** | 2026-12-22 (planned) |
+| **Date** | 2026-12-23 (planned for 2026-12-22) |
 | **Change type** | Migration |
 | **Classification** | Disruptive: every tenant's network and workloads are down from the cutover until each is rebuilt on the new node |
-| **Status** | In Progress since 2026-12-23. Steps 1 and 2 done |
+| **Status** | Complete, 2026-12-23 |
 | **Window** | Operator at the Builder; all tenants at once for the cutover (step 4), then one workload at a time |
 | **Site** | mobile |
 | **Systems** | `dv02hyp004p01` (the new tenant hypervisor), `dv02hyp002p02` (the node being emptied), `dv02acc001p01` (their ports), `dv02prv001v01` (the API), `dv02cor002p01` (the rule to the tenant hypervisor's API); the tenants `tdemo`, `eds`, `mabell` and `cdeever` |
@@ -246,12 +246,12 @@ After step 6: rebuild it again by replace; `eds`' data is copied from the Builde
 
 - [x] Step 1: dv02hyp004p01 prepared (port, bridge, access, API token, template)
 - [x] Step 2: cdeever and tdemo removed
-- [ ] Step 3: eds' data and images ready
-- [ ] Step 4: cutover; the API, fabric and egress on dv02hyp004p01
-- [ ] Step 5: eds-services on dv02hyp004p01, data and dashboards back
-- [ ] Step 6: the old workload destroyed
-- [ ] Verification: health watcher all well, `make discover` no drift, `segment-check.sh` passes
-- [ ] Hypervisor Storage plan: the tenant move and tenant placement marked done
+- [x] Step 3: eds' data and images ready
+- [x] Step 4: cutover; the API, fabric and egress on dv02hyp004p01
+- [x] Step 5: eds-services on dv02hyp004p01, data and dashboards back
+- [x] Step 6: the old workload destroyed
+- [x] Verification: health watcher all well, `make discover` no drift, `segment-check.sh` passes
+- [x] Hypervisor Storage plan: the tenant move and tenant placement marked done
 
 ## Outcome
 
@@ -261,3 +261,8 @@ After step 6: rebuild it again by replace; `eds`' data is copied from the Builde
 |---|---|---|
 | 2026-12-23 | 1 | gi1/0/7 trunks 50 and 51 tagged, 99 untagged (`switch-vlans.yml` with only that port in `-e switch_ports`; the switch's CLI cannot run in check mode). `deevnet-api@pve!tenants` issued on `dv02hyp004p01` by hand, `privsep` 1 as on `dv02hyp002p02`, its secret written straight into the deevnet_api vault as `vault_deevnet_api_proxmox_token_secret_dv02hyp004p01`; it reads `/nodes` and the node's storage. `proxmox-access,isos`: the four tenant roles and eight ACL entries, idempotent on a second run; both Fedora ISOs were already there. `vmbr0` VLAN-aware (`2-4094`), address and gateway kept. `fedora-tenant-44-1.7` built as VMID 100 on `local-lvm` in 10 minutes |
 | 2026-12-23 | 2 | OpenBao opened for the work session first: the API answers 503 while it is sealed. `make remove-tenant` for `cdeever` (workloads `backend`, `oracle`, `postgres`, VMs 2160–2162) and then `tdemo` (`backend`, VM 2040): each deleted its workloads and the tenant, and purged its state. Checked after: the registry holds `eds` and `mabell`; `dv02hyp002p02` runs only `eds-services` beside the template; its SDN has only the `eds` and `mabell` zones and VNets; neither removed tenant's zone resolves. The API's token for `dv02hyp004p01` is committed, still encrypted, in inventory #210 |
+| 2026-12-23 | 3 | The images were not rebuilt: the eight already running on the old VM (`eds-inventory`, `-voiced`, `-console`, `-nowplayd`, `-scribe`, `-scribe-base`, `-lightd`, `-palette`) were saved, one `podman save` each, so the new VM runs exactly what the old one did. The seven services stopped at 14:15Z; `eds` down from then. The data (`/var/lib/eds-inventory`, `/var/lib/eds-voiced`, `~tenant/eds-ota`, `/opt/eds` and the seven unit files) taken as one tarball with SELinux labels and xattrs. Both written to a temporary disk on the old VM, carried from `dv02hyp002p02` to the Builder over the management segment (not through the core router), checksummed, and the disk freed. `inventory.db` passed `PRAGMA integrity_check` |
+| 2026-12-23 | 4 | VM 2080 `onboot` 0 and stopped; the egress agent's timer disabled on `dv02hyp002p02`. Inventory #210 (the token) and #209 (the cutover) merged. `make switch` only adds VLANs to a port, so 50 and 51 were taken off gi1/0/13 by hand on the switch's CLI and saved; `dv02hyp002p02` stopped answering on `10.20.50.22`. `proxmox-node-network.yml` with all tags on `dv02hyp004p01`: `.22` on `vmbr0.50` and `vmbr0.51`, the transit default route, the management source rule, FRR. `make fabric-apply` added five resources (state in fabric #21). The API's play pointed it at `https://10.20.99.24:8006`; `make opnsense` plans firewall changes only, so the rule was applied with `firewall_apply=true`, and it also removed the inactive standby Builder's stale DHCP reservation, as expected. The first `make reconcile NAME=--all` failed at the network step: PVE 9.3 answers 400 "could not find zone", not 500, for an absent SDN zone. Fixed in the API (#98) and released as v0.34.0 with `make release`; then both tenants reconciled, and a second reconcile repaired nothing. `eds` and `mabell` have their zone, VNet and VRF on `dv02hyp004p01`. The egress agent there wrote each VRF's default route via `10.20.50.1`; both tenant gateways answer from the Builder |
+| 2026-12-23 | 5 | The four stale Grafana entries removed from `eds`' state. The first `-replace` destroyed the old record and failed building the new VM: 403, `VM.Config.HWType` on `/vms/2080`. The API sets `scsihw` on each new workload since the VM profile, and `DeevnetTenantBuilder` never had that privilege; no workload had been built since. Added in inventory #211, applied with `proxmox-access`, and the next apply made VMID 2080 on `dv02hyp004p01` at `10.20.130.10`, MAC `02:de:20:00:08:20`, `virtio-scsi-single`; the folder and three dashboards were back in organisation 3; a plan after showed no change. The images and data were carried on a temporary disk through `dv02hyp004p01`. The guest saw three tarballs corrupt on the first try because the disk was still mounted on the host; it was unmounted, checked clean and attached again, and every checksum then matched. Eight images loaded, with the same IDs as before; data restored with its owners and labels. `make units`' last step, opening http and https in firewalld, was run by hand. The seven services are active; `inventory.db` integrity ok with the same counts (albums 3665, artists 1912, holdings 3665, studio albums 16048, discographies 1199); the console answers 200 at its name with a certificate that chains to the root; `lightd`, `nowplayd`, `voiced` and `console` are back on the broker beside the devices' relays. `eds`' services back at 15:08Z |
+| 2026-12-23 | 6 | `qm destroy 2080 --purge` on `dv02hyp002p02`; it holds only the tenant template. The health watcher reports all well; `make discover` shows no network or pin drift (the catalog's Deevnet API row still says v0.33.0) |
+| 2026-12-23 | Verification | `segment-check.sh` from a laptop: DVNTM-TD 38 passed, 0 failed, reaching `eds`' workload on 22; DVNTM-IOT 18 passed, 0 failed, refused it. Complete |
