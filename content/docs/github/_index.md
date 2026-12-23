@@ -23,9 +23,9 @@ The tenants that live in Deevnet for good have repositories of their own: see [T
     <h3>deevnet.net</h3>
     <p>Network-focused Ansible collection (OPNsense, Omada).</p>
   </a>
-  <a class="section-card" href="https://github.com/deevnet/ansible-inventory-deevnet">
-    <h3>ansible-inventory</h3>
-    <p>Central inventory for platform infrastructure.</p>
+  <a class="section-card" href="https://github.com/deevnet/ansible-inventory-deevnet.mobile">
+    <h3>ansible-inventory.mobile</h3>
+    <p>The mobile site's inventory. Each site has its own; the home site's is private.</p>
   </a>
   <a class="section-card" href="https://github.com/deevnet/deevnet-provisioning-api">
     <h3>provisioning-api</h3>
@@ -78,7 +78,8 @@ dvnt/
 ├── ansible-collection-deevnet.builder/
 ├── ansible-collection-deevnet.mgmt/
 ├── ansible-collection-deevnet.net/
-├── ansible-inventory-deevnet/
+├── ansible-inventory-deevnet.mobile/   the mobile site's inventory
+├── ansible-inventory-deevnet.home/     the home site's inventory (private)
 ├── deevnet-image-factory/
 ├── deevnet-container-image-factory/
 ├── deevnet-provisioning-api/
@@ -118,7 +119,7 @@ mkdir -p ~/dvnt && cd ~/dvnt
 git clone git@github.com:deevnet/ansible-collection-deevnet.builder.git
 git clone git@github.com:deevnet/ansible-collection-deevnet.mgmt.git
 git clone git@github.com:deevnet/ansible-collection-deevnet.net.git
-git clone git@github.com:deevnet/ansible-inventory-deevnet.git
+git clone git@github.com:deevnet/ansible-inventory-deevnet.mobile.git
 git clone git@github.com:deevnet/deevnet-image-factory.git
 git clone git@github.com:deevnet/deevnet-container-image-factory.git
 git clone git@github.com:deevnet/deevnet-provisioning-api.git

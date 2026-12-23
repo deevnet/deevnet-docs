@@ -9,7 +9,7 @@ aliases:
 
 Ansible Vault protects sensitive variables (passwords, API keys, certificates) stored in the inventory. Each environment has its own set of `vault.yml` files that must be encrypted at rest and decrypted only while editing.
 
-**Repository:** `ansible-inventory-deevnet`
+**Repository:** `ansible-inventory-deevnet.mobile`
 
 ---
 
@@ -18,7 +18,7 @@ Ansible Vault protects sensitive variables (passwords, API keys, certificates) s
 After cloning the inventory repository, run the one-time hook setup:
 
 ```bash
-cd ansible-inventory-deevnet
+cd ansible-inventory-deevnet.mobile
 make install-hooks
 ```
 
@@ -125,7 +125,7 @@ out which secrets it needs without decrypting anyone else's vaults.
 ### Starting a new site's vaults
 
 ```bash
-cd ansible-inventory-deevnet
+cd ansible-inventory-deevnet.mobile
 make empty-vault SITE=<site>    # vault.yml from every example under <site>/
 ```
 
@@ -166,7 +166,7 @@ the same password, and check it against a `vault.yml` on `origin/main` before se
 Run it in a terminal, never where the prompt's input could be captured, and on a branch from `main`:
 
 ```bash
-cd ansible-inventory-deevnet
+cd ansible-inventory-deevnet.mobile
 ansible-vault rekey $(git ls-files | grep -E '(^|/)vault\.yml$|\.vault$')
 ```
 

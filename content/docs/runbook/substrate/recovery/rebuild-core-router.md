@@ -118,7 +118,7 @@ through the core router.
    password. The plaintext holds the router's private keys: delete it once the router has taken it.
 
    ```bash
-   cd ansible-inventory-deevnet
+   cd ansible-inventory-deevnet.mobile
    ansible-vault decrypt --output config.xml backups/mobile/dv02cor002p01/config.xml.vault
    ```
 

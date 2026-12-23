@@ -87,11 +87,11 @@ From inventory (`env.interfaces` in `host_vars`). Trusted, Tenant Dev and Guest 
 
 ## Canonical Source
 
-VLAN definitions are maintained in Ansible inventory:
+VLAN definitions are maintained in each site's Ansible inventory repository:
 
 ```
-ansible-inventory-deevnet/mobile/group_vars/all/vlans.yml
-ansible-inventory-deevnet/home/group_vars/all/vlans.yml
+ansible-inventory-deevnet.mobile/mobile/group_vars/all/vlans.yml
+ansible-inventory-deevnet.home/home/group_vars/all/vlans.yml
 ```
 
 For segment design rationale and trust hierarchy, see the architecture documentation.

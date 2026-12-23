@@ -861,7 +861,7 @@ tables:
       version: 1.0.0, no tags
       license: Apache-2.0
       what_it_builds: Network roles, `segment-check.sh`, `opnsense-diag.sh`, the tenant egress agent
-    - repository: '`ansible-inventory-deevnet`'
+    - repository: '`ansible-inventory-deevnet.mobile`'
       version: no tags
       license: Apache-2.0
       what_it_builds: Inventory

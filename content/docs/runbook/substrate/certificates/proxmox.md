@@ -32,7 +32,7 @@ The builder collection's `site.yml` runs the same role in the hypervisors play (
 ```bash
 curl -fsS -o /dev/null https://pve2.mobile.deevnet.net:8006/ && echo ok
 openssl s_client -connect 10.20.99.22:8006 -showcerts -verify_ip 10.20.99.22 -verify_return_error \
-  -CAfile /srv/dvnt/ansible-inventory-deevnet/pki/deevnet-root-ca.pem -no-CApath -no-CAstore </dev/null
+  -CAfile /srv/dvnt/ansible-inventory-deevnet.mobile/pki/deevnet-root-ca.pem -no-CApath -no-CAstore </dev/null
 ```
 
 Three certificates (the leaf, `Deevnet Mobile Substrate CA`, `Deevnet Mobile Site CA`) and
