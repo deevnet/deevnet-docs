@@ -253,10 +253,10 @@ tables:
       advisory_source: 'PowerDNS''s security advisories (doc.powerdns.com), read when triaging: not on GitHub'
     - component: '**Deevnet API**'
       vm: '`dv02prv001v01`'
-      version: '**v0.33.0**'
+      version: '**v0.34.0**'
       license: Apache-2.0
       support: In-house
-      source: Pin; deployed 2026-12-21 by the repository's `make release`; discovery, 2026-12-21
+      source: Pin; deployed 2026-12-23 by the repository's `make release` ([CHG-0129](/docs/changes/2026/0129-tenant-guests-to-hyp004/)); discovery, 2026-12-23
       release_source: 'Watched daily: tags of `deevnet/deevnet-provisioning-api`'
       advisory_source: 'In-house: none published'
     - component: '**PostgreSQL**'
@@ -371,10 +371,10 @@ tables:
       advisory_source: 'nginx.org''s security advisories, read when triaging: not on GitHub'
     - component: '`deevnet-log-user`'
       vm: '`dv02obs001v01`'
-      version: '**v0.33.0**, staged from the API repository'
+      version: '**v0.34.0**, staged from the API repository'
       license: Apache-2.0
       support: In-house
-      source: Pin (`victorialogs_writer_binary`); deployed 2026-12-21 with the API by `make release`
+      source: Pin (`victorialogs_writer_binary`); deployed 2026-12-23 with the API by `make release`
       release_source: 'Not watched: discovery does not see it. It is a Deevnet API release'
       advisory_source: 'In-house: none published'
     - component: '`deevnet-broker-account`'
