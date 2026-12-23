@@ -72,7 +72,7 @@ inference, not a vendor statement.
 
 **What works instead:**
 - **Preferred: use the managed switch's free ports.**
-  - The SG2218 has 16 RJ45 ports, and `gi1/0/6`–`gi1/0/12` are not declared (`gi1/0/5` became
+  - The SG2218 has 16 RJ45 ports, and `gi1/0/8`–`gi1/0/10` and `gi1/0/12` are not declared (`gi1/0/5` became
     `dv02rpi004p01`'s IoT port in [CHG-0027](/docs/changes/2026/0027-rpi004-switch-port/)).
     Undeclared ports sit on untagged VLAN 1, which isn't routed.
   - The claim that `gi1/0/2` is the only spare management port is only true because nothing else is

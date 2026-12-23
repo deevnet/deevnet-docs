@@ -272,9 +272,10 @@ at a browser.
   first one expires 2027-10-11.
 - [x] Where OpenBao's CA keys are kept now covers two CAs
   ([CHG-0036](/docs/changes/2026/0036-openbao-keys-from-the-vault/)). Done 2026-10-25.
-- [ ] The Builder's `/home` is 20 GB and holds every container build. Move the container store to
+- [x] The Builder's `/home` is 20 GB and holds every container build. Move the container store to
   `/srv`, or prune on a schedule. The API's build context no longer copies `bin/`
   (`deevnet-provisioning-api` a4ed6a1, 2026-10-25); `/home` was still 95% full on 2026-11-18.
+  Done 2026-12-02: `/home` is 60 GB since [CHG-0092](/docs/changes/2026/0092-builder-repave-f44/), and Podman's store is under `/srv` ([Builder Upkeep](/docs/roadmap/site-work/mobile/builder-upkeep/plan/)).
 - [ ] The `pi-pki` image's menu and banner name two issuing CAs. The collection's script is
   corrected; the next image built for another reason carries it.
 - [x] The signing role admits any name two or more labels below the site's zone, so

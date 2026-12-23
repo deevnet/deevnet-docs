@@ -43,9 +43,8 @@ OpenBao on `dv02idn001v01`, unsealed by a key ansible-vault delivers, which stay
   ([ADR-0016](/docs/architecture/decisions/substrate/0016-substrate-secrets-openbao/)) {{< added "2026-09-26" >}}
 - ✅ Deploy secrets management service ([CHG-0010](/docs/changes/2026/0010-tenant-api-cutover/)) {{< added "2026-09-26" >}}
 - 🔄 Integrate consumers: the Deevnet API reads its backend credentials at start
-  ([CHG-0010](/docs/changes/2026/0010-tenant-api-cutover/)), and image-factory and tenant-fabric
-  builds fetch the Proxmox token per run, with nothing on the Builder's disk
-  ([CHG-0026](/docs/changes/2026/0026-build-secrets/)). Ansible administers OpenBao through its own
+  ([CHG-0010](/docs/changes/2026/0010-tenant-api-cutover/)), while image-factory and tenant-fabric
+  builds read the vault and no longer use OpenBao ([CHG-0037](/docs/changes/2026/0037-builds-off-openbao/)). Ansible administers OpenBao through its own
   AppRole, but most playbook secrets are still read from ansible-vault in inventory {{< added "2026-09-26" >}}
 - ⏳ Define secrets rotation policies ([Credential Rotation](/docs/roadmap/infrastructure/substrate/credential-rotation/)) {{< added "2026-09-26" >}}
 

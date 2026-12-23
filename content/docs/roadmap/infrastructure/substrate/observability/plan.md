@@ -74,20 +74,20 @@ only**: the substrate's own logs are not centralized.
 
 ## Telemetry 🔄
 
-- 🔄 Evaluate metrics stack: a VictoriaMetrics cluster beside the logs, proposed in
+- 🔄 Evaluate metrics stack: a VictoriaMetrics cluster beside the logs, in service in
   [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/) for tenants
   only. Whether the substrate's metrics go there too is undecided {{< added "2026-11-14" >}}
 - ⏳ Deploy metrics collection service {{< added "2026-01-22" >}}
 - ⏳ Configure exporters on substrate hosts {{< added "2026-01-22" >}}
 - ⏳ Deploy metrics dashboards. Grafana itself is up since
-  [CHG-0024](/docs/changes/2026/0024-tenant-dashboards/); it has no metrics data sources yet {{< added "2026-09-26" >}}
+  [CHG-0024](/docs/changes/2026/0024-tenant-dashboards/); it shows tenants' metrics since [CHG-0070](/docs/changes/2026/0070-tenant-metrics-store/), and none of the site's own {{< added "2026-09-26" >}}
 - ⏳ Define metrics retention {{< added "2026-01-22" >}}
 
 ---
 
 ## Alerting 🔄
 
-- 🔄 Evaluate alerting solutions: vmalert per tenant, one Alertmanager, ntfy, proposed for tenants
+- 🔄 Evaluate alerting solutions: vmalert per tenant, one Alertmanager, ntfy, in service for tenants
   in [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/). Alerting
   the operator, and noticing when the observability VM itself is down, are undecided. Grafana's own
   alerting is off ([ADR-0024](/docs/architecture/decisions/platform-services/0024-dashboards/)) {{< added "2026-09-26" >}}

@@ -211,7 +211,8 @@ The VMs settled from about 0.5 ms within an hour of the run to 0.02–0.06 ms.
 
 ## Follow-ups
 
-- `dv02hyp003p01` and `dv02hyp004p01`: apply `time_sync` if they come back into service at this
-  site; descoped here.
+- [ ] **`dv02hyp003p01` and `dv02hyp004p01`: apply `time_sync`.** They were descoped here until they came
+  back into service at this site. `dv02hyp003p01` did on 2026-12-22 and now runs every service VM
+  ([CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/)); `dv02hyp004p01` does with [CHG-0129](/docs/changes/2026/0129-tenant-guests-to-hyp004/).
 - The router's preferred source becomes the lab's GPS time server, NIST kept as fallback:
   [CHG-0124](/docs/changes/2026/0124-router-prefers-gps-time-server/).

@@ -176,4 +176,5 @@ from the Builder over SSH as `a_autoprov`; the starting state, `/etc` tarballs a
 
 ## Follow-ups
 
-- [ ] Each VM picks up the fixed `libzstd` at its next stop and start
+- [x] Each VM picks up the fixed `libzstd` at its next stop and start.
+  Done 2026-12-21: every VM restarted with its hypervisor in [CHG-0127](/docs/changes/2026/0127-hypervisors-debian-point-kernel-7-0-14-35/).

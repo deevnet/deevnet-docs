@@ -6,8 +6,8 @@ aliases:
   - /projects/management-plane/
 weight: 3
 tasks_completed: 8
-tasks_in_progress: 3
-tasks_planned: 5
+tasks_in_progress: 5
+tasks_planned: 3
 ---
 
 # Extended Management Plane: Project Plan
@@ -53,7 +53,7 @@ Deploy a unified management plane providing observability, security, and identit
   [Metrics and Alerting](/docs/platforms/management-plane/metrics-and-alerting/)) {{< added "2026-09-26" >}}. The
   substrate's own metrics don't exist yet; their retention is
   [Observability](/docs/roadmap/infrastructure/substrate/observability/plan/)'s *Define metrics retention*
-- 🔄 Define alerting channels and escalation: proposed in
+- 🔄 Define alerting channels and escalation: decided for tenants in
   [ADR-0023](/docs/architecture/decisions/platform-services/0023-metrics-and-alerting/) (one Alertmanager to ntfy on
   Platform). Open: who watches the watcher, and reaching an off-site phone ([Management Plane → How the plane is watched](/docs/architecture/substrate/management-plane/#how-the-plane-is-watched)) {{< added "2026-09-26" >}}
 - ✅ Define secrets access policies: every OpenBao client is an AppRole whose policy names exactly
@@ -87,12 +87,12 @@ vault-encrypted, into the inventory at the end of every run that changes them, a
 
 Automated verification that the site was built according to inventory and is fully functional. Produces a single report proving build correctness.
 
-- ⏳ Inventory conformance checks (running state matches inventory definitions) {{< added "2026-01-23" >}}
+- 🔄 Inventory conformance checks (running state matches inventory definitions): `make discover` reports DHCP, DNS and boot files that inventory does not declare, and the health watcher any VM off its hardware profile. The rest is not covered {{< added "2026-01-23" >}}
 - 🔄 Network connectivity matrix (verify all expected paths work): `segment-check.sh` proves what
   each SSID profile reaches and is refused, from a real client
   ([Segment Check](/docs/runbook/substrate/network/segment-check/)). Segments with no SSID aren't
   covered {{< added "2026-01-23" >}}
-- ⏳ Service health checks (DNS, DHCP, PXE, Proxmox API) {{< added "2026-01-23" >}}
+- 🔄 Service health checks (DNS, DHCP, PXE, Proxmox API): the health watcher checks each host, its units, the Deevnet API and the Omada controller every five minutes ([CHG-0086](/docs/changes/2026/0086-health-watcher/)). DNS, DHCP, PXE and the Proxmox API are not checked {{< added "2026-01-23" >}}
 - ⏳ Hardware validation (MAC addresses, IP assignments match inventory) {{< added "2026-01-23" >}}
 - ⏳ Build report generation (consolidated pass/fail with evidence) {{< added "2026-01-23" >}}
 - ⏳ Include the discovery report (`make discover`,

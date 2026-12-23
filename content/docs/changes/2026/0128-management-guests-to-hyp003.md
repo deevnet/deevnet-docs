@@ -17,7 +17,7 @@ weight: -128
 | **Automation** | `deevnet.net`: `make switch`, `playbooks/proxmox-node-network.yml`; `deevnet.builder`: `site.yml --tags proxmox-access,isos --limit dv02hyp003p01`, `make hypervisor-orphans`; `deevnet-image-factory`: a Fedora template on the new node; `deevnet.mgmt`: `site.yml --limit <guest>`, `playbooks/openbao.yml`, `make backup-now`, `make backup-restore`, `make reconcile`, `make discover`; against `ansible-inventory-deevnet/mobile` |
 | **Risk** | Medium. The `dv02idn001v01` move is the first real rebuild of OpenBao from the vault: its drill has never been run. Most likely to go wrong: a tenant secret that does not read back after it |
 | **Related changes** | [CHG-0110](/docs/changes/2026/0110-hypervisors-hands-free/) (the new node built to the standard), [CHG-0108](/docs/changes/2026/0108-restore-one-part/) (the one-part restore), [CHG-0036](/docs/changes/2026/0036-openbao-keys-from-the-vault/) (OpenBao's keys from the vault) |
-| **Related incidents** | None |
+| **Related incidents** | [INC-0005](/docs/incidents/2026/0005-core-router-hang-during-rebuild/#recurrences): the core router hung during step 4 |
 | **Related runbooks** | [Build a Management-Hypervisor VM](/docs/runbook/substrate/building-recovery/build-management-hypervisor-vm/), [Backup and Restore](/docs/runbook/substrate/recovery/backup-and-restore/), [OpenBao Drills](/docs/runbook/substrate/recovery/substrate-secrets-drills/), [Omada Controller Recovery](/docs/runbook/substrate/recovery/omada-controller-recovery/) |
 
 ---
@@ -337,11 +337,13 @@ are kept until the new OpenBao's checks pass, then replaced by the new ones.
 ## Follow-ups
 
 - [x] `dv02hyp004p01`'s stale "not cabled" note in its host_vars (inventory #190)
-- [ ] Redeploy the health and update watchers so they check `dv02hyp003p01` and `dv02hyp004p01`
+- [x] Redeploy the health and update watchers so they check `dv02hyp003p01` and `dv02hyp004p01`.
+  Done 2026-12-22, during the verification above.
 - [ ] The health watcher's "Deevnet API alive" passes while OpenBao is sealed, when the API
   answers 503 to tenant work: add a check that sees it
-- [ ] Software Catalog: Proxmox SDN on `dv02hyp002p02` is 1.6.16 since CHG-0127 (`make discover`
-  2026-12-22)
+- [x] Software Catalog: Proxmox SDN on `dv02hyp002p02` is 1.6.16 since CHG-0127 (`make discover`
+  2026-12-22).
+  Done 2026-12-23.
 - [ ] Schedule the OpenBao rebuild drill on its own: this change copied the storage instead
 - [ ] `podman_service` pushes images through the core router, which hung under one: give images
   a path that does not cross it

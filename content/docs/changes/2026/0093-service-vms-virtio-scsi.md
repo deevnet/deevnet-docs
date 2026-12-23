@@ -236,6 +236,8 @@ change closes.
 
 ## Follow-ups
 
-- [ ] ADR-0046: rebuild the template on the profile, so a VM rebuilt from code does not come back on LSI
-- [ ] ADR-0046: the tenant workloads on `dv02hyp002p02`, in windows their tenants agree to
+- [x] ADR-0046: rebuild the template on the profile, so a VM rebuilt from code does not come back on LSI.
+  Done 2026-11-27 in [CHG-0098](/docs/changes/2026/0098-vm-builders-apply-profile/).
+- [x] ADR-0046: the tenant workloads on `dv02hyp002p02`, in windows their tenants agree to.
+  Done 2026-11-27 in [CHG-0100](/docs/changes/2026/0100-tenant-vms-vm-profile/).
 - [x] Repave runbook: `make publish` in `deevnet.net` and `deevnet.builder` on the new Builder, not only on the temporary builder (done in this change's record update)

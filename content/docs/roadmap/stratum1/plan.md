@@ -6,9 +6,9 @@ aliases:
   - /projects/stratum1/
   - /docs/roadmap/site-work/mobile/stratum1/plan/
 weight: 16
-tasks_completed: 29
+tasks_completed: 30
 tasks_in_progress: 2
-tasks_planned: 2
+tasks_planned: 1
 ---
 
 # NTP Appliance: Project Plan
@@ -201,8 +201,8 @@ In the new `deevnet-ntp-appliance` repository.
 - ✅ The console counts the pulse's edges itself (v0.2.0): a PPS wire pulled at the GPS end, left dangling from the Pi, picked up mains hum, which chrony kept selected as the pulse while the console showed green {{< added "2026-12-18" >}}
 - ✅ The PPS pin pulled down, in the `pi-ntp` image and on the lab server, so a loose wire reads low rather than floating {{< added "2026-12-18" >}}
 - ✅ The console shows the chain from the GPS to the clock, link by link (v0.2.1): after the GPS's power came back, gpsd stopped passing the time to chrony, chrony coasted on its last pulse, and the console showed green {{< added "2026-12-18" >}}
-- 🔄 chrony falls back to NIST when the pulse stops: `prefer` dropped and `maxclockerror 10` (owner, 2026-12-18), so it coasts about 70 minutes, then hands over; set on the lab server, image factory #63 for the image {{< added "2026-12-18" >}}
-- ⏳ The console says chrony is coasting, not "now PPS", when its pulse goes stale (v0.2.2, deevnet-ntp-appliance #3) {{< added "2026-12-18" >}}
+- ✅ chrony falls back to NIST when the pulse stops: `prefer` dropped and `maxclockerror 10` (owner, 2026-12-18), so it coasts about 70 minutes, then hands over; set on the lab server, image factory #63, merged the same day, for the image {{< added "2026-12-18" >}}
+- 🔄 The console says chrony is coasting, not "now PPS", when its pulse goes stale (v0.2.2, deevnet-ntp-appliance #3). Released 2026-12-18 and pinned in the role and the image; still to confirm on the lab server, which the Software Catalog has on v0.2.1 {{< added "2026-12-18" >}}
 
 **The failure tests, 2026-12-18.** The console read every 5 to 15 s from the Builder.
 

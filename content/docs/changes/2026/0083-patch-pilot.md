@@ -177,5 +177,6 @@ Every command ran from the Builder as `a_autoprov`, the operator nearby.
 ## Follow-ups
 
 - [x] Drop the snapshot: `qm delsnapshot 208 pre-chg-0083` on `dv02hyp001p01`, 2026-11-26 or later
-- [ ] Find why the Deevnet API answers the egress agent with 503 since 2026-11-22
+- [x] Find why the Deevnet API answers the egress agent with 503 since 2026-11-22.
+  Found: OpenBao was sealed after a power-on ([INC-0007](/docs/incidents/2026/0007-api-sealed-after-power-on/)).
 - [ ] In the patch procedure (Patch Management v4): throttle every `dnf` step, not only the download

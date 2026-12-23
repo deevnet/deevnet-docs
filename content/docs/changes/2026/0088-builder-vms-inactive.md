@@ -141,5 +141,6 @@ reserved.** All commands ran from the Builder, the operator's session supplying 
 
 ## Follow-ups
 
-- [ ] OpenBao's AppRole CIDRs without `10.20.99.97`: applied by the `openbao` role at the next work
-  session
+- [x] OpenBao's AppRole CIDRs without `10.20.99.97`: applied by the `openbao` role at the next work
+  session.
+  Done 2026-12-22 in [CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/).

@@ -70,7 +70,8 @@ stays as it is.
 
 ## Prerequisites
 
-- [ ] [mgmt#165](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/165) merged
+- [x] [mgmt#165](https://github.com/deevnet/ansible-collection-deevnet.mgmt/pull/165) merged.
+  Merged 2026-12-12.
 - [ ] A work session open for Step 2: `ANSIBLE_ASK_VAULT_PASS=true make bao-open`, closed after
 - [ ] The operator's own SSH key in the Builder's agent (`ssh-add -L`), not the factory maintenance key
 - [ ] A Pico W with MicroPython 1.23 or later, and `mpremote`, if one is at hand

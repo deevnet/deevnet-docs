@@ -9,9 +9,9 @@ aliases:
   - /docs/roadmap/infrastructure/substrate/software-discovery/plan/
   - /docs/roadmap/infrastructure/substrate/patch-awareness/plan/
 weight: 9
-tasks_completed: 19
-tasks_in_progress: 4
-tasks_planned: 13
+tasks_completed: 22
+tasks_in_progress: 2
+tasks_planned: 12
 ---
 
 # Patch Management: Project Plan
@@ -184,16 +184,21 @@ the access switch's firmware, and Deevnet's own pinned releases. The same report
 - 🔄 The daily run checks every source (feeds where they exist, a checked list where they don't),
   with each source's last-seen release. Releases come from git tags, Docker Hub and endoflife.date,
   advisories from GitHub; the switch firmware and the BIOSes are a hand-checked list in the
-  inventory. Built; deployed by CHG-0103. {{< added "2026-11-23" >}}
-- 🔄 A release newer than the running version is reported once, as in v2. The running version is
+  inventory. Built and deployed by CHG-0103; three BIOSes on the list have not been looked up yet. {{< added "2026-11-23" >}}
+- ✅ A release newer than the running version is reported once, as in v2. The running version is
   what the newest discovery report saw, not the pin. {{< added "2026-11-23" >}}
-- 🔄 Each new release is triaged as [Discovery](/docs/policies/lifecycle-management/discovery/)
+- ✅ Each new release is triaged as [Discovery](/docs/policies/lifecycle-management/discovery/)
   defines it (patch, new line, end of life, archived, advisory, or nothing relevant), and the outcome
   recorded, so nothing is triaged twice: `make update-watch-triage`, kept on the Builder in
   `/srv/updates/triage.json`. {{< added "2026-11-22" >}}
-- 🔄 End-of-life dates are recorded for the lines in use, and any within six months reported. {{< added "2026-11-22" >}}
-- ⏳ It is deployed by [CHG-0103](/docs/changes/2026/0103-upstream-watch/), complete after the
+- ✅ End-of-life dates are recorded for the lines in use, and any within six months reported. {{< added "2026-11-22" >}}
+- 🔄 It is deployed by [CHG-0103](/docs/changes/2026/0103-upstream-watch/), complete after the
   timer's first run on its own, and the first run's findings triaged. {{< added "2026-11-28" >}}
+
+**Working by itself since (reviewed 2026-12-23).** The daily run found the advisories behind
+[CHG-0125](/docs/changes/2026/0125-openbao-2-7-4/) and
+[CHG-0126](/docs/changes/2026/0126-victoriametrics-1-158-0/), each triaged and patched. v3 waits only on
+the BIOS hand checks.
 
 **The choices, the owner's, 2026-11-28.** Triage outcomes stay on the Builder with the reports,
 not in this public repository, and the patch tools read them. The sources are listed in the update

@@ -312,4 +312,5 @@ owner's instruction, which closed the change. From now on, the way back from v1.
 - [ ] Find out why `/srv/deevnet-http/binaries/` was missing on both artifact servers. Check what
   else is staged there: `deevnet-broker-account`, and the `stage-pi` binaries. A rebuild of any VM
   that pulls a writer from there fails at the push until they are staged again
-- [ ] vmauth v1.157.0 and the cluster's v1.157.0: with the metrics store's next upgrade
+- [x] vmauth v1.157.0 and the cluster's v1.157.0: with the metrics store's next upgrade.
+  Done 2026-12-21 at v1.158.0, in [CHG-0126](/docs/changes/2026/0126-victoriametrics-1-158-0/).

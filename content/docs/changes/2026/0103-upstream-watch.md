@@ -10,7 +10,7 @@ weight: -103
 | **Date** | 2026-11-28 |
 | **Change type** | Deployment |
 | **Classification** | Structural |
-| **Status** | **In Progress.** Steps 1 to 5 done 2026-11-28, every source answering with the watcher's own GitHub token, and the first run's findings triaged. Waiting on the four hand checks and the timer's run on its own |
+| **Status** | **In Progress.** Steps 1 to 5 done 2026-11-28, every source answering with the watcher's own GitHub token, and the first run's findings triaged. The daily run has since worked on its own: it found the advisories behind [CHG-0125](/docs/changes/2026/0125-openbao-2-7-4/) and [CHG-0126](/docs/changes/2026/0126-victoriametrics-1-158-0/). Waiting on three of the four hand checks, the BIOSes; the access switch's was done 2026-12-12 |
 | **Window** | No outage. Half an hour, operator at the Builder, then the triage |
 | **Site** | mobile |
 | **Systems** | `dv00bld001p01` (the update watcher, and the patch tools for Claude) |

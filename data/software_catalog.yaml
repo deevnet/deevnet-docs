@@ -509,10 +509,10 @@ tables:
       release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check'
       advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Proxmox SDN (`libpve-network-perl`)
-      version: 1.6.15
+      version: 1.6.16
       license: AGPL-3.0
       support: Bundled
-      source: Observed 2026-11-27 ([CHG-0095](/docs/changes/2026/0095-hypervisors-proxmox-9-3/))
+      source: Discovery, 2026-12-22 (since [CHG-0127](/docs/changes/2026/0127-hypervisors-debian-point-kernel-7-0-14-35/))
       release_source: 'Watched daily: Proxmox''s and Debian''s apt repositories, through the `updates` check'
       advisory_source: Debian's `-security` suite (no advisory id or severity); Proxmox VE notifies its own
     - component: Dell BIOS ([OptiPlex 7060 Micro](/docs/platforms/hardware/compute/dell-optiplex-7060-mff/))

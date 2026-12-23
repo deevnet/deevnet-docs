@@ -252,6 +252,7 @@ What was done, and tested off the site:
 - [x] Verification 3 from IoT: 15/15
 - [x] Hand `tdemo`, `eds` and `mabell` their dashboard passwords (from the reconcile of
       2026-10-05)
-- [ ] Remove `/srv/grafana/data.drill-20260924` on `obs` once no one needs it
+- [x] Remove `/srv/grafana/data.drill-20260924` on `obs` once no one needs it.
+  Gone 2026-12-22: [CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/) rebuilt `obs` with an empty `/srv`.
 - [ ] When grafana/grafana#127404 ships: upgrade, and delete the `deleted-*` organizations
 - [x] ADR-0024 → Accepted (2026-10-05)

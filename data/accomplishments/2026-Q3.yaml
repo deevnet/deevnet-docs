@@ -1,6 +1,6 @@
 # Q3 2026. Written from its months.
 through: "2026-09-30"
-reached: 25
+reached: 26
 headline: "After a quiet spring, Deevnet became a platform that builds tenants through its own API."
 bullets:
   - text: "**Tenants are built through the Deevnet API,** from their own repositories and on their own network, on a tenant hypervisor back in service on new hardware."
