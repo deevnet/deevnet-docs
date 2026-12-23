@@ -9,6 +9,10 @@ deferred:
   since: "2026-11-27"
   until: "2027"
 waypoints:
+  - title: "The mobile site reaches the home network by one declared, one-way link (CHG-0102)"
+    added: "2026-11-28"
+    status: done
+    date: "2026-11-28"
   - title: "The home site's certificate authorities created under the Deevnet root"
     added: "2026-11-01"
     status: planned
