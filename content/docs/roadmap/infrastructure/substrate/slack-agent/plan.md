@@ -2,9 +2,9 @@
 title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 3
+tasks_completed: 4
 tasks_in_progress: 0
-tasks_planned: 20
+tasks_planned: 19
 ---
 
 # Slack Agent: Project Plan
@@ -32,7 +32,7 @@ step approved and no secret in Slack or in Claude's context.**
 - A Socket Mode Slack app on the Builder, running as the operator, answering only the operator's Slack user
 - The unmodified Claude Code CLI run headless (`claude -p`, stream-json in and out), authenticated with a `claude setup-token` token on the operator's subscription
 - A thread is a session: the operator's settings, MCP servers and skills, resumed by session ID
-- Approve and Deny buttons for every step the permission settings do not allow, denied when unanswered
+- Approve and Deny buttons for every step the permission settings do not allow, waiting until answered
 - Refused in code, even with approval: merging a pull request, and Claude reading, decrypting or printing a vault or shares file
 - OpenBao work sessions opened from Slack: the vault password and one share sealed to the Builder's TPM, released on an authenticator code, closed after four hours
 - A role in `ansible-collection-deevnet.builder` that installs it from a tagged release
@@ -57,12 +57,18 @@ away from the terminal.
 
 - [ ] An ADR is accepted that lets the Builder hold the vault password and one OpenBao share, sealed to its TPM and released only on an authenticator code, amending ADR-0042 §1 and its failure table. {{< added "2026-12-23" >}}
 - [ ] From the phone, a question in the agent's channel gets a Claude Code answer in its thread, using the `deevnet-patch` tools; a reply in the thread carries the same session on; a message from any other Slack user is ignored. {{< added "2026-12-23" >}}
-- [ ] A step the permission settings do not allow is put to the operator with Approve and Deny; Deny and an unanswered prompt both stop it; a merge, and Claude reading a vault or shares file, are refused even after Approve. Each case is tested. {{< added "2026-12-23" >}}
+- [ ] A step the permission settings do not allow is put to the operator with Approve and Deny; Deny, with or without a reason, stops Claude, which says where it got to and ends its turn; a prompt left unanswered for over half an hour can still be answered; a merge, and Claude reading a vault or shares file, are refused even after Approve. Each case is tested. {{< added "2026-12-23" >}}
 - [ ] A work session opened from Slack with an authenticator code opens OpenBao, and a playbook that needs the vault runs in it; the session's transcript holds no secret, checked by the service without printing one; the session closes itself when its time runs out, tested with a short limit. {{< added "2026-12-23" >}}
 - [ ] A role in `ansible-collection-deevnet.builder` installs it from a tagged `deevnet-slack-agent` release, with its Slack tokens from the inventory vault, under a change record; a runbook page says how to use it. {{< added "2026-12-23" >}}
 
 Frozen 2026-12-23. A new idea goes to v2 or Later; changing a point is the owner's call, noted here
 with its date.
+
+**Changed 2026-12-23 (owner): an unanswered prompt waits instead of being denied.** The third point
+said Deny and an unanswered prompt both stop a step. The owner chose that an approval waits until it
+is answered, since the CLI allows an MCP call about 28 hours and nothing is held open meanwhile (a
+work session still closes at its time limit), and that a deny stops Claude rather than only the one
+step. The point now tests both.
 
 **Not in v1:** alerts posted to Slack and long tasks that report back (v2); scheduled runs, more
 than one session at a time, files sent into a session, and handing a session between Slack and the
@@ -90,7 +96,7 @@ current.
 - ✅ Which account it uses, and whether Anthropic's terms allow it {{< added "2026-12-23" >}} Found 2026-12-23: the Agent SDK must use an API key, because Anthropic does not allow agents built on it to use a claude.ai login without its approval ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview), [Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance#authentication-and-credential-use)). A subscription is for ordinary use of the unmodified Claude Code binary, and `claude setup-token` makes a one-year token for scripts ([Authentication](https://code.claude.com/docs/en/authentication#generate-a-long-lived-token)). The owner chose the subscription: the service drives `claude -p` with that token instead of the SDK, which the terms do not name for a front end like this one. Not `--bare`, which ignores the token.
 - ⏳ The Slack app: Socket Mode, the scopes it needs, and the channel it answers in, in the operator's existing workspace {{< added "2026-12-23" >}}
 - ✅ What a Slack session does while the terminal uses the same `/srv/dvnt` checkouts {{< added "2026-12-23" >}} Decided 2026-12-23 (owner): it works in `/srv/dvnt` itself, under a lock, not in a second tree or worktrees. It will not start while a terminal Claude Code session is running. It leaves alone any repository that has uncommitted changes, or is on a branch it did not create, and says so in the thread; the operator decides what happens to that work. A terminal session is never blocked, only warned that a Slack session is running. Found alongside: the repositories refer to each other only by sibling paths (`../ansible-inventory-deevnet.mobile`), all Claude Code configuration is at user scope, and Claude's memory is kept per working folder, so `/srv/dvnt` keeps the terminal's memory too.
-- ⏳ How long an approval waits before it is denied, and what the denial tells Claude {{< added "2026-12-23" >}}
+- ✅ How long an approval waits before it is denied, and what the denial tells Claude {{< added "2026-12-23" >}} Decided 2026-12-23 (owner): it waits until answered. A deny, from the button with an optional reason, tells Claude not to retry the step or work around it, to post where it got to, and to end its turn; the operator carries on by replying in the thread. Found: the prompt tool answers `{"behavior": "allow"}` or `{"behavior": "deny", "message": …}`; the CLI allows an MCP call about 28 hours (`MCP_TOOL_TIMEOUT`), but a call on a stdio server that sends nothing for 30 minutes fails, so the tool sends progress while it waits; no other timeout runs while a permission is pending ([MCP time limits](https://code.claude.com/docs/en/mcp#time-limits-on-mcp-tool-calls), [Errors](https://code.claude.com/docs/en/errors#permission-prompt-tool-returned-an-invalid-result)). The docs do not say whether Claude sees the deny message under `claude -p`, nor that a deny ends the turn; both are tested in the proof.
 
 ---
 
@@ -107,7 +113,7 @@ current.
 - ⏳ Create the `deevnet-slack-agent` repository, with CI that tests it and publishes tagged releases {{< added "2026-12-23" >}}
 - ⏳ Socket Mode connection, one channel, only the operator's Slack user answered {{< added "2026-12-23" >}}
 - ⏳ A thread is a session: started by a message with `claude -p`, carried on with `--resume <session-id>`, the stream-json output posted to the thread as it arrives {{< added "2026-12-23" >}}
-- ⏳ Approve and Deny buttons from a permission-prompt MCP tool (`--permission-prompt-tool`) served by the service, denied after the set time {{< added "2026-12-23" >}}
+- ⏳ Approve and Deny buttons from a permission-prompt MCP tool (`--permission-prompt-tool`) served by the service: it waits until answered, sending MCP progress so the call is not cut off as idle; Deny opens a form with an optional reason; the deny message tells Claude to stop, post where it got to and end its turn {{< added "2026-12-23" >}}
 - ⏳ The refusals in code, before any prompt is posted: `gh pr merge` and merges through the API; any read of a vault or shares file {{< added "2026-12-23" >}}
 - ⏳ `open_work_session` and `close_work_session` tools: the authenticator code checked, the secrets released from systemd-creds, `bao-open` run and Ansible given the vault password by a script, Claude told only "open" or "sealed" {{< added "2026-12-23" >}}
 - ⏳ A work session closes itself after four hours, on End, or when its thread ends: `bao-close` run and the secrets cleared from memory; extended from Slack with a fresh code {{< added "2026-12-23" >}}
@@ -128,4 +134,4 @@ current.
 
 ## v1: Proof ⏳
 
-- ⏳ The definition of done's checks run and recorded in the change record: a question and its follow-up from the phone, Approve, Deny, a timeout, both refusals, a work session with a playbook that needs the vault, the transcript check, and a session closing on a short limit {{< added "2026-12-23" >}}
+- ⏳ The definition of done's checks run and recorded in the change record: a question and its follow-up from the phone, Approve, Deny with and without a reason (Claude sees it and stops), a prompt answered after more than 30 minutes, both refusals, a work session with a playbook that needs the vault, the transcript check, and a session closing on a short limit {{< added "2026-12-23" >}}
