@@ -659,6 +659,21 @@ ul.acc-list {
   color: var(--badge-orange);
 }
 
+// Power Inventory (power-inventory shortcode): three columns and a heading row per
+// rail, so it fits without scrolling sideways, styled like the Hardware Register.
+.markdown table.pw-inventory {
+  width: 100%;
+  td { vertical-align: top; }
+  .pw-watts { width: 1%; min-width: 8em; font-size: 0.9em; }
+  .pw-meta, .pw-notes {
+    font-size: 0.82em;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .pw-notes { margin-top: 0.15em; }
+  tr.pw-rail th { text-align: left; background: var(--bg-subtle); }
+}
+
 // Hardware Register (hardware-register shortcode): three columns, status first,
 // so it fits without scrolling sideways. A unit's parts open beneath it from its
 // toggle, shaded and indented so they read as inside it.
@@ -823,3 +838,69 @@ ul.acc-list {
   .msdr-meta { color: var(--text-muted); font-size: 0.92em; }
 }
 
+
+// -----------------------------------------------------------------------------
+// CSF gauge (csf-gauge shortcode): one red/amber/green bar per CSF function
+// -----------------------------------------------------------------------------
+
+.csf-row {
+  margin-bottom: 1.2em;
+}
+
+.csf-row-total {
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.8em;
+  font-weight: 600;
+}
+
+.csf-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.3em;
+}
+
+.csf-row-id {
+  font-size: 0.8em;
+  color: var(--text-muted);
+}
+
+.csf-score {
+  font-weight: 700;
+  padding: 0.05em 0.6em;
+  border-radius: 999px;
+  color: #fff;
+
+  &.csf-green { background: var(--badge-complete); }
+  &.csf-amber { background: var(--badge-planned); }
+  &.csf-red { background: var(--badge-deprecated); }
+}
+
+.csf-bar {
+  display: flex;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border-color);
+}
+
+.csf-seg-achieved { background: var(--badge-complete); }
+.csf-seg-largely { background: var(--badge-complete); opacity: 0.55; }
+.csf-seg-partially { background: var(--badge-planned); }
+.csf-seg-not { background: var(--badge-deprecated); }
+
+.csf-legend {
+  font-size: 0.85em;
+  margin-top: 0.3em;
+  color: var(--text-muted);
+  font-weight: normal;
+}
+
+.csf-l-achieved, .csf-l-largely { color: var(--badge-complete); }
+.csf-l-partially { color: var(--badge-planned); }
+.csf-l-not { color: var(--badge-deprecated); }
+
+.csf-asof {
+  font-size: 0.85em;
+  color: var(--text-muted);
+}

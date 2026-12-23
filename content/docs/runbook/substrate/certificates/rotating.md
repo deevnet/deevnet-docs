@@ -17,7 +17,7 @@ then:
 ```bash
 cd ansible-collection-deevnet.mgmt
 ansible-playbook playbooks/substrate-ca.yml       # a new key into the vault, its request to pki/mobile/
-cd ../ansible-inventory-deevnet && make vault      # then commit and push: the key exists nowhere else
+cd ../ansible-inventory-deevnet.mobile && make vault      # then commit and push: the key exists nowhere else
 ```
 
 Take the request through the [Issuing CA](/docs/runbook/root-of-trust/issuing-ca/) ceremony, accept

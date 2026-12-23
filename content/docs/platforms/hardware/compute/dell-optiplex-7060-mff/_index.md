@@ -42,8 +42,8 @@ repurposed enterprise desktop, 32GB for many VMs, compact, low-power, and Intel 
 | Host | Role |
 |---|---|
 | `dv02hyp002p02` | [Tenant Hypervisor](/docs/platforms/tenant-compute/tenant-hypervisors/) |
-| `dv02hyp003p01` | Test bench, no workloads; to be reinstalled as a home-site host |
-| `dv02hyp004p01` | Test bench, no workloads; to be reinstalled as a home-site host |
+| `dv02hyp003p01` | No workloads yet; becomes the management hypervisor ([CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/)) |
+| `dv02hyp004p01` | No workloads yet; becomes the tenant hypervisor, in place of `dv02hyp002p02` |
 
 ## Physical
 

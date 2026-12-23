@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 998" width="1000" height="998" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title id="t">A spare Pi and a GPS: how far from UTC?</title>
+<desc id="d">Log-scale comparison measured 2026-12-17: the GPS stratum 1 is steady to about 0.3 microseconds and within 10 microseconds of UTC worst case; the mobile core router on NIST over the internet is 1.06 milliseconds off (2-hour median, ranging 0.37 to 1.92), about 100 times further; NMEA alone without the PPS wire jitters about 1.7 milliseconds; NIST servers seen from the lab read 2 to 5 milliseconds off. Timeline of the build from 13:20 to 19:56 UTC.</desc>
+<rect width="1000" height="998" rx="12" fill="#ffffff" stroke="#e6e6e6"/>
+<text x="40" y="48" font-size="26" fill="#191919" text-anchor="start" font-weight="700" >A spare Pi and a GPS: how far from UTC?</text>
+<text x="40" y="74" font-size="14" fill="#666666" text-anchor="start" font-weight="400" >Deevnet mobile lab, 2026-12-17. Stratum 1 on dv02rpi004p01 (stratum1.mobile.deevnet.net) against time over the internet.</text>
+<text x="40" y="110" font-size="16" fill="#191919" text-anchor="start" font-weight="600" >Distance from UTC, log scale (each gridline is 10×; further left is better)</text>
+<line x1="330.0" y1="134" x2="330.0" y2="364" stroke="#e6e6e6" stroke-width="1"/>
+<text x="330.0" y="384" font-size="13" fill="#666666" text-anchor="middle" font-weight="400" >100 ns</text>
+<line x1="452.0" y1="134" x2="452.0" y2="364" stroke="#e6e6e6" stroke-width="1"/>
+<text x="452.0" y="384" font-size="13" fill="#666666" text-anchor="middle" font-weight="400" >1 µs</text>
+<line x1="574.0" y1="134" x2="574.0" y2="364" stroke="#e6e6e6" stroke-width="1"/>
+<text x="574.0" y="384" font-size="13" fill="#666666" text-anchor="middle" font-weight="400" >10 µs</text>
+<line x1="696.0" y1="134" x2="696.0" y2="364" stroke="#e6e6e6" stroke-width="1"/>
+<text x="696.0" y="384" font-size="13" fill="#666666" text-anchor="middle" font-weight="400" >100 µs</text>
+<line x1="818.0" y1="134" x2="818.0" y2="364" stroke="#e6e6e6" stroke-width="1"/>
+<text x="818.0" y="384" font-size="13" fill="#666666" text-anchor="middle" font-weight="400" >1 ms</text>
+<line x1="940.0" y1="134" x2="940.0" y2="364" stroke="#e6e6e6" stroke-width="1"/>
+<text x="940.0" y="384" font-size="13" fill="#666666" text-anchor="middle" font-weight="400" >10 ms</text>
+<text x="40" y="155.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600" >Stratum 1: steadiness</text>
+<text x="40" y="172.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400" >PPS std dev 100–330 ns · 17:43–19:56 UTC</text>
+<line x1="330" y1="157.0" x2="940" y2="157.0" stroke="#e6e6e6" stroke-width="1" stroke-dasharray="2 4"/>
+<circle cx="393.3" cy="157.0" r="8" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="407.2587006651022" y="162.0" font-size="14" fill="#191919" text-anchor="start" font-weight="700" >≈0.3 µs</text>
+<text x="40" y="201.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600" >Stratum 1: worst case vs UTC</text>
+<text x="40" y="218.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400" >bound incl. the Pi's GPIO interrupt delay</text>
+<line x1="330" y1="203.0" x2="940" y2="203.0" stroke="#e6e6e6" stroke-width="1" stroke-dasharray="2 4"/>
+<circle cx="574.0" cy="203.0" r="8" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="588.0" y="208.0" font-size="14" fill="#191919" text-anchor="start" font-weight="700" >≤10 µs</text>
+<text x="40" y="247.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600" >Mobile core router (NIST, internet)</text>
+<text x="40" y="264.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400" >router − GPS over 2 h, median and range · 17:56–19:56 UTC</text>
+<line x1="330" y1="249.0" x2="940" y2="249.0" stroke="#e6e6e6" stroke-width="1" stroke-dasharray="2 4"/>
+<line x1="765.3" y1="249.0" x2="852.6" y2="249.0" stroke="#f47230" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+<circle cx="821.1" cy="249.0" r="8" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="866.5627499018331" y="254.0" font-size="14" fill="#191919" text-anchor="start" font-weight="700" >1.06 ms median</text>
+<text x="40" y="293.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600" >GPS without the PPS wire</text>
+<text x="40" y="310.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400" >NMEA messages alone, jitter · 17:56–19:56 UTC</text>
+<line x1="330" y1="295.0" x2="940" y2="295.0" stroke="#e6e6e6" stroke-width="1" stroke-dasharray="2 4"/>
+<circle cx="846.1" cy="295.0" r="8" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<text x="860.1147684081494" y="300.0" font-size="14" fill="#191919" text-anchor="start" font-weight="700" >≈1.7 ms</text>
+<text x="40" y="339.0" font-size="14" fill="#191919" text-anchor="start" font-weight="600" >NIST servers seen from the lab</text>
+<text x="40" y="356.0" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400" >each server's 2-hour median · 17:56–19:56 UTC</text>
+<line x1="330" y1="341.0" x2="940" y2="341.0" stroke="#e6e6e6" stroke-width="1" stroke-dasharray="2 4"/>
+<line x1="857.3" y1="341.0" x2="902.2" y2="341.0" stroke="#8a8a8a" stroke-width="8" stroke-linecap="round"/>
+<text x="916.2039217634787" y="346.0" font-size="14" fill="#191919" text-anchor="start" font-weight="700" >2–5 ms</text>
+<text x="40" y="434" font-size="16" fill="#191919" text-anchor="start" font-weight="600" >About 100× in perspective: every square is 10 µs</text>
+<text x="40" y="468" font-size="14" fill="#191919" text-anchor="start" font-weight="600" >Stratum 1, worst case</text>
+<text x="40" y="484" font-size="12" fill="#666666" text-anchor="start" font-weight="400" >1 square (10 µs)</text>
+<rect x="330" y="456" width="14" height="14" rx="2" fill="#257de0"/>
+<text x="40" y="518" font-size="14" fill="#191919" text-anchor="start" font-weight="600" >Mobile core router</text>
+<text x="40" y="534" font-size="12" fill="#666666" text-anchor="start" font-weight="400" >106 squares (1.06 ms, 2-hour median)</text>
+<rect x="330" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="347" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="364" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="381" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="398" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="415" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="432" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="449" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="466" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="483" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="500" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="517" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="534" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="551" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="568" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="585" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="602" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="619" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="636" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="653" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="670" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="687" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="704" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="721" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="738" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="755" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="772" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="789" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="806" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="823" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="840" y="506" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="330" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="347" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="364" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="381" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="398" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="415" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="432" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="449" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="466" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="483" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="500" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="517" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="534" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="551" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="568" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="585" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="602" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="619" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="636" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="653" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="670" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="687" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="704" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="721" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="738" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="755" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="772" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="789" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="806" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="823" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="840" y="523" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="330" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="347" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="364" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="381" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="398" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="415" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="432" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="449" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="466" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="483" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="500" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="517" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="534" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="551" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="568" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="585" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="602" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="619" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="636" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="653" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="670" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="687" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="704" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="721" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="738" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="755" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="772" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="789" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="806" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="823" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="840" y="540" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="330" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="347" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="364" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="381" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="398" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="415" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="432" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="449" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="466" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="483" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="500" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="517" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<rect x="534" y="557" width="14" height="14" rx="2" fill="#f47230"/>
+<text x="330" y="600" font-size="14" fill="#191919" text-anchor="start" font-weight="600" >If the stratum 1 were 1 second off, the router would be about 1 minute 46 seconds off.</text>
+<text x="330" y="620" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400" >Over two hours the router wandered between 58× and 184× the stratum 1’s worst case.</text>
+<text x="330" y="638" font-size="12.5" fill="#666666" text-anchor="start" font-weight="400" >The stratum 1 most likely sits within a few µs of UTC: several hundred times closer.</text>
+<text x="40" y="686" font-size="16" fill="#191919" text-anchor="start" font-weight="600" >How it went (UTC)</text>
+<line x1="190" y1="708" x2="190" y2="948" stroke="#e6e6e6" stroke-width="2"/>
+<text x="174" y="713" font-size="13" fill="#666666" text-anchor="end" font-weight="400" >2026-12-16 12:56</text>
+<circle cx="190" cy="708" r="6" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<text x="206" y="713" font-size="13.5" fill="#191919" text-anchor="start" font-weight="400" >Mobile core router moves from the pool to NIST (CHG-0123)</text>
+<text x="174" y="743" font-size="13" fill="#666666" text-anchor="end" font-weight="400" >2026-12-17 13:20</text>
+<circle cx="190" cy="738" r="6" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<text x="206" y="743" font-size="13.5" fill="#191919" text-anchor="start" font-weight="400" >MicroSD card 07 flashed with the pi-ntp image, sha256 checked</text>
+<text x="174" y="773" font-size="13" fill="#666666" text-anchor="end" font-weight="400" >17:36</text>
+<circle cx="190" cy="768" r="6" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<text x="206" y="773" font-size="13.5" fill="#191919" text-anchor="start" font-weight="400" >First boot: gpsd hears the GPS, no fix (north window, 3 satellites)</text>
+<text x="174" y="803" font-size="13" fill="#666666" text-anchor="end" font-weight="400" >17:42</text>
+<circle cx="190" cy="798" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="206" y="803" font-size="13.5" fill="#191919" text-anchor="start" font-weight="400" >Antenna laid flat by the window: 8 satellites, 3D fix in about a minute</text>
+<text x="174" y="833" font-size="13" fill="#666666" text-anchor="end" font-weight="400" >17:43</text>
+<circle cx="190" cy="828" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="206" y="833" font-size="13.5" fill="#191919" text-anchor="start" font-weight="400" >chrony locks to the pulse: stratum 1</text>
+<text x="174" y="863" font-size="13" fill="#666666" text-anchor="end" font-weight="400" >17:52</text>
+<circle cx="190" cy="858" r="6" fill="#8a8a8a" stroke="#ffffff" stroke-width="2"/>
+<text x="206" y="863" font-size="13.5" fill="#191919" text-anchor="start" font-weight="400" >NMEA timed: each second's messages arrive 0.20–0.24 s late</text>
+<text x="174" y="893" font-size="13" fill="#666666" text-anchor="end" font-weight="400" >17:56</text>
+<circle cx="190" cy="888" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="206" y="893" font-size="13.5" fill="#191919" text-anchor="start" font-weight="400" >2-hour measurement starts on the Pi: router, NIST, Cloudflare against GPS</text>
+<text x="174" y="923" font-size="13" fill="#666666" text-anchor="end" font-weight="400" >~18:00</text>
+<circle cx="190" cy="918" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="206" y="923" font-size="13.5" fill="#191919" text-anchor="start" font-weight="400" >Stratum 1 reads 0.108 µs from the pulse</text>
+<text x="174" y="953" font-size="13" fill="#666666" text-anchor="end" font-weight="400" >19:56</text>
+<circle cx="190" cy="948" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="206" y="953" font-size="13.5" fill="#191919" text-anchor="start" font-weight="400" >Done: router 1.06 ms median (95% CI 0.86–1.67 ms), drifting 0.4–1.9 ms</text>
+<text x="40" y="984" font-size="11" fill="#666666" text-anchor="start" font-weight="400" >Hardware: Raspberry Pi 4, Adafruit Ultimate GPS breakout (PPS on GPIO18), external antenna. Software: gpsd + chrony. Sources: chronyc, ppstest, SNTP queries.</text>
+</svg>

@@ -1,0 +1,109 @@
+{{- /* The Power Inventory, drawn from data/power_inventory.yaml: every load a site's kit
+       powers, what it takes in, what it is rated for and what it was measured at, and
+       the DC rail a shared supply would feed it from.
+  Usage: {{< power-inventory site="mobile" >}}                 the loads
+         {{< power-inventory site="mobile" show="totals" >}}   one row per rail, then the site
+  The sizing figure for a load is its measured peak when there is one, else its rated
+  draw, else its adapter's rating: anything but measured is counted as "not measured".
+  A load with duty "sometimes" (a laptop, a test-bench host) is counted in the
+  "everything on" total only. A load with `via` (a HAT, a bus-powered drive) is drawn
+  through another load, is in that load's figure, and is left out of every total.
+  Bad data (an unknown rail, shareable or duty, a `register` or `via` id that names no
+  unit or load, a rated_w without a source) fails the build. */ -}}
+{{- $site := .Get "site" -}}
+{{- $show := .Get "show" | default "loads" -}}
+{{- $inv := site.Data.power_inventory -}}
+{{- $shareable := slice "yes" "caveat" "no" -}}
+{{- $duties := slice "always" "sometimes" -}}
+{{- $regIds := slice -}}
+{{- range site.Data.hardware_register.units -}}{{- $regIds = $regIds | append (replace .id "`" "") -}}{{- end -}}
+{{- $loadIds := slice -}}
+{{- range $inv.loads -}}{{- $loadIds = $loadIds | append .id -}}{{- end -}}
+{{- $railIds := slice -}}
+{{- range $inv.rails -}}{{- $railIds = $railIds | append .id -}}{{- end -}}
+{{- $loads := slice -}}
+{{- range $l := $inv.loads -}}
+  {{- $where := printf "%s: power inventory load %q" $.Page.Path $l.id -}}
+  {{- if not (in $railIds $l.rail) -}}{{- errorf "%s: unknown rail %q" $where $l.rail -}}{{- end -}}
+  {{- if not (in $shareable $l.shareable) -}}{{- errorf "%s: shareable %q — use yes, caveat or no" $where $l.shareable -}}{{- end -}}
+  {{- $duty := $l.duty | default "always" -}}
+  {{- if not (in $duties $duty) -}}{{- errorf "%s: duty %q — use always or sometimes" $where $duty -}}{{- end -}}
+  {{- with $l.register -}}{{- if not (in $regIds .) -}}{{- errorf "%s: register %q is not a unit in hardware_register.yaml" $where . -}}{{- end -}}{{- end -}}
+  {{- with $l.via -}}{{- if not (in $loadIds .) -}}{{- errorf "%s: via %q is not a load" $where . -}}{{- end -}}{{- end -}}
+  {{- if and $l.rated_w (not $l.source) -}}{{- errorf "%s: rated_w has no source" $where -}}{{- end -}}
+  {{- if or (not $site) (eq $l.site $site) -}}{{- $loads = $loads | append $l -}}{{- end -}}
+{{- end -}}
+{{- if not $loads -}}
+  {{- .Page.RenderString (dict "display" "block") "*No loads.*" -}}
+{{- else if eq $show "totals" -}}
+{{- $md := slice "| Rail | Loads | Rated where published, W | Measured idle, W | Sizing, always on, W | Sizing, everything on, W |" "|---|--:|--:|--:|--:|--:|" -}}
+{{- $siteRated := 0.0 -}}{{- $siteIdle := 0.0 -}}{{- $siteOn := 0.0 -}}{{- $siteAll := 0.0 -}}{{- $siteN := 0 -}}{{- $siteFall := 0 -}}
+{{- range $r := $inv.rails -}}
+  {{- $in := slice -}}
+  {{- range where $loads "rail" $r.id -}}{{- if not .via -}}{{- $in = $in | append . -}}{{- end -}}{{- end -}}
+  {{- if $in -}}
+    {{- $rated := 0.0 -}}{{- $idle := 0.0 -}}{{- $idleN := 0 -}}{{- $on := 0.0 -}}{{- $all := 0.0 -}}{{- $fall := 0 -}}
+    {{- range $in -}}
+      {{- $rated = add $rated (float (.rated_w | default 0)) -}}
+      {{- $m := .measured | default dict -}}
+      {{- with $m.idle_w -}}{{- $idle = add $idle (float .) -}}{{- $idleN = add $idleN 1 -}}{{- end -}}
+      {{- $size := 0.0 -}}
+      {{- if $m.peak_w -}}{{- $size = float $m.peak_w -}}
+      {{- else -}}
+        {{- $fall = add $fall 1 -}}
+        {{- if .rated_w -}}{{- $size = float .rated_w -}}
+        {{- else -}}{{- with .supply_now -}}{{- $size = float (.watts | default 0) -}}{{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $all = add $all $size -}}
+      {{- if ne (.duty | default "always") "sometimes" -}}{{- $on = add $on $size -}}{{- end -}}
+    {{- end -}}
+    {{- $note := cond (gt $fall 0) (printf " (%d not measured)" $fall) "" -}}
+    {{- $md = $md | append (printf "| %s | %d%s | %.1f | %s | %.1f | %.1f |" $r.title (len $in) $note $rated (cond (gt $idleN 0) (printf "%.1f (%d of %d)" $idle $idleN (len $in)) "—") $on $all) -}}
+    {{- $siteRated = add $siteRated $rated -}}{{- $siteIdle = add $siteIdle $idle -}}{{- $siteOn = add $siteOn $on -}}{{- $siteAll = add $siteAll $all -}}
+    {{- $siteN = add $siteN (len $in) -}}{{- $siteFall = add $siteFall $fall -}}
+  {{- end -}}
+{{- end -}}
+{{- $sn := cond (gt $siteFall 0) (printf " (%d not measured)" $siteFall) "" -}}
+{{- $md = $md | append (printf "| **Site** | **%d**%s | **%.1f** | **%s** | **%.1f** | **%.1f** |" $siteN $sn $siteRated (cond (gt $siteIdle 0.0) (printf "%.1f" $siteIdle) "—") $siteOn $siteAll) -}}
+{{- .Page.RenderString (dict "display" "block") (delimit $md "\n") -}}
+{{- else -}}
+{{- /* Three columns, a heading row for each rail, so nothing scrolls sideways:
+       what the load is, what it takes in and from what, and its watts. */ -}}
+<table class="pw-inventory">
+<thead><tr><th>Load</th><th>Supply</th><th>Watts</th></tr></thead>
+<tbody>
+{{- range $r := $inv.rails -}}
+  {{- $in := where $loads "rail" $r.id -}}
+  {{- if $in }}
+<tr class="pw-rail"><th colspan="3">{{ $r.title }}</th></tr>
+  {{- end -}}
+  {{- range $l := $in -}}
+    {{- $name := cond (isset $l "register") (printf "`%s`" $l.register) $l.id -}}
+    {{- $meta := slice $l.device $l.role -}}
+    {{- with $l.via -}}{{- $meta = $meta | append (printf "powered through %s" .) -}}{{- end -}}
+    {{- if eq ($l.duty | default "always") "sometimes" -}}{{- $meta = $meta | append "sometimes on" -}}{{- end -}}
+    {{- $m := $l.measured | default dict }}
+<tr>
+<td>{{ $.Page.RenderString $name }}
+<div class="pw-meta">{{ $.Page.RenderString (delimit $meta " · ") }}</div>
+  {{- with $l.notes }}<div class="pw-notes">{{ $.Page.RenderString . }}</div>{{ end -}}
+</td>
+<td>{{ $l.input.volts }} V, {{ $.Page.RenderString $l.input.connector }}
+  {{- with $l.supply_now }}<div class="pw-meta">Today: {{ $.Page.RenderString .type }}</div>{{ end }}
+<div class="pw-meta">Shared: {{ $l.shareable }}{{ with $l.shareable_why }}, {{ $.Page.RenderString . }}{{ end }}</div>
+</td>
+<td class="pw-watts">
+  {{- with $l.rated_w }}<div>Rated <a href="{{ $l.source }}">{{ . }}</a></div>
+    {{- with $l.source_kind }}<div class="pw-meta">{{ . }}</div>{{ end -}}
+  {{- end -}}
+  {{- if or $m.idle_w $m.load_w $m.peak_w }}<div>Measured {{ $m.idle_w | default "—" }} / {{ $m.load_w | default "—" }} / {{ $m.peak_w | default "—" }}</div>
+    <div class="pw-meta">idle / load / peak{{ with $m.date }}, {{ . }}{{ end }}</div>
+  {{- end -}}
+  {{- if not (or $l.rated_w $m.idle_w $m.load_w $m.peak_w) }}—{{ end -}}
+</td>
+</tr>
+  {{- end -}}
+{{- end }}
+</tbody></table>
+{{- end -}}

@@ -9,7 +9,7 @@ aliases:
 
 Before any host can be PXE booted, its definition must exist in the Ansible inventory. MAC addresses, IP assignments, DNS records, and DHCP reservations are all driven from host_vars.
 
-**Repository:** `ansible-inventory-deevnet`
+**Repository:** `ansible-inventory-deevnet.mobile`
 
 ---
 
@@ -26,7 +26,7 @@ Before any host can be PXE booted, its definition must exist in the Ansible inve
 ## Inventory Structure
 
 ```
-ansible-inventory-deevnet/
+ansible-inventory-deevnet.mobile/
 └── mobile/
     ├── hosts.yml           # Main inventory (hosts and group memberships)
     ├── group_vars/         # Variables by group

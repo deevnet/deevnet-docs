@@ -18,9 +18,9 @@ waypoints:
     added: "2026-12-05"
     status: done
     date: "2026-12-05"
-  - title: "The management and tenant hypervisors (dv02hyp001p01, dv02hyp002p02) brought to the storage standard"
+  - title: "Every guest at the mobile site on hypervisors built to the storage standard, and the older pair retired from it"
     added: "2026-11-01"
-    status: planned
+    status: active
   - title: "A hypervisor OS reinstall proven to lose no guest: guests rebuilt from code, their leftover disk volumes reported and removed on request"
     added: "2026-11-01"
     status: done

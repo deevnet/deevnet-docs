@@ -57,11 +57,11 @@ The `base` role installs Ansible again later, as part of the Builder's own basel
 ## 4. Clone the repositories
 
 **Every repository lives under `/srv/dvnt`,** which the collections' `ansible.cfg` files assume:
-each points its inventory at `../ansible-inventory-deevnet/mobile`.
+each points its inventory at `../ansible-inventory-deevnet.mobile/mobile`.
 
 ```bash
 sudo install -d -o "$USER" /srv/dvnt && cd /srv/dvnt
-for r in ansible-inventory-deevnet ansible-collection-deevnet.builder \
+for r in ansible-inventory-deevnet.mobile ansible-collection-deevnet.builder \
          ansible-collection-deevnet.net ansible-collection-deevnet.mgmt \
          deevnet-image-factory deevnet-container-image-factory deevnet-tenant-fabric \
          deevnet-provisioning-api terraform-provider-deevnet deevnet-log-bridge deevnet-docs; do
@@ -72,7 +72,7 @@ done
 ## 5. Unlock the vault
 
 ```bash
-cd /srv/dvnt/ansible-inventory-deevnet
+cd /srv/dvnt/ansible-inventory-deevnet.mobile
 make install-hooks
 make unvault        # asks for the vault password
 ```

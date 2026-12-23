@@ -21,10 +21,10 @@ say the site is up.
   segments are checked from a real client instead: see [From the client segments](#from-the-client-segments).
 - **Use the Deevnet Root CA** for every TLS check. The Builder trusts it at the OS level, so `--cacert` is
   optional there; naming it keeps the check honest on any other machine. The inventory's copy is
-  `ansible-inventory-deevnet/pki/deevnet-root-ca.pem`:
+  `ansible-inventory-deevnet.mobile/pki/deevnet-root-ca.pem`:
 
   ```bash
-  CA=/srv/dvnt/ansible-inventory-deevnet/pki/deevnet-root-ca.pem
+  CA=/srv/dvnt/ansible-inventory-deevnet.mobile/pki/deevnet-root-ca.pem
   ```
 
   OpenBao's listener is no exception: its certificate comes from the Substrate CA like every other

@@ -8,7 +8,13 @@ bookCollapseSection: true
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
-| CHG-0123 | 2026-12-15 | [The Core Router as the Site's Time Source](0123-ntp-from-core-router/) | Configuration | mobile | Planned |
+| CHG-0129 | 2026-12-22 | [Tenant Guests Moved to dv02hyp004p01](0129-tenant-guests-to-hyp004/) | Migration | mobile | Planned |
+| CHG-0128 | 2026-12-22 | [Management Guests Moved to dv02hyp003p01](0128-management-guests-to-hyp003/) | Migration | mobile | Complete |
+| CHG-0127 | 2026-12-21 | [All Four Hypervisors Patched (Debian Point Updates, Kernel 7.0.14-35)](0127-hypervisors-debian-point-kernel-7-0-14-35/) | Upgrade | mobile | Complete |
+| CHG-0126 | 2026-12-21 | [Metrics Store, vmauth and vmalert Patched to v1.158.0](0126-victoriametrics-1-158-0/) | Upgrade | mobile | Complete |
+| CHG-0125 | 2026-12-20 | [OpenBao Patched to 2.7.4](0125-openbao-2-7-4/) | Upgrade | mobile | Complete |
+| CHG-0124 | 2026-12-18 | [The Core Router Prefers the GPS Time Server](0124-router-prefers-gps-time-server/) | Configuration | mobile | Planned |
+| CHG-0123 | 2026-12-15 | [The Core Router as the Site's Time Source](0123-ntp-from-core-router/) | Configuration | mobile | Complete |
 | CHG-0122 | 2026-12-13 | [Core Router Moved to the VNOPN F12](0122-core-router-f12/) | Deployment · Migration | mobile | Planned |
 | CHG-0121 | 2026-12-12 | [Gateway Ping and Controller Network Cleanup](0121-gateway-ping-and-controller-cleanup/) | Configuration | mobile | Complete |
 | CHG-0120 | 2026-12-12 | [Core Router Updated to OPNsense 26.7.11](0120-core-router-26-7-11/) | Upgrade | mobile | Complete |

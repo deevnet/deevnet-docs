@@ -6,7 +6,7 @@ weight: 7
 # SSH Host Keys
 
 **Every substrate host's SSH host keys are recorded in git, and the builders trust that record.**
-The record is `ssh/mobile/known_hosts` in `ansible-inventory-deevnet`. It lists each host by
+The record is `ssh/mobile/known_hosts` in `ansible-inventory-deevnet.mobile`. It lists each host by
 inventory name, FQDN and the address Ansible uses. The `ssh_known_hosts` role in `deevnet.builder`
 installs it on both builders as `/etc/ssh/ssh_known_hosts`. Every SSH client there reads that file
 beside the user's own `known_hosts`. So a repaved builder knows every host without learning a key
@@ -15,7 +15,7 @@ again, and so do the operator's scripts that reach a host by name, such as `make
 
 | | |
 |---|---|
-| The record | `ansible-inventory-deevnet/ssh/mobile/known_hosts` (`site_ssh_known_hosts_file`) |
+| The record | `ansible-inventory-deevnet.mobile/ssh/mobile/known_hosts` (`site_ssh_known_hosts_file`) |
 | Installed on | `builder`: `dv00bld001p01`, `dv02bld001v01` |
 | Installed by | `deevnet.builder` `site.yml`, tag `host_keys`; on its own, `make host-keys-install` |
 | Updated by | `make host-keys LIMIT=<host>` in `deevnet.builder`, then a pull request in the inventory |

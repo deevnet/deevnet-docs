@@ -39,7 +39,7 @@ self-service: a change starts at the factory and arrives as a new image or a con
 - A broker, a device registry or a Deevnet API at home: a Pi is its devices' broker and registry
 - A VPN between the sites, with home hosting it and the mobile site's router as a client. If one is
   built, revisit how router backups are kept first. Each router's `config.xml` is backed up
-  vault-encrypted into the public inventory
+  vault-encrypted into its site's inventory, and the mobile site's is public
   ([Rebuild the Core Router](/docs/runbook/substrate/recovery/rebuild-core-router/)), which is
   acceptable today because nothing in it works from outside the network. VPN keys would. The
   options then: a separate vault password for router backups, a private repository for them, or
@@ -55,8 +55,8 @@ self-service: a change starts at the factory and arrives as a new image or a con
 
 ## Network ⏳
 
-- ⏳ **Home inventory.** Hosts, VLANs and firewall policy, in the home inventory beside the mobile
-  site's. {{< added "2026-10-25" >}}
+- ⏳ **Home inventory.** Hosts, VLANs and firewall policy, in the home site's own inventory
+  repository, `ansible-inventory-deevnet.home` (private). {{< added "2026-10-25" >}}
 - ⏳ **DNS and DHCP on the core router**, OPNsense with Unbound, as on the mobile site. {{< added "2026-10-25" >}}
 - ⏳ **DNS for hosted Pis.** Each Pi's site-less names (`<service>.<tenant>.deevnet.net`) and the
   site names it carries, from the home inventory ([ADR-0040](/docs/architecture/decisions/naming-and-dns/0040-tenant-names-without-a-site/)). {{< added "2026-10-25" >}}
@@ -65,3 +65,8 @@ self-service: a change starts at the factory and arrives as a new image or a con
 
 - ⏳ **Kea for DHCP**, for the API support found wanting on the mobile site. {{< added "2026-10-25" >}}
 - ⏳ **A hypervisor at home**, when a tenant needs workloads there. {{< added "2026-10-25" >}}
+
+  The hardware is the mobile site's older pair, `dv02hyp001p01` and `dv02hyp002p02`, once their
+  guests have moved off them ([Hypervisor Storage](/docs/roadmap/infrastructure/substrate/hypervisor-storage/plan/)):
+  their 2 TB data disks suit the home site's media. Each is rebuilt to the
+  [storage standard](/docs/standards/hypervisor-storage/) as a `dv01` host, on a new 1 TB NVMe OS disk.

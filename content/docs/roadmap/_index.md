@@ -12,8 +12,8 @@ Roadmaps are **informational**, not binding contracts.
 
 **It is in six areas.** Infrastructure Automation is the tooling: the substrate's, and what the
 site offers tenants. Site Work is operational work on a site: upgrades, hardware, building one.
-EdS, MaBell and PiPDP11 are the tenants that live in Deevnet for good. Stratum 1 NTP is a project
-for fun, part of no site for good. Each has documentation of its
+EdS, MaBell and PiPDP11 are the tenants that live in Deevnet for good. The NTP Appliance is the
+home site's own GPS time source, a small project of its own. Each has documentation of its
 own, and is tracked here because Deevnet builds, certifies and maintains it. Routine operations,
 such as applying a patch, are not roadmap items. Every waypoint reached, with its date, is listed
 in [Roadmap Progress](/docs/roadmap/progress/). What the work is for, and how far each aim has come,

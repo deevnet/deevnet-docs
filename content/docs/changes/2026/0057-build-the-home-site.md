@@ -14,7 +14,7 @@ weight: -57
 | **Window** | Unscheduled. After [CHG-0054](/docs/changes/2026/0054-site-less-tenant-names/) and [CHG-0056](/docs/changes/2026/0056-kit-deevnet-or-own-pki/). One ceremony at the factory; the rest on a visit, from the Builder |
 | **Site** | home |
 | **Systems** | The home site's core router (OPNsense, Unbound), switch and access point; one tenant's Deevnet Pi; the Builder `dv00bld001p01`; the offline ceremony machine |
-| **Automation** | `ansible-inventory-deevnet` `home/`; `deevnet.net` and `deevnet.builder` (`substrate_cert`); `deevnet.mgmt` `scripts/pki/` |
+| **Automation** | `ansible-inventory-deevnet.home`; `deevnet.net` and `deevnet.builder` (`substrate_cert`); `deevnet.mgmt` `scripts/pki/` |
 | **Risk** | Medium. Most likely to go wrong: the home network is the household's, and a misapplied firewall or DHCP change takes it down. Each step is applied and checked on its own, with the router's configuration exported first |
 | **Related changes** | [CHG-0033](/docs/changes/2026/0033-deevnet-pki/) (the mobile site's PKI, the pattern here), [CHG-0007](/docs/changes/2026/0007-core-router-zone-policy/) (the mobile site's zone policy) |
 | **Related incidents** | None |
@@ -35,7 +35,8 @@ registry ([ADR-0039](/docs/architecture/decisions/substrate/0039-factory-tenant-
 
 - A Home Site CA, signed by the root, held offline; a Home Substrate CA, its key in home's vault,
   signed by the Home Site CA.
-- The home inventory declares its hosts, VLANs, firewall policy and Wi-Fi, beside the mobile site's.
+- The home inventory declares its hosts, VLANs, firewall policy and Wi-Fi, in the home site's own
+  repository, `ansible-inventory-deevnet.home` (private).
 - The core router runs DNS (Unbound) and DHCP for `home.deevnet.net`, from the inventory, with a
   certificate from the Home Substrate CA.
 - No site broker at home: a hosted Pi is its devices' broker, at `mqtt.<tenant>.deevnet.net` (ADR-0040 §5).
@@ -53,7 +54,7 @@ registry ([ADR-0039](/docs/architecture/decisions/substrate/0039-factory-tenant-
 | Risk | Where | Guard |
 |---|---|---|
 | The household loses its network | home | Each step applied and checked alone; the router's configuration exported first; a change window agreed |
-| The wrong inventory applied | the Builder | Every play run with `-i home/` named explicitly and `--limit` |
+| The wrong inventory applied | the Builder | Every play run with `-i ../ansible-inventory-deevnet.home/home` named explicitly and `--limit` |
 | A home key written only to a local file | control node | The lock-in rule: vault, encrypt, commit, push before the next step |
 
 ## Prerequisites

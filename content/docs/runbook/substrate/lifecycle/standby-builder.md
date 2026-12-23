@@ -5,6 +5,14 @@ weight: 4
 
 # The Standby Builder
 
+**The standby builder is inactive since 2026-12-22.** It was taken out of
+[CHG-0128](/docs/changes/2026/0128-management-guests-to-hyp003/), which moved the service VMs to
+`dv02hyp003p01`, and is in the inventory's `inactive` group only, so no play builds, patches, shuts
+down or discovers it. A change of its own rebuilds it on `dv02hyp003p01`
+([Hypervisor Storage plan](/docs/roadmap/infrastructure/substrate/hypervisor-storage/plan/)). Until
+then the Builder is changed without a standby, and is not repaved. The rest of this page is how it
+works when active.
+
 The standby builder, `dv02bld001v01`, is a second builder kept running beside the Builder,
 `dv00bld001p01`. **It exists for two jobs the Builder cannot do for itself:** it repaves the Builder,
 and it takes a risky change first, so the site's builders change one at a time. It is a VM on the

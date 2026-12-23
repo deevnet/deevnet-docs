@@ -5,7 +5,7 @@ weight: 7
 
 # Troubleshooting
 
-Set `R=/srv/dvnt/ansible-inventory-deevnet/pki/deevnet-root-ca.pem` first.
+Set `R=/srv/dvnt/ansible-inventory-deevnet.mobile/pki/deevnet-root-ca.pem` first.
 
 ## Check the certificate is the site's and chains to the root
 
