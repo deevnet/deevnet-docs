@@ -366,6 +366,12 @@ Grouped by topic, newest first within each. Numbers are assigned in the order re
 
 ### [Substrate](substrate/)
 
+- [ADR-0060: Work Sessions Opened From Slack](/docs/architecture/decisions/substrate/0060-work-sessions-opened-from-slack/) —
+  *Proposed (2026-12-23).* A session broker on the build server holds the vault password, a copy of
+  unseal share 2 and an SSH key of its own, sealed to its TPM, and releases them only on an
+  authenticator code, for a work session that closes itself after four hours. Claude asks for a
+  session but never handles the secrets; Claude's settings and the approval gate, not the operating
+  system, keep it from them. Tenant maintenance stays at the terminal. Amends ADR-0042 §1 and §5.
 - [ADR-0059: The NTP Appliance Reports on Itself](/docs/architecture/decisions/substrate/0059-ntp-appliance-reports-on-itself/) —
   *Accepted (2026-12-18).* The GPS time server keeps 30 days of its own history in SQLite and serves a
   read-only HTTPS console and `/api/v1` on the LAN, from one Go program that can read chrony and gpsd
