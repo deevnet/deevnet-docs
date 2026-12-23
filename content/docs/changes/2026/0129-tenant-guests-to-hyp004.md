@@ -54,7 +54,7 @@ does not rebuild a VM that is missing.
 |---|---|---|
 | `cdeever` | `backend`, `oracle`, `postgres` | Nothing: removed before the move (owner, 2026-12-22) |
 | `mabell` | None | `make reconcile` |
-| `tdemo` | `backend` | Its repository (`deevnet-tenant-tdemo`) |
+| `tdemo` | `backend` | Nothing: removed before the move, and admitted again from scratch with the reworked tenant scripts (owner, 2026-12-23) |
 | `eds` | `services` | Its repository (`cdeever/eds`, `main`), `make deploy`, and its data copied from the old VM |
 
 **Copies go small and slow.** `eds`' data is about 6 MB and goes through the Builder. Its
@@ -65,9 +65,9 @@ core router.
 ## Goal
 
 - `qm list` on `dv02hyp002p02` shows nothing but the tenant template; `dv02hyp004p01` runs
-  `tdemo-backend` and `eds-services`, their disks on `local-lvm`, and a `fedora-tenant-*` template.
+  `eds-services`, its disk on `local-lvm`, and a `fedora-tenant-*` template.
 - `tenant_hypervisors` is `dv02hyp004p01`, and the API's `/readyz` is ready.
-- `cdeever` is gone: no registry row, zone, DNS, state, secrets or buckets.
+- `cdeever` and `tdemo` are gone: no registry row, zone, DNS, state, secrets or buckets.
 - Every remaining tenant's zone is on `dv02hyp004p01`, and `make reconcile NAME=--all` reports no
   repair on a second run.
 - A workload reaches the internet through the exit node, and resolves its tenant's names.
@@ -77,7 +77,7 @@ core router.
 ## Scope
 
 **In scope:** preparing `dv02hyp004p01` (port, bridge, access, the API's token, template, fabric);
-removing `cdeever`; the cutover; rebuilding `tdemo`'s and `eds`' workloads; the stale Grafana
+removing `cdeever` and `tdemo`; the cutover; rebuilding `eds`' workload; the stale Grafana
 entries in `eds`' state since CHG-0128.
 
 **Out of scope:** retiring `dv02hyp002p02` from this site (a later change, with its fabric
@@ -100,11 +100,10 @@ which still names `dv02hyp001p01`.
 - [ ] The inventory decrypted (`make unvault`), collections built
 - [x] Merged: inventory #207 (tenant hypervisor by group; `dv02hyp004p01` port, bridge, access), image factory #65 (tenant slot), tenant fabric #20 (`fabric/mobile-dv02hyp004p01`).
   All three merged 2026-12-22.
-- [ ] The cutover inventory PR open and reviewed, not merged: `tenant_hypervisors` to `dv02hyp004p01`; transit, underlay, fabric identity, management routing and egress moved from `dv02hyp002p02`'s host_vars to `dv02hyp004p01`'s; gi1/0/13 to `[99]`
+- [x] The cutover inventory PR open and reviewed, not merged (inventory #209, draft): `tenant_hypervisors` to `dv02hyp004p01`; transit, underlay, fabric identity, management routing and egress moved from `dv02hyp002p02`'s host_vars to `dv02hyp004p01`'s; gi1/0/13 to `[99]`
 - [ ] `eds`' Terraform from `main` (`cdeever/eds`), its `.backend.env` from the owner, `terraform plan` showing no workload change
-- [ ] `tdemo`'s `.backend.env`
 - [ ] The health watcher all well, `make discover` no drift, a fresh `make backup-now`
-- [ ] Baseline: `GET /v1/tenants` (operator), each tenant's zone and records, a workload's egress (`curl -sI https://fedoraproject.org` from `tdemo-backend`)
+- [ ] Baseline: `GET /v1/tenants` (operator), each tenant's zone and records, a workload's egress (`curl -sI https://fedoraproject.org` from `eds-services`)
 
 ## Procedure
 
@@ -135,17 +134,18 @@ make proxmox-fedora-tenant
 
 **Undo:** [Undo Step 1](#undo-step-1)
 
-### Step 2: Remove cdeever
+### Step 2: Remove cdeever and tdemo
 
-Disruptive for `cdeever` only, which the owner has given up. Runs while the API still points at
-`dv02hyp002p02`, so its workloads are destroyed there.
+Disruptive for `cdeever` and `tdemo` only: the owner has given up `cdeever`, and `tdemo` starts
+again from scratch with the reworked tenant scripts. Runs while the API still points at
+`dv02hyp002p02`, so their workloads are destroyed there.
 
-**Run:** `make remove-tenant NAME=cdeever` in `deevnet.mgmt`.
+**Run:** `make remove-tenant NAME=cdeever`, then `make remove-tenant NAME=tdemo`, in `deevnet.mgmt`.
 
-**Verify:** `GET /v1/tenants` has no `cdeever`; VMs 2160–2162 are gone from `dv02hyp002p02`; its
-zone is gone from SDN and PowerDNS; the script's state check passes.
+**Verify:** `GET /v1/tenants` has neither; VMs 2040 and 2160–2162 are gone from `dv02hyp002p02`;
+their zones are gone from SDN and PowerDNS; the script's state check passes for each.
 
-**Undo:** none. A tenant of that name can be admitted again, empty.
+**Undo:** none. A tenant of either name can be admitted again, empty.
 
 ### Step 3: eds' data and images
 
@@ -171,7 +171,6 @@ Disruptive for every tenant: no tenant network or workload until each is back.
 
 ```bash
 # dv02hyp002p02: workloads down and not to start at boot
-qm set 2040 --onboot 0 && qm shutdown 2040
 qm set 2080 --onboot 0 && qm shutdown 2080
 systemctl disable --now deevnet-tenant-egress-agent.timer   # on dv02hyp002p02
 # Merge the cutover inventory PR, then:
@@ -188,22 +187,13 @@ ansible-playbook playbooks/tenant-egress-agent.yml          # deevnet.net
 
 1. `dv02hyp004p01` holds `10.20.50.22` and `10.20.51.22`; the core router reaches `10.20.50.22`, and `dv02hyp002p02` no longer answers there.
 2. The API's `/readyz` is ready.
-3. `tdemo`, `eds` and `mabell` have their zone, VNet and VRF on `dv02hyp004p01`; a second `make reconcile NAME=--all` repairs nothing.
+3. `eds` and `mabell` have their zone, VNet and VRF on `dv02hyp004p01`; a second `make reconcile NAME=--all` repairs nothing.
 4. The egress agent has written each tenant's VRF route.
 5. `segment-check.sh` passes.
 
 **Undo:** [Undo the cutover](#undo-the-cutover)
 
-### Step 5: tdemo
-
-**Run:** in `deevnet-tenant-tdemo`, `terraform apply -replace=deevnet_workload.backend`.
-
-**Verify:** `tdemo-backend` runs on `dv02hyp004p01` as VMID 2040 with its old MAC and address;
-from it, `tdemo`'s names resolve and `curl -sI https://fedoraproject.org` answers.
-
-**Undo:** [Undo a workload](#undo-a-workload)
-
-### Step 6: eds
+### Step 5: eds
 
 **Run:**
 
@@ -220,16 +210,16 @@ at its name; the devices reconnect to the broker; the dashboards show in Grafana
 
 **Undo:** [Undo a workload](#undo-a-workload)
 
-### Step 7: Clear dv02hyp002p02
+### Step 6: Clear dv02hyp002p02
 
-**Run:** `qm destroy` 2040 and 2080 on `dv02hyp002p02`. The tenant template and the node's own
+**Run:** `qm destroy` 2080 on `dv02hyp002p02`. The tenant template and the node's own
 SDN objects leave with the node, in its retirement.
 
 **Verify:** `qm list` on `dv02hyp002p02` shows only the tenant template.
 
 ## Verification
 
-Every point under [Goal](#goal), checked after step 7.
+Every point under [Goal](#goal), checked after step 6.
 
 ## Undo
 
@@ -240,27 +230,26 @@ template and the API's token from `dv02hyp004p01`.
 
 ### Undo the cutover
 
-Until step 7: stop the egress agent on `dv02hyp004p01`; revert the cutover PR; run `make switch`,
+Until step 6: stop the egress agent on `dv02hyp004p01`; revert the cutover PR; run `make switch`,
 `site.yml --limit dv02prv001v01` and `make opnsense`; enable the egress agent on `dv02hyp002p02`
-and start VMs 2040 and 2080 there, with `onboot` back to 1. The tenant networks are still on
+and start VM 2080 there, with `onboot` back to 1. The tenant networks are still on
 `dv02hyp002p02`, untouched.
 
 ### Undo a workload
 
-Until step 7: destroy the new VM, and the old one is the undo, with the whole cutover undone.
-After step 7: rebuild it again by replace; `eds`' data is copied from the Builder.
+Until step 6: destroy the new VM, and the old one is the undo, with the whole cutover undone.
+After step 6: rebuild it again by replace; `eds`' data is copied from the Builder.
 
 ## To close
 
 **This change closes when every item below is done.**
 
 - [ ] Step 1: dv02hyp004p01 prepared (port, bridge, access, API token, template)
-- [ ] Step 2: cdeever removed
+- [ ] Step 2: cdeever and tdemo removed
 - [ ] Step 3: eds' data and images ready
 - [ ] Step 4: cutover; the API, fabric and egress on dv02hyp004p01
-- [ ] Step 5: tdemo-backend on dv02hyp004p01
-- [ ] Step 6: eds-services on dv02hyp004p01, data and dashboards back
-- [ ] Step 7: the old workloads destroyed
+- [ ] Step 5: eds-services on dv02hyp004p01, data and dashboards back
+- [ ] Step 6: the old workload destroyed
 - [ ] Verification: health watcher all well, `make discover` no drift, `segment-check.sh` passes
 - [ ] Hypervisor Storage plan: the tenant move and tenant placement marked done
 
