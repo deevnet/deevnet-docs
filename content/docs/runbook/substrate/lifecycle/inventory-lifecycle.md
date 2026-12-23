@@ -71,7 +71,7 @@ reservation is there before it first boots. Then build it as it was built: a tem
 
 ## Inventory Sources of Truth
 
-- **ansible-inventory-deevnet** - Canonical host identity
+- **ansible-inventory-deevnet.mobile** - Canonical host identity
 - **OPNsense** - Authoritative DNS/DHCP (production)
 - **Builder** - Authoritative DNS/DHCP (during provisioning)
 

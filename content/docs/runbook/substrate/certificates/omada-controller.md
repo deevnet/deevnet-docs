@@ -37,7 +37,7 @@ meanwhile.
 ```bash
 for p in 8043 8843; do
   openssl s_client -connect omada.mobile.deevnet.net:$p -showcerts -verify_return_error \
-    -CAfile /srv/dvnt/ansible-inventory-deevnet/pki/deevnet-root-ca.pem -no-CApath -no-CAstore </dev/null | grep 'Verify return'
+    -CAfile /srv/dvnt/ansible-inventory-deevnet.mobile/pki/deevnet-root-ca.pem -no-CApath -no-CAstore </dev/null | grep 'Verify return'
 done
 ```
 

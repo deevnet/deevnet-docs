@@ -53,7 +53,7 @@ This is **not** an urgent security posture item. mobile is a lab on hardware tha
 **The credentials, ordered by what losing control of each would reach.** None has a defined
 lifetime. **Used by** names what reads each one, by repository and role (collections are
 `deevnet.mgmt`, `deevnet.net` and `deevnet.builder`; every vault variable is mapped in
-`ansible-inventory-deevnet`). **Reissue** says whether it can be replaced **alone**, with every
+`ansible-inventory-deevnet.mobile`). **Reissue** says whether it can be replaced **alone**, with every
 consumer deployed from the inventory in one change, or needs **both sides**, because a consumer
 outside the substrate's automation must change at the same time. The last column says whether
 replacing it is written down today. Read from the inventory and the collections on 2026-11-03.

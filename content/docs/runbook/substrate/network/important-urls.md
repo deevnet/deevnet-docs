@@ -90,7 +90,7 @@ Every repository is checked out side by side under `/srv/dvnt/` on `dv00bld001p0
 ├── ansible-collection-deevnet.builder/   # Builder, PXE and artifact roles
 ├── ansible-collection-deevnet.mgmt/      # Management-plane and control-plane services
 ├── ansible-collection-deevnet.net/       # Network device configuration
-├── ansible-inventory-deevnet/            # Host inventory (mobile)
+├── ansible-inventory-deevnet.mobile/     # Host inventory (mobile)
 ├── deevnet-container-image-factory/      # Source-built service images
 ├── deevnet-image-factory/                # Packer OS image builds
 ├── deevnet-log-bridge/                   # MQTT-to-log-store bridge

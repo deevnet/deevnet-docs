@@ -155,7 +155,7 @@ another host's `mgmt_vm` block.
 
 | Repo | What |
 |------|------|
-| `ansible-inventory-deevnet` | `proxmox_node` on the hypervisor; `mgmt_vm.node` on every guest it hosts |
+| `ansible-inventory-deevnet.mobile` | `proxmox_node` on the hypervisor; `mgmt_vm.node` on every guest it hosts |
 | `deevnet-image-factory` | `PVE1_NODE` / `PVE2_NODE` in the `Makefile` |
 | `deevnet-tenant-fabric` | the fabric's `proxmox_node` default in `variables.tf` |
 

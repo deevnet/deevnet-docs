@@ -55,7 +55,7 @@ cd ansible-collection-deevnet.net
 ansible-playbook playbooks/opnsense-cert.yml     # now ends: "The web GUI serves the site certificate."
 for ip in 10.20.99.1 10.20.25.1; do
   openssl s_client -connect $ip:443 -verify_ip $ip -verify_return_error \
-    -CAfile /srv/dvnt/ansible-inventory-deevnet/pki/deevnet-root-ca.pem -no-CApath -no-CAstore </dev/null | grep 'Verify return'
+    -CAfile /srv/dvnt/ansible-inventory-deevnet.mobile/pki/deevnet-root-ca.pem -no-CApath -no-CAstore </dev/null | grep 'Verify return'
 done
 ```
 

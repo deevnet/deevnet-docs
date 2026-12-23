@@ -52,7 +52,7 @@ same version or newer that has never been configured.
    tenants' Wi-Fi keys: delete it once the controller has taken it.
 
    ```bash
-   cd ansible-inventory-deevnet
+   cd ansible-inventory-deevnet.mobile
    ansible-vault decrypt --output ~/omada-backup.cfg backups/mobile/dv02nms001v01/omada-backup.cfg.vault
    ```
 
