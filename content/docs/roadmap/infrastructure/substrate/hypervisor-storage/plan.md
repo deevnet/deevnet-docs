@@ -5,9 +5,9 @@ aliases:
   - /docs/projects/hypervisor-storage/
   - /projects/hypervisor-storage/
 weight: 5
-tasks_completed: 7
-tasks_in_progress: 1
-tasks_planned: 6
+tasks_completed: 10
+tasks_in_progress: 0
+tasks_planned: 4
 ---
 
 # Hypervisor Storage: Project Plan
