@@ -113,6 +113,13 @@ operator. The broker serves the vault password only to a caller that is an Ansib
 this stops a determined process running as the operator. That is written here so the cost is
 plain.
 
+**A Slack thread the operator puts in auto mode has a classifier in place of most approvals.** The
+operator can approve a step and switch the rest of its thread to Claude Code's auto mode (decided
+2026-12-23), also while a work session is open. The deny rules above are at user scope, so they hold
+in auto mode; the Slack Agent's refusals run as a hook before every tool call, in every mode; and
+the classifier decides which other steps are put to the operator. Posting `manual` in the thread
+brings every step back to the operator.
+
 ### 4. The terminal works as it does today
 
 **At the terminal the operator still types the vault password and a share, and uses the laptop's

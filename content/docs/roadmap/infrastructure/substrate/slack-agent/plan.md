@@ -2,9 +2,9 @@
 title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 6
-tasks_in_progress: 1
-tasks_planned: 19
+tasks_completed: 8
+tasks_in_progress: 4
+tasks_planned: 15
 ---
 
 # Slack Agent: Project Plan
@@ -57,7 +57,7 @@ away from the terminal.
 
 - [ ] An ADR is accepted that lets the Builder hold the vault password and one OpenBao share, sealed to its TPM and released only on an authenticator code, amending ADR-0042 §1 and its failure table. {{< added "2026-12-23" >}}
 - [ ] From the phone, a question in the agent's channel gets a Claude Code answer in its thread, using the `deevnet-patch` tools; a reply in the thread carries the same session on; a message from any other Slack user is ignored. {{< added "2026-12-23" >}}
-- [ ] A step the permission settings do not allow is put to the operator with Approve and Deny; Deny, with or without a reason, stops Claude, which says where it got to and ends its turn; a prompt left unanswered for over half an hour can still be answered; a merge, and Claude reading a vault or shares file, are refused even after Approve. Each case is tested. {{< added "2026-12-23" >}}
+- [ ] A step the permission settings do not allow is put to the operator with Approve, Approve then auto, and Deny; Deny, with or without a reason, stops Claude, which says where it got to and ends its turn; Approve then auto runs the rest of the thread in Claude Code's auto mode until the operator posts `manual`; a prompt left unanswered for over half an hour can still be answered; a merge, and Claude reading a vault or shares file, are refused even after Approve and in auto mode. Each case is tested. {{< added "2026-12-23" >}}
 - [ ] A work session opened from Slack with an authenticator code opens OpenBao, and a playbook that needs the vault runs in it; the session's transcript holds no secret, checked by the service without printing one; the session closes itself when its time runs out, tested with a short limit. {{< added "2026-12-23" >}}
 - [ ] A role in `ansible-collection-deevnet.builder` installs it from a tagged `deevnet-slack-agent` release, with its Slack tokens from the inventory vault, under a change record; a runbook page says how to use it. {{< added "2026-12-23" >}}
 
@@ -69,6 +69,13 @@ said Deny and an unanswered prompt both stop a step. The owner chose that an app
 is answered, since the CLI allows an MCP call about 28 hours and nothing is held open meanwhile (a
 work session still closes at its time limit), and that a deny stops Claude rather than only the one
 step. The point now tests both.
+
+**Changed 2026-12-23 (owner): Approve then auto.** Approving every small step from a phone is too
+much. A third choice approves the step and runs the rest of the thread in Claude Code's auto mode,
+where its classifier lets routine steps run and asks about the rest; posting `manual` takes the
+thread back, and a new thread starts in manual. It is allowed while a work session is open. The
+refusals stay in force in auto mode, as a hook that runs before every tool call in every mode. The
+third point now includes it.
 
 **Not in v1:** alerts posted to Slack and long tasks that report back (v2); scheduled runs, more
 than one session at a time, files sent into a session, and handing a session between Slack and the
@@ -163,10 +170,11 @@ branding rules for agents built on Claude do not allow.
 ## v1: Agent Service ⏳
 
 - ✅ Create the `deevnet-slack-agent` repository, with CI that tests it and publishes tagged releases {{< added "2026-12-23" >}} Created 2026-12-23: [deevnet-slack-agent](https://github.com/deevnet/deevnet-slack-agent), Go, public, Apache-2.0; scaffold merged (#1), CI green.
-- ⏳ Socket Mode connection, one channel, only the operator's Slack user answered {{< added "2026-12-23" >}}
-- ⏳ A thread is a session: started by a message with `claude -p`, carried on with `--resume <session-id>`, the stream-json output posted to the thread as it arrives {{< added "2026-12-23" >}}
-- ⏳ Approve and Deny buttons from a permission-prompt MCP tool (`--permission-prompt-tool`) served by the service: it waits until answered, sending MCP progress so the call is not cut off as idle; Deny opens a form with an optional reason; the deny message tells Claude to stop, post where it got to and end its turn {{< added "2026-12-23" >}}
-- ⏳ The refusals in code, before any prompt is posted: `gh pr merge` and merges through the API; any read of a vault or shares file {{< added "2026-12-23" >}}
+- ✅ Socket Mode connection, one channel, only the operator's Slack user answered {{< added "2026-12-23" >}} Merged 2026-12-23 (deevnet-slack-agent #2); smoke-tested from the phone.
+- ✅ A thread is a session: started by a message with `claude -p`, carried on with `--resume <session-id>`, the stream-json output posted to the thread as it arrives {{< added "2026-12-23" >}} Merged 2026-12-23 (#3). Every turn gives `--permission-mode` explicitly, so it never inherits one from the settings.
+- 🔄 Approve and Deny buttons from a permission-prompt MCP tool (`--permission-prompt-tool`) served by the service: it waits until answered, sending MCP progress so the call is not cut off as idle; Deny opens a form with an optional reason; the deny message tells Claude to stop, post where it got to and end its turn {{< added "2026-12-23" >}} Built 2026-12-23 (#4, onto `main` by #5). Tested against the CLI: an answer after 70 seconds goes through, and Claude sees the deny reason. A deny does not end the CLI's turn by itself, so every later request in the turn is denied without asking.
+- 🔄 Approve then auto: a third button that approves the step and switches the turn to auto mode (`setMode` in the prompt tool's answer); the thread's later turns start in auto mode, marked 🤖, until the operator posts `manual` {{< added "2026-12-23" >}} Built 2026-12-23 (#6). Tested against the CLI: after the switch, later steps in the turn were not asked.
+- 🔄 The refusals in code, before any prompt is posted: `gh pr merge` and merges through the API; any read of a vault or shares file {{< added "2026-12-23" >}} Built 2026-12-23, in the prompt tool (#4) and as a `PreToolUse` hook run on every turn in every mode (#6). Tested against the CLI: the hook blocked a command naming a vault file in auto mode.
 - ⏳ The session broker (ADR-0060 §1–§2): a system service holding the kit sealed with systemd-creds; it checks the code (each once, five wrong lock it), unseals OpenBao, serves the vault password to Ansible over a socket, loads the session key into its own SSH agent, and closes the session {{< added "2026-12-23" >}}
 - ⏳ `open_work_session` and `close_work_session` tools that ask the broker, Claude told only "open" or "sealed" {{< added "2026-12-23" >}}
 - ⏳ Claude Code's deny rules at user scope (ADR-0060 §3): the broker's files, `systemd-creds`, and the vault-password script outside Ansible; `sudo` always put to the operator in a Slack session {{< added "2026-12-23" >}}
