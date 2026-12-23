@@ -2,9 +2,9 @@
 title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 5
+tasks_completed: 6
 tasks_in_progress: 1
-tasks_planned: 20
+tasks_planned: 19
 ---
 
 # Slack Agent: Project Plan
@@ -162,7 +162,7 @@ branding rules for agents built on Claude do not allow.
 
 ## v1: Agent Service ⏳
 
-- ⏳ Create the `deevnet-slack-agent` repository, with CI that tests it and publishes tagged releases {{< added "2026-12-23" >}}
+- ✅ Create the `deevnet-slack-agent` repository, with CI that tests it and publishes tagged releases {{< added "2026-12-23" >}} Created 2026-12-23: [deevnet-slack-agent](https://github.com/deevnet/deevnet-slack-agent), Go, public, Apache-2.0; scaffold merged (#1), CI green.
 - ⏳ Socket Mode connection, one channel, only the operator's Slack user answered {{< added "2026-12-23" >}}
 - ⏳ A thread is a session: started by a message with `claude -p`, carried on with `--resume <session-id>`, the stream-json output posted to the thread as it arrives {{< added "2026-12-23" >}}
 - ⏳ Approve and Deny buttons from a permission-prompt MCP tool (`--permission-prompt-tool`) served by the service: it waits until answered, sending MCP progress so the call is not cut off as idle; Deny opens a form with an optional reason; the deny message tells Claude to stop, post where it got to and end its turn {{< added "2026-12-23" >}}
