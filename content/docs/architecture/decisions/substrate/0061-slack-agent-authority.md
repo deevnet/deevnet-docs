@@ -146,7 +146,7 @@ rotated.
 
 **This record is accepted when every item below is done.**
 
-- [ ] The Slack Agent installed on the Builder by `ansible-collection-deevnet.builder`, with the hooks and deny rules at user scope, under a change record
+- [x] The Slack Agent installed on the Builder by `ansible-collection-deevnet.builder`, with the hooks and deny rules at user scope, under a change record
 - [ ] From the phone: a question answered in its thread; a message from another Slack user ignored
 - [ ] Approve, Approve then auto, `manual`, and Deny with and without a reason, each tested from the phone; a prompt answered after more than 30 minutes
 - [ ] A merge, a vault read and a kit read refused after Approve and in auto mode; `sudo` put to the operator in auto mode

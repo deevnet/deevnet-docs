@@ -94,10 +94,11 @@ lock the broker until it is reset at the terminal.
 - it loads the host key into an SSH agent of its own, with a lifetime no longer than the session,
   whose socket only the operator's user can open.
 
-**The session closes after four hours, when the operator presses End, or when its Slack thread
-ends.** The broker then restarts OpenBao so that it comes back sealed, removes the key from its
-agent, and forgets the vault password. A fresh code extends a session. The broker closes only a
-session it opened.
+**The session closes after four hours, or when the operator presses End.** A Slack thread has no
+end of its own, so End is how a thread closes its session, and one left open closes at its limit.
+The broker then restarts OpenBao so that it comes back sealed, removes the key from its agent, and
+forgets the vault password. A fresh code extends a session. The broker closes only a session it
+opened.
 
 ### 3. Claude never handles the kit, and the gate is the boundary
 
@@ -174,9 +175,9 @@ and the broker is the one path by which they reach a tool.
 
 **This record is accepted when every item below is done.**
 
-- [ ] The broker built and installed by `ansible-collection-deevnet.builder`, its kit sealed to the TPM and enrolled at the terminal, under a change record
+- [x] The broker built and installed by `ansible-collection-deevnet.builder`, its kit sealed to the TPM and enrolled at the terminal, under a change record
 - [ ] Claude Code's deny rules in place at user scope, tested in a terminal session in auto mode and in a Slack session
 - [ ] A work session opened from Slack with a code: OpenBao opens, a playbook that needs the vault and SSH runs, and when the session closes OpenBao is sealed and the key is gone from the agent
 - [ ] Five wrong codes lock the broker; a used code is refused
 - [ ] The sealed kit copied to another machine opens nothing
-- [ ] The OpenBao keys runbook amended, including the rotations, and ADR-0042 linked to this record
+- [x] The OpenBao keys runbook amended, including the rotations, and ADR-0042 linked to this record
