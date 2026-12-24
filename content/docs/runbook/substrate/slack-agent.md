@@ -104,6 +104,7 @@ in the shell's history.
 
 ```bash
 C=/etc/credstore.encrypted     # root-only; sudo writes into it
+umask 077                      # each part of the kit comes out 0600, as the role keeps it
 sudo -v                       # so sudo does not prompt in the middle of a pipe
 # The authenticator secret: scan the QR code it draws.
 deevnet-session-broker totp-new 2> >(tail -n1 | qrencode -t ansiutf8 > /dev/tty) | sudo systemd-creds encrypt --with-key=tpm2 --name=totp-secret - $C/totp-secret
