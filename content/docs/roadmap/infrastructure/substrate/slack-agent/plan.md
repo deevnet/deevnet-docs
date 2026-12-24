@@ -2,9 +2,9 @@
 title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 8
-tasks_in_progress: 4
-tasks_planned: 15
+tasks_completed: 18
+tasks_in_progress: 3
+tasks_planned: 6
 ---
 
 # Slack Agent: Project Plan
@@ -159,29 +159,29 @@ branding rules for agents built on Claude do not allow.
 
 ---
 
-## v1: Decisions ⏳
+## v1: Decisions 🔄
 
 - 🔄 ADR: the Builder holds the vault password and one share, sealed to its TPM, released only on an authenticator code, amending ADR-0042 §1 and its failure table; where the authenticator secret is held and what a lost phone takes {{< added "2026-12-23" >}} Written as [ADR-0060](/docs/architecture/decisions/substrate/0060-work-sessions-opened-from-slack/), Proposed 2026-12-23. In writing it the owner chose (2026-12-23): Claude's settings and the approval gate are the boundary, since the operator account can become root; a work session also releases an SSH key of its own for `a_autoprov`, because the operator's host keys are forwarded from the laptop and none is on the Builder; the factory maintenance key stays at the terminal.
-- ⏳ ADR: the agent's authority: it runs as the operator, the approval gate, the refusals, and what may be posted to Slack, which keeps its history on its own servers {{< added "2026-12-23" >}}
-- ⏳ Amend the [OpenBao keys runbook](/docs/runbook/substrate/building-recovery/openbao-keys/)'s rule on agent sessions to name the service as the one path a secret takes to a tool {{< added "2026-12-23" >}}
+- 🔄 ADR: the agent's authority: it runs as the operator, the approval gate, the refusals, and what may be posted to Slack, which keeps its history on its own servers {{< added "2026-12-23" >}} Written as [ADR-0061](/docs/architecture/decisions/substrate/0061-slack-agent-authority/), Proposed 2026-12-23, from what was built: approving a step is not approving a change, and a secret that reaches a thread is treated as exposed.
+- ✅ Amend the [OpenBao keys runbook](/docs/runbook/substrate/building-recovery/openbao-keys/)'s rule on agent sessions to name the service as the one path a secret takes to a tool {{< added "2026-12-23" >}} Amended 2026-12-23: the broker is that path, and a rotation of the shares or the vault password includes enrolling its kit again. The rotation procedures gain the step when the broker is installed.
 
 ---
 
-## v1: Agent Service ⏳
+## v1: Agent Service 🔄
 
 - ✅ Create the `deevnet-slack-agent` repository, with CI that tests it and publishes tagged releases {{< added "2026-12-23" >}} Created 2026-12-23: [deevnet-slack-agent](https://github.com/deevnet/deevnet-slack-agent), Go, public, Apache-2.0; scaffold merged (#1), CI green.
 - ✅ Socket Mode connection, one channel, only the operator's Slack user answered {{< added "2026-12-23" >}} Merged 2026-12-23 (deevnet-slack-agent #2); smoke-tested from the phone.
 - ✅ A thread is a session: started by a message with `claude -p`, carried on with `--resume <session-id>`, the stream-json output posted to the thread as it arrives {{< added "2026-12-23" >}} Merged 2026-12-23 (#3). Every turn gives `--permission-mode` explicitly, so it never inherits one from the settings.
-- 🔄 Approve and Deny buttons from a permission-prompt MCP tool (`--permission-prompt-tool`) served by the service: it waits until answered, sending MCP progress so the call is not cut off as idle; Deny opens a form with an optional reason; the deny message tells Claude to stop, post where it got to and end its turn {{< added "2026-12-23" >}} Built 2026-12-23 (#4, onto `main` by #5). Tested against the CLI: an answer after 70 seconds goes through, and Claude sees the deny reason. A deny does not end the CLI's turn by itself, so every later request in the turn is denied without asking.
-- 🔄 Approve then auto: a third button that approves the step and switches the turn to auto mode (`setMode` in the prompt tool's answer); the thread's later turns start in auto mode, marked 🤖, until the operator posts `manual` {{< added "2026-12-23" >}} Built 2026-12-23 (#6). Tested against the CLI: after the switch, later steps in the turn were not asked.
-- 🔄 The refusals in code, before any prompt is posted: `gh pr merge` and merges through the API; any read of a vault or shares file {{< added "2026-12-23" >}} Built 2026-12-23, in the prompt tool (#4) and as a `PreToolUse` hook run on every turn in every mode (#6). Tested against the CLI: the hook blocked a command naming a vault file in auto mode.
-- ⏳ The session broker (ADR-0060 §1–§2): a system service holding the kit sealed with systemd-creds; it checks the code (each once, five wrong lock it), unseals OpenBao, serves the vault password to Ansible over a socket, loads the session key into its own SSH agent, and closes the session {{< added "2026-12-23" >}}
-- ⏳ `open_work_session` and `close_work_session` tools that ask the broker, Claude told only "open" or "sealed" {{< added "2026-12-23" >}}
-- ⏳ Claude Code's deny rules at user scope (ADR-0060 §3): the broker's files, `systemd-creds`, and the vault-password script outside Ansible; `sudo` always put to the operator in a Slack session {{< added "2026-12-23" >}}
-- ⏳ A work session closes itself after four hours, on End, or when its thread ends: `bao-close` run and the secrets cleared from memory; extended from Slack with a fresh code {{< added "2026-12-23" >}}
-- ⏳ The terminal lock: a Claude Code `SessionStart` hook at user scope writes a lock with its process ID and `SessionEnd` removes it; a lock whose process has gone is stale and ignored; the service refuses to start a session while one is held, and a terminal session that starts while a Slack session runs is warned in its first lines {{< added "2026-12-23" >}}
-- ⏳ The repository guard: before an edit, commit or branch change in a repository, the service checks it is clean and on `main` or a branch this session made; otherwise the step is denied and the thread is told which repository and why {{< added "2026-12-23" >}}
-- ⏳ The transcript check: the service searches a session's transcript for the secrets it holds, without printing them {{< added "2026-12-23" >}}
+- ✅ Approve and Deny buttons from a permission-prompt MCP tool (`--permission-prompt-tool`) served by the service: it waits until answered, sending MCP progress so the call is not cut off as idle; Deny opens a form with an optional reason; the deny message tells Claude to stop, post where it got to and end its turn {{< added "2026-12-23" >}} Built 2026-12-23 (#4, onto `main` by #5). Tested against the CLI: an answer after 70 seconds goes through, and Claude sees the deny reason. A deny does not end the CLI's turn by itself, so every later request in the turn is denied without asking. An answer after more than 30 minutes is left for the proof.
+- ✅ Approve then auto: a third button that approves the step and switches the turn to auto mode (`setMode` in the prompt tool's answer); the thread's later turns start in auto mode, marked 🤖, until the operator posts `manual` {{< added "2026-12-23" >}} Built 2026-12-23 (#6). Tested against the CLI: after the switch, later steps in the turn were not asked.
+- ✅ The refusals in code, before any prompt is posted: `gh pr merge` and merges through the API; any read of a vault or shares file {{< added "2026-12-23" >}} Built 2026-12-23, in the prompt tool (#4) and as a `PreToolUse` hook run on every turn in every mode (#6). Tested against the CLI: the hook blocked a command naming a vault file in auto mode.
+- ✅ The session broker (ADR-0060 §1–§2): a system service holding the kit sealed with systemd-creds; it checks the code (each once, five wrong lock it), unseals OpenBao, serves the vault password to Ansible over a socket, loads the session key into its own SSH agent, and closes the session {{< added "2026-12-23" >}} Merged 2026-12-23 (#9): `deevnet-session-broker`, a root service; it runs `make bao-open` as the operator with share 2 passed by `SHARE_COMMAND` (ansible-collection-deevnet.mgmt #180), serves the vault password only to processes under `ansible-playbook`, and its SSH agent refuses to have keys added or removed by clients. Tested with a fake kit.
+- ✅ `open_work_session` and `close_work_session` tools that ask the broker, Claude told only "open" or "sealed" {{< added "2026-12-23" >}} Merged 2026-12-23 (#10), as `work_session_open`, `work_session_close` and `work_session_status`, allowed without a prompt. Opening posts Enter code and Not now; the code is typed into a form and goes only to the broker, and an End session button follows. Turns get the vault-password script and the broker's SSH agent for Ansible only, so `git push` keeps the operator's own agent.
+- ✅ Claude Code's deny rules at user scope (ADR-0060 §3): the broker's files, `systemd-creds`, and the vault-password script outside Ansible; `sudo` always put to the operator in a Slack session {{< added "2026-12-23" >}} Merged 2026-12-23 (#11): the kit refused in the hook and by deny rules on every turn; `deevnet-slack-agent deny-rules` prints them for the Builder role to merge into the user settings. `sudo`, `su`, `pkexec`, `doas` and `run0` are put to the operator, in auto mode too (tested against the CLI).
+- ✅ A work session closes itself after four hours, on End, or when its thread ends: `bao-close` run and the secrets cleared from memory; extended from Slack with a fresh code {{< added "2026-12-23" >}} Built with the broker and the Slack side (#9, #10): closed at its time limit, tested with a short one, or by the End button; a fresh code extends it. A Slack thread has no end, so End is the thread's way to close it, and a session left open closes at its limit.
+- ✅ The terminal lock: a Claude Code `SessionStart` hook at user scope writes a lock with its process ID and `SessionEnd` removes it; a lock whose process has gone is stale and ignored; the service refuses to start a session while one is held, and a terminal session that starts while a Slack session runs is warned in its first lines {{< added "2026-12-23" >}} Merged 2026-12-23 (#7): `deevnet-slack-agent terminal-lock start|end`, installed as user-scope hooks by the Builder role.
+- ✅ The repository guard: before an edit, commit or branch change in a repository, the service checks it is clean and on `main` or a branch this session made; otherwise the step is denied and the thread is told which repository and why {{< added "2026-12-23" >}} Merged 2026-12-23 (#8), in the hook. A vault or shares file left uncommitted does not count as a change, since the inventory keeps some.
+- 🔄 The transcript check: the service searches a session's transcript for the secrets it holds, without printing them {{< added "2026-12-23" >}} Built 2026-12-23 (#12, open): the broker searches the transcript and its subagents' for each secret, also escaped or re-wrapped, and answers names and counts only; it runs after every turn that used a work session and on End, and is refused to a caller under Claude, six a minute. `deevnet-session-broker check FILE` runs it at the terminal. Tested with a fake kit.
 
 ---
 

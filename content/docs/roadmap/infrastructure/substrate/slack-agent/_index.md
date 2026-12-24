@@ -10,15 +10,15 @@ waypoints:
     status: active
   - title: "The operator asks Claude Code questions from Slack on the phone and gets the answers in the thread"
     added: "2026-12-23"
-    status: planned
+    status: active
   - title: "Claude Code's steps approved or denied from Slack, with merges and vault reads refused even when approved"
     added: "2026-12-23"
     value: [one-operator, secure-by-default]
-    status: planned
+    status: active
   - title: "OpenBao work sessions opened from Slack with an authenticator code, without Claude Code ever seeing the secrets"
     added: "2026-12-23"
     value: [one-operator, secure-by-default]
-    status: planned
+    status: active
   - title: "The Slack agent installed on the build server by Ansible from a tagged release, under a change record"
     added: "2026-12-23"
     value: [one-operator, rebuild-from-code]
@@ -45,8 +45,9 @@ the operator in the thread with Approve and Deny buttons. An OpenBao work sessio
 from Slack with an authenticator code, while Claude never sees the secrets. It was shaped in the
 [Slack Agent proposal](/docs/architecture/proposals/slack-agent/).
 
-Nothing is built yet. Claude Code works only at the terminal today, and a work session opens only
-there.
+The service is written, in [deevnet-slack-agent](https://github.com/deevnet/deevnet-slack-agent),
+but not installed on the Builder yet. Until it is, Claude Code works only at the terminal, and a
+work session opens only there.
 
 The work is cut in versions. **v1** is asking and approving from Slack, plus work sessions.
 **v2** posts the site's alerts to Slack, where they can be asked about, and lets a long task report
