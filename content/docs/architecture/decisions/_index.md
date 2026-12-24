@@ -366,6 +366,13 @@ Grouped by topic, newest first within each. Numbers are assigned in the order re
 
 ### [Substrate](substrate/)
 
+- [ADR-0061: The Slack Agent's Authority](/docs/architecture/decisions/substrate/0061-slack-agent-authority/) —
+  *Proposed (2026-12-23).* The Slack Agent runs as the operator and answers only them. A step the
+  settings do not allow is put to the operator with Approve, Approve then auto, and Deny, and waits
+  until answered. Becoming root is always asked. Merging a pull request, reading a vault or shares
+  file, and touching the work-session kit are refused in code, even when approved and in auto mode.
+  Approving a step is not approving a change. No secret is posted to Slack: codes go in forms, and a
+  work session's transcript is checked for the kit, by names and counts only.
 - [ADR-0060: Work Sessions Opened From Slack](/docs/architecture/decisions/substrate/0060-work-sessions-opened-from-slack/) —
   *Proposed (2026-12-23).* A session broker on the build server holds the vault password, a copy of
   unseal share 2 and an SSH key of its own, sealed to its TPM, and releases them only on an

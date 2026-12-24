@@ -142,6 +142,20 @@ unseal. Then, in the operator's own terminal:
 can record a file it has seen when the file changes. A share reached a session transcript that way
 during CHG-0053, and the shares were rotated.
 
+**The session broker is the one path by which a secret reaches a tool from an agent's session**
+([ADR-0060](/docs/architecture/decisions/substrate/0060-work-sessions-opened-from-slack/), Proposed;
+not installed yet). A work session opened from Slack takes the vault password, share 2 and a
+session key from the broker's kit, sealed to the Builder's TPM. The broker hands the vault password
+only to Ansible, the share only to its own `bao-open`, and the key only to its own SSH agent; the
+agent's Claude is told only "open" or "sealed". Claude Code's deny rules and the Slack Agent's hook
+refuse any read of the kit ([ADR-0061](/docs/architecture/decisions/substrate/0061-slack-agent-authority/)).
+Everything else in this section still holds: a vault or shares file is never opened in an agent's
+session, the broker's included.
+
+**Once the broker is installed, rotating the shares or the vault password includes enrolling its
+kit again, at the terminal.** The old copies it holds open nothing after a rotation, and a work
+session opened from Slack fails until it is enrolled again.
+
 ## Logging in
 
 **Ansible's AppRole is root-equivalent**: it writes every policy, the others' included. Its role and

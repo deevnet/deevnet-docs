@@ -11,7 +11,7 @@ weight: -60
 | **Date** | 2026-12-23 |
 | **Scope** | How a work session is opened away from the terminal: what the Builder holds for it, how that is released and taken back, and what stops Claude from handling it. Not how OpenBao is sealed and rebuilt ([ADR-0042](/docs/architecture/decisions/substrate/0042-openbao-sealed-outside-work-sessions/) §2–§4, unchanged), and not the Slack Agent's other behavior (its [plan](/docs/roadmap/infrastructure/substrate/slack-agent/plan/)) |
 | **Amends** | [ADR-0042](/docs/architecture/decisions/substrate/0042-openbao-sealed-outside-work-sessions/) §1 (no unseal material on the kit; no machine holds the vault password and another share) and §5 (what each failure costs), once accepted; the [OpenBao keys runbook](/docs/runbook/substrate/building-recovery/openbao-keys/)'s rule on agent sessions |
-| **Related** | [Slack Agent proposal](/docs/architecture/proposals/slack-agent/) and [roadmap item](/docs/roadmap/infrastructure/substrate/slack-agent/); [ADR-0016](/docs/architecture/decisions/substrate/0016-substrate-secrets-openbao/) (substrate secrets in OpenBao); [ADR-0057](/docs/architecture/decisions/tenant-model/0057-factory-maintains-first-party-tenants/) (the maintenance key, left out here) |
+| **Related** | [ADR-0061](/docs/architecture/decisions/substrate/0061-slack-agent-authority/) (the Slack Agent's authority); [Slack Agent proposal](/docs/architecture/proposals/slack-agent/) and [roadmap item](/docs/roadmap/infrastructure/substrate/slack-agent/); [ADR-0016](/docs/architecture/decisions/substrate/0016-substrate-secrets-openbao/) (substrate secrets in OpenBao); [ADR-0057](/docs/architecture/decisions/tenant-model/0057-factory-maintains-first-party-tenants/) (the maintenance key, left out here) |
 
 ---
 
