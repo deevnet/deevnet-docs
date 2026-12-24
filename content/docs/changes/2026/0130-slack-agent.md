@@ -7,11 +7,11 @@ weight: -130
 
 | | |
 |---|---|
-| **Date** | Unscheduled |
+| **Date** | 2026-12-24 |
 | **Change type** | Deployment |
 | **Classification** | Structural |
-| **Status** | Planned |
-| **Window** | Unscheduled; about two hours at the terminal, with the phone |
+| **Status** | In progress |
+| **Window** | Started 2026-12-24; about two hours at the terminal, with the phone |
 | **Site** | mobile |
 | **Systems** | `dv00bld001p01` (the Builder): the agent, the broker, the operator's Claude Code settings; every Linux host a_autoprov reaches (17), for the session key |
 | **Automation** | `deevnet.builder`: `make slack-agent` (`slack_agent` role); `deevnet.mgmt`: `make session-key` (`session_key` role); `deevnet-slack-agent`: `make stage`; inventory `ansible-inventory-deevnet.mobile` |
@@ -63,9 +63,9 @@ open question).
 
 ## Prerequisites
 
-- [ ] Merged: deevnet-slack-agent #13, deevnet.builder #88, deevnet.mgmt #181, inventory #213
-- [ ] Release `v0.1.0` tagged, CI green, and staged: `make -C deevnet-slack-agent stage VERSION=v0.1.0`
-- [ ] A copy of the operator's settings: `cp ~/.claude/settings.json ~/.claude/settings.json.pre-chg-0130`
+- [x] Merged: deevnet-slack-agent #13, deevnet.builder #88, deevnet.mgmt #181, inventory #213
+- [x] Release `v0.1.0` tagged, CI green, and staged: `make -C deevnet-slack-agent stage VERSION=v0.1.0`
+- [x] A copy of the operator's settings: `cp ~/.claude/settings.json ~/.claude/settings.json.pre-chg-0130`
 - [ ] The phone at hand, with the authenticator app and the Slack app signed in
 - [ ] OpenBao sealed, and no terminal Claude Code session but the one running this, if any
 
@@ -166,7 +166,7 @@ claude.ai, the Slack tokens in the app's settings.
 
 **This change closes when every item below is done.**
 
-- [ ] Prerequisites: the four pull requests merged, `v0.1.0` released and staged
+- [x] Prerequisites: the four pull requests merged, `v0.1.0` released and staged
 - [ ] Step 1: the vault values
 - [ ] Step 2: the role, the agent answering
 - [ ] Step 3: the kit enrolled, the broker sealed
@@ -180,7 +180,7 @@ claude.ai, the Slack tokens in the app's settings.
 
 | When | Steps | What happened |
 |---|---|---|
-| | | |
+| 2026-12-24 | Prerequisites | The four pull requests merged; `v0.1.0` tagged, built by CI and staged on the Builder, both checksums OK, the core router answering throughout; the settings copied |
 
 ### Departures from the plan
 
