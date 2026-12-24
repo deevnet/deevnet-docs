@@ -102,22 +102,32 @@ echo, and nothing is written to disk in the clear except the session key, briefl
 authenticator link goes straight to `qrencode` (the role installs it), so it is never typed or kept
 in the shell's history.
 
+**Run each line on its own, and go on only once it prints `SEALED`.** A line pasted with others can
+take the next one as its hidden input, and the session key is destroyed only after its seal is
+seen. Each line can be run again: it replaces its file.
+
 ```bash
 C=/etc/credstore.encrypted     # root-only; sudo writes into it
 umask 077                      # each part of the kit comes out 0600, as the role keeps it
-sudo -v                       # so sudo does not prompt in the middle of a pipe
+sudo true                      # if sudo wants a password, so it does not ask in the middle of a pipe
 # The authenticator secret: scan the QR code it draws.
-deevnet-session-broker totp-new 2> >(tail -n1 | qrencode -t ansiutf8 > /dev/tty) | sudo systemd-creds encrypt --with-key=tpm2 --name=totp-secret - $C/totp-secret
+deevnet-session-broker totp-new 2> >(tail -n1 | qrencode -t ansiutf8 > /dev/tty) | sudo systemd-creds encrypt --with-key=tpm2 --name=totp-secret - $C/totp-secret && echo SEALED
 # The vault password, and your unseal share 2.
-systemd-ask-password -n "Vault password:" | sudo systemd-creds encrypt --with-key=tpm2 --name=vault-password - $C/vault-password
-systemd-ask-password -n "Unseal share 2:" | sudo systemd-creds encrypt --with-key=tpm2 --name=unseal-share - $C/unseal-share
+systemd-ask-password -n "Vault password:" | sudo systemd-creds encrypt --with-key=tpm2 --name=vault-password - $C/vault-password && echo SEALED
+systemd-ask-password -n "Unseal share 2:" | sudo systemd-creds encrypt --with-key=tpm2 --name=unseal-share - $C/unseal-share && echo SEALED
 # The session key: a new one, used for nothing else.
 ssh-keygen -q -t ed25519 -N '' -C deevnet-work-session -f /dev/shm/wsk
-sudo systemd-creds encrypt --with-key=tpm2 --name=session-key /dev/shm/wsk $C/session-key
+sudo systemd-creds encrypt --with-key=tpm2 --name=session-key /dev/shm/wsk $C/session-key && echo SEALED
 cat /dev/shm/wsk.pub      # into deevnet_session_ssh_key, below
-shred -u /dev/shm/wsk /dev/shm/wsk.pub
+shred -u /dev/shm/wsk /dev/shm/wsk.pub     # only after SEALED
+sudo sh -c 'stat -c "%a %U %n" /etc/credstore.encrypted/*'   # four files, 600 root
 sudo systemctl restart deevnet-session-broker
+deevnet-session-broker status                                 # sealed
 ```
+
+**If `status` cannot reach the broker, a part of the kit is missing.** `systemctl status
+deevnet-session-broker` names one missing file, the first its conditions found, not every one;
+the `stat` line above lists what is there. Enroll what is missing and restart the broker.
 
 **The session key's public half goes on every host.** Put it in `deevnet_session_ssh_key`
 (`group_vars/all/main.yml`) through a pull request, then `make -C ansible-collection-deevnet.mgmt
