@@ -98,12 +98,15 @@ Slack or terminal.** None of these values is ever pasted into a chat.
 ### The kit
 
 **The broker's four credentials are sealed to the TPM one at a time.** Each prompt reads without
-echo, and nothing is written to disk in the clear except the session key, briefly, in `/dev/shm`.
+echo, and nothing is written to disk in the clear except the session key, briefly, in `/dev/shm`. The
+authenticator link goes straight to `qrencode` (the role installs it), so it is never typed or kept
+in the shell's history.
 
 ```bash
 C=/etc/credstore.encrypted     # root-only; sudo writes into it
-# The authenticator secret: scan the link it prints (qrencode -t ansiutf8 '<link>').
-deevnet-session-broker totp-new 2>/dev/tty | sudo systemd-creds encrypt --with-key=tpm2 --name=totp-secret - $C/totp-secret
+sudo -v                       # so sudo does not prompt in the middle of a pipe
+# The authenticator secret: scan the QR code it draws.
+deevnet-session-broker totp-new 2> >(tail -n1 | qrencode -t ansiutf8 > /dev/tty) | sudo systemd-creds encrypt --with-key=tpm2 --name=totp-secret - $C/totp-secret
 # The vault password, and your unseal share 2.
 systemd-ask-password -n "Vault password:" | sudo systemd-creds encrypt --with-key=tpm2 --name=vault-password - $C/vault-password
 systemd-ask-password -n "Unseal share 2:" | sudo systemd-creds encrypt --with-key=tpm2 --name=unseal-share - $C/unseal-share
