@@ -167,8 +167,8 @@ claude.ai, the Slack tokens in the app's settings.
 **This change closes when every item below is done.**
 
 - [x] Prerequisites: the four pull requests merged, `v0.1.0` released and staged
-- [ ] Step 1: the vault values
-- [ ] Step 2: the role, the agent answering
+- [x] Step 1: the vault values
+- [x] Step 2: the role, the agent answering
 - [ ] Step 3: the kit enrolled, the broker sealed
 - [ ] Step 4: the session key on every Linux host
 - [ ] Verification: all eight checks recorded under Outcome
@@ -181,10 +181,16 @@ claude.ai, the Slack tokens in the app's settings.
 | When | Steps | What happened |
 |---|---|---|
 | 2026-12-24 | Prerequisites | The four pull requests merged; `v0.1.0` tagged, built by CI and staged on the Builder, both checksums OK, the core router answering throughout; the settings copied |
+| 2026-12-24 | Step 1 | The five values put in the vault by the operator at the terminal; inventory #214 changed only `group_vars/all/vault.yml`, still encrypted |
+| 2026-12-24 | Step 2 | `make slack-agent`: the agent `active` and `slack: connected`; the broker enabled, its condition unmet until the kit is enrolled; the operator's settings kept all five keys they held and gained the two hooks and 23 deny rules, which the terminal session picked up |
+| 2026-12-24 | Verification 1 | A question answered in its thread from the phone; a reply carried the session on and used the `patch-status` skill and four `deevnet-patch` tools. Another Slack user not tried: no second account |
+| 2026-12-24 | Verification 2, in part | Approve then auto switched the thread to auto mode (🤖), and `manual` back; Deny with a reason stopped Claude, which received the reason (seen in the transcript), and without one stopped it the same way |
+| 2026-12-24 | Verification 4, in part | The repository guard let an approved `echo >> README.md` into `deevnet-docs` on a branch the thread did not make (below); after `v0.1.1`, the same request in a new thread was refused before any prompt, naming the repository and its branch |
 
 ### Departures from the plan
 
--
+- **The repository guard missed shell writes, so `v0.1.1` was released mid-change.** An approved `echo >> README.md` went into `deevnet-docs` while it was on a branch the thread had not made: the guard read a shell command only for its git commands. The line was restored, the guard taught to read redirections and the plain file-writing commands (deevnet-slack-agent #14), and `v0.1.1` released, staged and installed (deevnet.builder #89) before the test was run again.
+- **A Claude reply does not repeat the deny reason.** Claude receives it and stops, which the owner judged enough (2026-12-24); the deny message is unchanged.
 
 ## Follow-ups
 
