@@ -43,6 +43,10 @@ with inventory and vault access.
     <h3>Recovery</h3>
     <p>Getting service back when something has failed — console access, and restoring the Omada controller.</p>
   </a>
+  <a class="section-card" href="slack-agent/">
+    <h3>Slack Agent</h3>
+    <p>Claude Code from a phone: using it, opening a work session, enrolling the kit, and rotating what it holds.</p>
+  </a>
   <a class="section-card" href="tenant-admission/">
     <h3>Tenant Admission</h3>
     <p>The operator's half of creating a tenant: admitting a name and handing over the enrollment token.</p>

@@ -26,6 +26,7 @@ New records start from the [change record template](/docs/runbook/substrate/chan
 
 | ID | Date | Change | Type | Site | Status |
 |---|---|---|---|---|---|
+| CHG-0130 | Unscheduled | [The Slack Agent and the Session Broker on the Builder](2026/0130-slack-agent/) | Deployment | mobile | Planned |
 | CHG-0129 | 2026-12-23 | [Tenant Guests Moved to dv02hyp004p01](2026/0129-tenant-guests-to-hyp004/) | Migration | mobile | Complete |
 | CHG-0128 | 2026-12-22 | [Management Guests Moved to dv02hyp003p01](2026/0128-management-guests-to-hyp003/) | Migration | mobile | Complete |
 | CHG-0127 | 2026-12-21 | [All Four Hypervisors Patched (Debian Point Updates, Kernel 7.0.14-35)](2026/0127-hypervisors-debian-point-kernel-7-0-14-35/) | Upgrade | mobile | Complete |

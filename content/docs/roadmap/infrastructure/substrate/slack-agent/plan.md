@@ -2,9 +2,9 @@
 title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 18
-tasks_in_progress: 3
-tasks_planned: 6
+tasks_completed: 20
+tasks_in_progress: 7
+tasks_planned: 1
 ---
 
 # Slack Agent: Project Plan
@@ -181,17 +181,18 @@ branding rules for agents built on Claude do not allow.
 - ✅ A work session closes itself after four hours, on End, or when its thread ends: `bao-close` run and the secrets cleared from memory; extended from Slack with a fresh code {{< added "2026-12-23" >}} Built with the broker and the Slack side (#9, #10): closed at its time limit, tested with a short one, or by the End button; a fresh code extends it. A Slack thread has no end, so End is the thread's way to close it, and a session left open closes at its limit.
 - ✅ The terminal lock: a Claude Code `SessionStart` hook at user scope writes a lock with its process ID and `SessionEnd` removes it; a lock whose process has gone is stale and ignored; the service refuses to start a session while one is held, and a terminal session that starts while a Slack session runs is warned in its first lines {{< added "2026-12-23" >}} Merged 2026-12-23 (#7): `deevnet-slack-agent terminal-lock start|end`, installed as user-scope hooks by the Builder role.
 - ✅ The repository guard: before an edit, commit or branch change in a repository, the service checks it is clean and on `main` or a branch this session made; otherwise the step is denied and the thread is told which repository and why {{< added "2026-12-23" >}} Merged 2026-12-23 (#8), in the hook. A vault or shares file left uncommitted does not count as a change, since the inventory keeps some.
-- 🔄 The transcript check: the service searches a session's transcript for the secrets it holds, without printing them {{< added "2026-12-23" >}} Built 2026-12-23 (#12, open): the broker searches the transcript and its subagents' for each secret, also escaped or re-wrapped, and answers names and counts only; it runs after every turn that used a work session and on End, and is refused to a caller under Claude, six a minute. `deevnet-session-broker check FILE` runs it at the terminal. Tested with a fake kit.
+- ✅ The transcript check: the service searches a session's transcript for the secrets it holds, without printing them {{< added "2026-12-23" >}} Merged 2026-12-23 (#12): the broker searches the transcript and its subagents' for each secret, also escaped or re-wrapped, and answers names and counts only; it runs after every turn that used a work session and on End, and is refused to a caller under Claude, six a minute. `deevnet-session-broker check FILE` runs it at the terminal. Tested with a fake kit.
+- 🔄 The agent's own tokens: the CLI holds its Claude token in its environment, where a shell command in a turn can see it, so the hook refuses printing the environment and every turn's transcript is searched for the agent's tokens, by name only {{< added "2026-12-24" >}} Built 2026-12-24 (#13, open), the owner's choice over the CLI's own environment scrub, which forces a sandbox on every shell command and did not start without socat.
 
 ---
 
-## v1: Install ⏳
+## v1: Install 🔄
 
-- ⏳ A role in `ansible-collection-deevnet.builder`: the release fetched and checked, a systemd user service for the operator, the Slack tokens from the inventory vault {{< added "2026-12-23" >}}
-- ⏳ Enrollment at the terminal: the `claude setup-token` token, the vault password, share 2 and the session key sealed with systemd-creds, and the authenticator secret enrolled, never in an agent's session; the token renewed yearly; the share and vault-password rotations enroll again {{< added "2026-12-23" >}}
-- ⏳ The session key's public half on every host as an authorized key for `a_autoprov`, from the inventory {{< added "2026-12-23" >}}
-- ⏳ Change record for installing it on the Builder {{< added "2026-12-23" >}}
-- ⏳ Runbook page: using the agent, opening and closing a work session, and what to do with a lost phone {{< added "2026-12-23" >}}
+- 🔄 A role in `ansible-collection-deevnet.builder`: the release fetched and checked, a systemd user service for the operator, the Slack tokens from the inventory vault {{< added "2026-12-23" >}} Written 2026-12-24 as `slack_agent` (deevnet.builder #88, open): the broker as a root service that starts once its kit is enrolled, the tokens sealed as the operator's user-scoped systemd credentials, and the hooks and deny rules merged into the operator's settings. Its group and the vault's names are inventory #213.
+- 🔄 Enrollment at the terminal: the `claude setup-token` token, the vault password, share 2 and the session key sealed with systemd-creds, and the authenticator secret enrolled, never in an agent's session; the token renewed yearly; the share and vault-password rotations enroll again {{< added "2026-12-23" >}} Written in the [runbook page](/docs/runbook/substrate/slack-agent/#enrolling), with prompts that do not echo; done in CHG-0130.
+- 🔄 The session key's public half on every host as an authorized key for `a_autoprov`, from the inventory {{< added "2026-12-23" >}} Nothing kept authorized keys on existing hosts, so the owner chose (2026-12-24) a new `session_key` role in deevnet.mgmt (#181, open) for every Linux host a_autoprov reaches, 17 today; network devices keep a_autoprov's own key only.
+- 🔄 Change record for installing it on the Builder {{< added "2026-12-23" >}} Written as [CHG-0130](/docs/changes/2026/0130-slack-agent/), Planned; its Verification is the Proof below.
+- ✅ Runbook page: using the agent, opening and closing a work session, and what to do with a lost phone {{< added "2026-12-23" >}} Written 2026-12-24: [Slack Agent](/docs/runbook/substrate/slack-agent/), with enrolling and rotating what it holds.
 
 ---
 
