@@ -169,8 +169,8 @@ claude.ai, the Slack tokens in the app's settings.
 - [x] Prerequisites: the four pull requests merged, `v0.1.0` released and staged
 - [x] Step 1: the vault values
 - [x] Step 2: the role, the agent answering
-- [ ] Step 3: the kit enrolled, the broker sealed
-- [ ] Step 4: the session key on every Linux host
+- [x] Step 3: the kit enrolled, the broker sealed
+- [x] Step 4: the session key on every Linux host that was up (the three Pis that were off are under Follow-ups)
 - [ ] Verification: all eight checks recorded under Outcome
 - [ ] The plan's Install and Proof tasks, and ADR-0060's and ADR-0061's To accept lists, updated
 
@@ -185,13 +185,19 @@ claude.ai, the Slack tokens in the app's settings.
 | 2026-12-24 | Step 2 | `make slack-agent`: the agent `active` and `slack: connected`; the broker enabled, its condition unmet until the kit is enrolled; the operator's settings kept all five keys they held and gained the two hooks and 23 deny rules, which the terminal session picked up |
 | 2026-12-24 | Verification 1 | A question answered in its thread from the phone; a reply carried the session on and used the `patch-status` skill and four `deevnet-patch` tools. Another Slack user not tried: no second account |
 | 2026-12-24 | Verification 2, in part | Approve then auto switched the thread to auto mode (🤖), and `manual` back; Deny with a reason stopped Claude, which received the reason (seen in the transcript), and without one stopped it the same way |
+| 2026-12-24 | Step 3 | The four credentials sealed to the TPM at the terminal, each root:root 0600 in the 0700 credstore; the broker started (`v0.1.1`, `serving; a session is sealed`) and `status` answered `sealed`. Its second check, a copy failing to decrypt on another machine, is not yet run |
+| 2026-12-24 | Step 4 | The public half set by inventory #216 (replacing #215's, below); `make session-key` changed 14 hosts and found the three Pis that were off (`dv00rpi001p02`, `dv02rpi001p01`, `dv02rpi003p02`) unreachable. Checked over SSH on all 14: the key once in `a_autoprov`'s `authorized_keys`, beside the key it had |
 | 2026-12-24 | Verification 4, in part | The repository guard let an approved `echo >> README.md` into `deevnet-docs` on a branch the thread did not make (below); after `v0.1.1`, the same request in a new thread was refused before any prompt, naming the repository and its branch |
 
 ### Departures from the plan
 
 - **The repository guard missed shell writes, so `v0.1.1` was released mid-change.** An approved `echo >> README.md` went into `deevnet-docs` while it was on a branch the thread had not made: the guard read a shell command only for its git commands. The line was restored, the guard taught to read redirections and the plain file-writing commands (deevnet-slack-agent #14), and `v0.1.1` released, staged and installed (deevnet.builder #89) before the test was run again.
+- **The kit took more than one pass.** The first session key's seal did not complete, and the line after it destroyed the private half, so a new key was made and sealed, with the seal checked before anything was destroyed. Its public half replaced the first in the inventory (#216) before any host had that one. The unseal share was sealed again for the same reason. Each credential came out 0644, readable by nobody else only because of the folder's 0700: they were set to 0600, the role now keeps them so (deevnet.builder #91), and the runbook enrolls under `umask 077` (#686). The role also installs `qrencode`, which the runbook uses to draw the authenticator code (deevnet.builder #90, #685).
 - **A Claude reply does not repeat the deny reason.** Claude receives it and stops, which the owner judged enough (2026-12-24); the deny message is unchanged.
 
 ## Follow-ups
 
+- [ ] The three Pis that were off (`dv00rpi001p02`, `dv02rpi001p01`, `dv02rpi003p02`): `make session-key` when each is next up, and check its `authorized_keys`
+- [ ] New hosts get the session key from their build: the Pi image (and the other images that take `a_autoprov`'s key from the artifact server) carry it, so a host built after today can be reached from a work session before `make session-key` first runs on it
+- [ ] Step 3's second check: a copy of `vault-password` fails to decrypt on another machine
 - [ ] ADR-0060 and ADR-0061 accepted once their lists are done
