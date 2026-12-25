@@ -55,9 +55,10 @@ written from the code and has not been run.
 
 | Credential | Reaches | Used by | Reissue | Procedure | Last exercised |
 |---|---|---|---|---|---|
-| The ansible-vault password | every secret in the vault, including OpenBao's unseal share 1 | Every Ansible run against the inventory, the image factory's and the fabric's builds, and the sealed device backups | Alone, but every copy changes | [Vault Operations](/docs/runbook/substrate/building-recovery/vault-operations/#changing-the-vault-password) | 2026-11-12 ([CHG-0064](/docs/changes/2026/0064-vault-rekey/)) |
+| The ansible-vault password | every secret in the vault, including OpenBao's unseal share 1 | Every Ansible run against the inventory, the image factory's and the fabric's builds, and the sealed device backups; the session broker's kit | Alone, but every copy changes | [Vault Operations](/docs/runbook/substrate/building-recovery/vault-operations/#changing-the-vault-password) | 2026-11-12 ([CHG-0064](/docs/changes/2026/0064-vault-rekey/)) |
 | The `a_autoprov` SSH key | root on every substrate host | Every collection's `ansible.cfg`; the core router; the artifact server, which publishes the public half; the VM templates and Pi images | Alone, with an overlap | [Host Access](access/#the-automation-ssh-key) | Not yet |
-| OpenBao's unseal shares | every secret OpenBao holds | `make bao-open` | Alone | [OpenBao's Keys](/docs/runbook/substrate/building-recovery/openbao-keys/#rotating-the-shares) | 2026-11-08 ([CHG-0053](/docs/changes/2026/0053-openbao-shamir-seal/)) |
+| The work-session SSH key | root on every Linux substrate host, as `a_autoprov` | The session broker's SSH agent, in a work session; the `session_key` role and the artifact server, which publishes the public half; the builds that set up `a_autoprov` | Alone, with an overlap | [Slack Agent](/docs/runbook/substrate/slack-agent/#rotating) | Not yet |
+| OpenBao's unseal shares | every secret OpenBao holds | `make bao-open`; the session broker's kit (share 2) | Alone | [OpenBao's Keys](/docs/runbook/substrate/building-recovery/openbao-keys/#rotating-the-shares) | 2026-11-08 ([CHG-0053](/docs/changes/2026/0053-openbao-shamir-seal/)) |
 | Ansible's OpenBao AppRole | every OpenBao policy, so everything in it | `openbao` and `deevnet_api` roles | Alone, with an overlap | [Services](services/#ansibles-openbao-approle) | Not yet |
 | The backup age identity | every backup | `make backup-verify` and `make backup-restore`; its public half, the `backup` role | Alone, for new backups only | [Services](services/#the-backup-key) | Not yet |
 | The Deevnet API operator token | every API route, every tenant | `deevnet_api` role; the tenant scripts, which read it from the running container | Alone | [Services](services/#the-apis-operator-token) | Not yet |
@@ -93,6 +94,9 @@ written from the code and has not been run.
 | Shared Wi-Fi keys | each shared-key SSID | `omada-wireless.yml`; every device that joins | Both sides | [Network](network/#shared-wi-fi-keys) | Not yet |
 | The hardware ID key | links a drive's published ID to its serial number | `discover.yml`, for every site | Alone, but every drive's ID changes | [Services](services/#the-hardware-id-key) | Not yet |
 | Per-tenant credentials | that tenant | The tenant's repository, state and devices | Both sides | [Tenant Credentials](tenant/) | Varies |
+| The work-session authenticator secret | with access to the Builder as the operator, a work session: OpenBao open, the vault password and the session key in use | The session broker's kit; the operator's authenticator app | Alone | [Slack Agent](/docs/runbook/substrate/slack-agent/#rotating) | Not yet |
+| The Slack Agent's Claude token | the operator's Claude subscription | The Slack Agent, a user credential on the Builder from the inventory vault | Both sides | [Slack Agent](/docs/runbook/substrate/slack-agent/#rotating) | Not yet |
+| The Slack Agent's Slack tokens (app and bot) | the agent's private channel: its history, and posting as the bot | The Slack Agent, user credentials on the Builder from the inventory vault | Both sides | [Slack Agent](/docs/runbook/substrate/slack-agent/#rotating) | Not yet |
 
 The `vault_proxmox_notify_email` value in the vault is an address, not a credential. The travel router's
 admin login is not in the vault and no automation uses it: change it in the router's own web UI.

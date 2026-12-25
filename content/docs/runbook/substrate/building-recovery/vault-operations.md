@@ -183,6 +183,10 @@ done
 `--output /dev/null` does not work: `ansible-vault` refuses a destination whose directory it cannot
 write. If `ANSIBLE_VAULT_PASSWORD_FILE` is set where you work, update that file too.
 
+**The session broker holds a copy of the password, so enroll the new one there too**, at the
+terminal, then restart the broker ([Slack Agent](/docs/runbook/substrate/slack-agent/#rotating)).
+Until then a work session opened from Slack runs playbooks with the old password, and they fail.
+
 **Merge the rekey before the next device backup.** Until `main` holds the rekeyed files, sealing
 checks the new password against old ciphertext and refuses.
 

@@ -22,7 +22,7 @@ waypoints:
   - title: "The Slack agent installed on the build server by Ansible from a tagged release, under a change record"
     added: "2026-12-23"
     value: [one-operator, rebuild-from-code]
-    status: planned
+    status: active
   - title: "Slack Agent v1 done: the operator works with Claude Code from Slack, approving its steps and opening work sessions, away from the terminal"
     added: "2026-12-23"
     milestone: true
