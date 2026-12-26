@@ -3,7 +3,7 @@ title: "Slack Agent: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
 tasks_completed: 24
-tasks_in_progress: 4
+tasks_in_progress: 5
 tasks_planned: 1
 ---
 
@@ -78,8 +78,8 @@ refusals stay in force in auto mode, as a hook that runs before every tool call 
 third point now includes it.
 
 **Not in v1:** alerts posted to Slack and long tasks that report back (v2); scheduled runs, more
-than one session at a time, files sent into a session, and handing a session between Slack and the
-terminal (Later).
+than one session at a time and files sent into a session (Later); handing a session between Slack and
+the terminal (v2).
 
 ### v2, alerts and long tasks (next)
 
@@ -88,12 +88,17 @@ its thread starts a session that already holds that finding. A task the operator
 posts its result to the thread when it is done. Its definition of done is written when it becomes
 current.
 
+**Pulled forward 2026-12-26 (owner): the terminal's work carries on in Slack.** Stepping away meant
+closing the session, tidying branches and saving notes first. It moves here from Later, and is
+built ahead of the rest of v2:
+
+- 🔄 `take over` in a thread carries on the terminal's session with the repositories as they stand, and the next prompt at the terminal takes the work back {{< added "2026-12-23" >}} Written 2026-12-26 (deevnet-slack-agent #17, deevnet.builder #93, open).
+
 ### Later
 
 - Scheduled Claude runs that post a morning summary {{< added "2026-12-23" >}}
 - More than one session at a time, each in its own git worktree {{< added "2026-12-23" >}}
 - Files and screenshots sent into a session {{< added "2026-12-23" >}}
-- A session handed between Slack and the terminal {{< added "2026-12-23" >}}
 
 ---
 
