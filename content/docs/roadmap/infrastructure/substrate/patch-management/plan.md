@@ -9,9 +9,9 @@ aliases:
   - /docs/roadmap/infrastructure/substrate/software-discovery/plan/
   - /docs/roadmap/infrastructure/substrate/patch-awareness/plan/
 weight: 9
-tasks_completed: 22
+tasks_completed: 23
 tasks_in_progress: 2
-tasks_planned: 12
+tasks_planned: 11
 ---
 
 # Patch Management: Project Plan
@@ -269,8 +269,9 @@ Security updates go in without the operator where a failure cannot take the site
   at once, outside the hours the site is in use. {{< added "2026-11-22" >}}
 - ⏳ Every unattended run is in the daily report; a failure or a pending reboot is told, not
   found. {{< added "2026-11-23" >}}
-- ⏳ What is **never** patched unattended is written down, each with its reason: the hypervisors,
-  the core router, switch and AP firmware, and OpenBao. {{< added "2026-11-22" >}}
+- ✅ What is **never** patched unattended is written down, each with its reason: the hypervisors,
+  the core router, switch and AP firmware, and OpenBao. {{< added "2026-11-22" >}} Written
+  2026-12-26, in [Patching](/docs/runbook/substrate/lifecycle/patching/#never-unattended).
 
 ### v6, shipped images stay current
 
