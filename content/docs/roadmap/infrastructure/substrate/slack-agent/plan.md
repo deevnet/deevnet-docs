@@ -92,7 +92,7 @@ current.
 closing the session, tidying branches and saving notes first. It moves here from Later, and is
 built ahead of the rest of v2:
 
-- 🔄 `take over` in a thread carries on the terminal's session with the repositories as they stand, and the next prompt at the terminal takes the work back {{< added "2026-12-23" >}} Written 2026-12-26 (deevnet-slack-agent #17, deevnet.builder #93, open).
+- 🔄 `take over` in a thread carries on the terminal's session with the repositories as they stand, and the next prompt at the terminal takes the work back {{< added "2026-12-23" >}} Installed 2026-12-26 with `v0.2.0` (deevnet-slack-agent #17, deevnet.builder #93); still to be tried from the phone.
 
 ### Later
 

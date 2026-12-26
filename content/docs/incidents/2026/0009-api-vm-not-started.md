@@ -11,7 +11,7 @@ weight: -9
 | **Site** | mobile |
 | **Systems** | `dv02prv001v01` (the Deevnet API), `dv02hyp003p01` (its hypervisor), `dv02hyp004p01` (the exit node's `deevnet-egress-agent`) |
 | **Severity** | Low in effect. The Deevnet API was down for a day after a power-on, and one daily backup was missed. Recovery was starting the VM |
-| **Status** | Open · Mitigated |
+| **Status** | **Closed · Completed 2026-12-26.** Every action is Done |
 | **Times** | EST (UTC−5) |
 
 ---
@@ -82,7 +82,7 @@ a raw device, and its comments said the VM would start without the drive.
 
 | # | Action | Where | Status |
 |---|--------|-------|--------|
-| 1 | Attach the drive by vendor and product ID, so the VM starts without it | `proxmox_vm` role, deevnet.mgmt #182; inventory #218; [CHG-0131](/docs/changes/2026/0131-api-vm-starts-without-backup-drive/) | {{< action-status "In Progress" >}} live on the VM 2026-12-26, pull requests open |
+| 1 | Attach the drive by vendor and product ID, so the VM starts without it | `proxmox_vm` role, deevnet.mgmt #182; inventory #218; [CHG-0131](/docs/changes/2026/0131-api-vm-starts-without-backup-drive/) | {{< action-status "Done" >}} 2026-12-26 |
 
 ## Preventive actions
 

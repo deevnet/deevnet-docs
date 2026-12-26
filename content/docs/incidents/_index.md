@@ -28,7 +28,7 @@ in the runbook under [Incident Management](/docs/runbook/substrate/incident-mana
 
 | ID | Date | Incident | Site | Root cause | Status | Substatus |
 |----|------|----------|------|-----------|--------|-----------|
-| INC-0009 | 2026-12-25 | [The API's VM Did Not Start Without Its Backup Drive](2026/0009-api-vm-not-started/) | mobile | Proxmox refuses to start a VM whose mapped USB device is absent, and the backup drive appeared 49 seconds late | Open | {{< inc-status "Mitigated" >}} |
+| INC-0009 | 2026-12-25 | [The API's VM Did Not Start Without Its Backup Drive](2026/0009-api-vm-not-started/) | mobile | Proxmox refuses to start a VM whose mapped USB device is absent, and the backup drive appeared 49 seconds late | Closed | {{< inc-status "Completed" >}} 2026-12-26 |
 | INC-0008 | 2026-12-06 | [The Home Access Switch Died, Taking the Home Network With It](2026/0008-home-access-switch-failure/) | home | The UniFi access switch failed; mechanism not established | Open | {{< inc-status "Mitigated" >}} |
 | INC-0007 | 2026-11-22 | [The API Answered 503 for a Day After the Site Powered On](2026/0007-api-sealed-after-power-on/) | mobile | The API waits for a sealed OpenBao after every power-on, and gates the egress agent's route on it though that route needs no secret | Closed | {{< inc-status "Completed" >}} 2026-11-24 |
 | INC-0006 | 2026-11-20 | [The API VM's Kernel Panicked Under Backup Load](2026/0006-api-vm-scsi-panic/) | mobile | The emulated LSI controller's guest driver panicked under backup and restore load on the shared data disk | Open | {{< inc-status "Mitigated" >}} |
