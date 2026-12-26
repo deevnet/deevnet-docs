@@ -10,7 +10,7 @@ weight: -131
 | **Date** | 2026-12-26 |
 | **Change type** | Configuration |
 | **Classification** | Disruptive: the API is down for about a minute while its VM is stopped and started |
-| **Status** | In progress |
+| **Status** | Complete |
 | **Window** | 2026-12-26, from 10:22 EST, about five minutes |
 | **Site** | mobile |
 | **Systems** | `dv02prv001v01` (the Deevnet API and the backup job), `dv02hyp003p01` |
@@ -76,7 +76,7 @@ Then switch the port on again.
 - [x] Step 1: the setting, by the role
 - [x] Step 2: started with the drive absent, and the drive taken when it appeared
 - [x] Step 3: the mapping removed
-- [ ] Merged: deevnet.mgmt #182, then inventory #218
+- [x] Merged: deevnet.mgmt #182, then inventory #218
 
 ## Outcome
 

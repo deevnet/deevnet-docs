@@ -8,7 +8,7 @@ bookCollapseSection: true
 
 | ID | Date | Incident | Site | Status | Substatus |
 |----|------|----------|------|--------|-----------|
-| INC-0009 | 2026-12-25 | [The API's VM Did Not Start Without Its Backup Drive](0009-api-vm-not-started/) | mobile | Open | {{< inc-status "Mitigated" >}} |
+| INC-0009 | 2026-12-25 | [The API's VM Did Not Start Without Its Backup Drive](0009-api-vm-not-started/) | mobile | Closed | {{< inc-status "Completed" >}} 2026-12-26 |
 | INC-0008 | 2026-12-06 | [The Home Access Switch Died, Taking the Home Network With It](0008-home-access-switch-failure/) | home | Open | {{< inc-status "Mitigated" >}} |
 | INC-0007 | 2026-11-22 | [The API Answered 503 for a Day After the Site Powered On](0007-api-sealed-after-power-on/) | mobile | Closed | {{< inc-status "Completed" >}} 2026-11-24 |
 | INC-0006 | 2026-11-20 | [The API VM's Kernel Panicked Under Backup Load](0006-api-vm-scsi-panic/) | mobile | Open | {{< inc-status "Mitigated" >}} |

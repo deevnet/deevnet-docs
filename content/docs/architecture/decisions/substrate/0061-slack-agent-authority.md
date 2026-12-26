@@ -64,7 +64,13 @@ is invited to; a message from anyone else is ignored. It serves no tenant.
 
 **It leaves the terminal's work alone.** A Slack turn does not start while a terminal Claude Code
 session is running. A Slack session does not edit, commit or change branch in a repository that has
-uncommitted changes or is on a branch it did not make, and says which repository and why.
+uncommitted changes or is on a branch it did not make, and says which repository and why. It may move
+a clean one to `main` or to a new branch.
+
+**The operator hands that work over by posting `take over`.** The thread then carries on a copy of
+the terminal's session, with the repositories as they stand, until the next prompt at the terminal
+takes the work back. Only the operator's message does this, never Claude, and it changes nothing
+about what is approved or refused.
 
 ### 2. A step the settings do not allow is put to the operator
 

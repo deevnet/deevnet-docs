@@ -39,7 +39,8 @@ deevnet-session-broker status                    # open until HH:MM, or sealed
 
 **A message in the channel starts a session, and a reply in its thread carries it on.** Claude's
 answer streams into the thread; ✅ marks a finished turn and ⚠ one that failed. A message that
-arrives while a terminal Claude Code session runs is answered ⛔ and not run.
+arrives while a terminal Claude Code session runs is answered ⛔ and not run, unless it is
+`take over`.
 
 **A step the settings do not allow is put to you with three buttons.**
 
@@ -52,8 +53,29 @@ arrives while a terminal Claude Code session runs is answered ⛔ and not run.
 vault or shares file, touching the work-session kit, and printing the environment. Merge at
 GitHub, and do the rest at the terminal. A command run as root is always put to you.
 
-**A thread leaves your work alone.** It will not change a repository that has uncommitted changes
-or is on a branch it did not make, and says which.
+**A thread leaves your work alone until you hand it over.** It will not change a repository that has
+uncommitted changes or is on a branch it did not make, and says which. A clean one it may move to
+`main` or to a new branch.
+
+## Between the terminal and Slack
+
+**To step away from the terminal, just leave, and post `take over` in the channel.** There are no
+notes to save, no session to close and no branches to tidy. The thread carries on a copy of the
+terminal's conversation, the one worked in last, whether it is still open or was closed in the past
+week. It says which repositories are not clean and on `main`, and may work in them as they stand.
+
+- Say what to do in the same message if you like: `take over: finish the pull request`. Otherwise
+  Claude says where the work stands and carries on with the next step already agreed.
+- If the terminal is in the middle of a turn, or waiting there for an approval, the thread says so.
+  `take over anyway` goes ahead; let a turn that is still changing things finish first.
+
+**To come back, type at the terminal.** The next prompt in the open session takes the work back, and
+Slack starts no new turn until the next `take over`. That session has not seen what was said in
+Slack: it is told so, told to check the repositories first, and shown the `claude --resume <id>` that
+opens the Slack conversation at the terminal instead.
+
+**A work session does not move with the work.** One opened from Slack belongs to its thread, and the
+terminal opens its own.
 
 ## Work sessions
 

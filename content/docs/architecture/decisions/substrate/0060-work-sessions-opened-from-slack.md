@@ -126,7 +126,7 @@ brings every step back to the operator.
 **At the terminal the operator still types the vault password and a share, and uses the laptop's
 forwarded keys.** A work session opened from Slack and one opened at the terminal leave OpenBao in
 the same state. A Slack session does not start while a terminal Claude Code session is running (the
-Slack Agent's lock).
+Slack Agent's lock), unless the operator has posted `take over` to carry that session on in Slack.
 
 ### 5. Tenant maintenance stays at the terminal
 
