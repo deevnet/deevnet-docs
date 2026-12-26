@@ -31,6 +31,21 @@ update applied to the host, and verification afterwards. How a patch is chosen i
 
 ---
 
+## Never unattended
+
+**The hypervisors, the core router, switch and AP firmware, and OpenBao are patched only with the
+operator present, under a change record.** On each, a failed update can cut the operator off, or
+leaves something down that only the operator can bring back.
+
+| What | Why it waits for the operator |
+|---|---|
+| Hypervisors | A kernel update takes effect only at a reboot, which takes every guest on the node down with it. There is no way back to the old packages, only to the old kernel ([CHG-0127](/docs/changes/2026/0127-hypervisors-debian-point-kernel-7-0-14-35/)) |
+| Core router | Every segment and the internet path run through it, so a failed update can cut off the operator who would repair it. Its configuration is backed up before and after ([Core Router Patch](/docs/runbook/substrate/lifecycle/core-router-patch/)) |
+| Switch and AP firmware | The switch's reboot drops every wired path, the Builder's included ([CHG-0006](/docs/changes/2026/0006-access-switch-firmware-upgrade/)). AP firmware can be irreversible, and an AP that does not come back needs someone beside it ([CHG-0119](/docs/changes/2026/0119-ap-firmware-1-3-13/)) |
+| OpenBao | A restart seals it, and the Deevnet API answers 503 until the operator opens a work session. Once a new release line has opened the store, putting the old image back may not undo it ([CHG-0104](/docs/changes/2026/0104-openbao-2-7-3/)) |
+
+---
+
 ## Updates waiting
 
 **The update watcher on the Builder asks every substrate host once a day what updates it has

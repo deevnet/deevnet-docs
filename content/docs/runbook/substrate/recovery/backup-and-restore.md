@@ -15,7 +15,7 @@ hypervisor. Nothing else on the site is backed up.
 |---|---|
 | Backed up | The Deevnet API's database; the current objects in the `tf-state` bucket |
 | Host | `dv02prv001v01`, by the `deevnet.mgmt` role `backup`; the bucket is read from `https://tfstate.<site>` on `dv02obj001v01` |
-| Drive | One USB drive on `dv02hyp001p01`, passed through to the VM; filesystem label `deevnet-backup` |
+| Drive | One USB drive on `dv02hyp003p01`, passed through to the VM; filesystem label `deevnet-backup`. The VM starts without it, and takes it when it is plugged in |
 | Archive | `dv02prv001v01/deevnet-backup-dv02prv001v01-<UTC time>.tar.age` on the drive, about 70 kB |
 | Encryption | `age`, to the site's backup key. The private half is `vault_backup_age_identity` in the inventory vault and on no host |
 | When | Whenever the VM is up and the newest good backup is older than 24 hours; and on demand |
@@ -160,14 +160,13 @@ no drive yet.
 
 **Preparing a drive erases it.** Do it once for each drive, with only that drive attached.
 
-1. Attach the drive to `dv02hyp001p01`. Read its vendor and product ID there with `lsusb`.
+1. Attach the drive to `dv02hyp003p01`. Read its vendor and product ID there with `lsusb`.
 2. Declare it on the VM, in `host_vars/dv02prv001v01/vars.yml`:
 
    ```yaml
    mgmt_vm:
      usb:
        - slot: usb0
-         mapping: deevnet-backup
          id: "<vendor>:<product>"
    ```
 
