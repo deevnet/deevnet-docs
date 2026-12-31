@@ -30,6 +30,11 @@ repositories, at [github.com/cdeever](https://github.com/cdeever).** Each is tra
     <p>The PiDP-11 kit, a PDP-11 replica using simh emulation on a Raspberry Pi. Not yet admitted as a tenant; it has no site or repository of its own, and is built in the image factory.</p>
     <p class="section-card-links"><a href="https://github.com/deevnet/deevnet-image-factory">Repo</a> · <a href="../../roadmap/pipdp11/">Roadmap</a></p>
   </div>
+  <div class="section-card">
+    <h3>Fitboard</h3>
+    <p>A Wi-Fi display of the owner's exercise, its numbers read from Garmin. Planned; not yet admitted as a tenant.</p>
+    <p class="section-card-links"><a href="https://github.com/cdeever/fitboard">Repo</a> · <a href="../../roadmap/fitboard/">Roadmap</a></p>
+  </div>
 </div>
 
 The demonstration tenant, `tdemo`, is a Deevnet repository and is listed on
