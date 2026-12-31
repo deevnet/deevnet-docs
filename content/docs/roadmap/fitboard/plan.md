@@ -2,9 +2,9 @@
 title: "Fitboard: Project Plan"
 linkTitle: "Project Plan"
 weight: 1
-tasks_completed: 0
-tasks_in_progress: 0
-tasks_planned: 23
+tasks_completed: 3
+tasks_in_progress: 1
+tasks_planned: 20
 ---
 
 # Fitboard: Project Plan
@@ -74,9 +74,10 @@ board, goals, and comparison with last year (Later).
 
 Biking and swimming join running, and the display moves through the screens by itself. The biking
 screen has three sections, road, mountain and stationary; the swimming screen has two, pool and open
-water. It depends on Garmin telling those apart, which v1 finds out. If the owner has picked a new
-display board by then, it may join v2, so that the screens are laid out once. Its definition of done
-is written when it becomes current.
+water. Garmin tells the swims and the stationary rides apart. Road and mountain rides are told apart
+only if the owner records them as such, on the watch or by changing the type in Garmin Connect. If
+the owner has picked a new display board by then, it may join v2, so that the screens are laid out
+once. Its definition of done is written when it becomes current.
 
 ### Later
 
@@ -89,14 +90,27 @@ is written when it becomes current.
 
 ---
 
-## v1: What Garmin Gives ⏳
+## v1: What Garmin Gives 🔄
 
 First, because the answers can change the design.
 
-- ⏳ The owner makes a Personal API key in Garmin Connect, kept out of the repository {{< added "2026-12-31" >}}
-- ⏳ Find how far back activities are answered, and whether an export must be imported for the streak and "days since" to start right {{< added "2026-12-31" >}}
-- ⏳ Record how a run, a treadmill run and each other sport is labeled, with v2's rides and swims noted while there {{< added "2026-12-31" >}}
-- ⏳ Find the request limit, and confirm that asking about every 15 minutes stays under it {{< added "2026-12-31" >}}
+- ✅ The owner makes a Personal API key in Garmin Connect, kept out of the repository {{< added "2026-12-31" >}}
+- ✅ Find how far back activities are answered, and whether an export must be imported for the streak and "days since" to start right: the whole history, back to 2006, so no import {{< added "2026-12-31" >}}
+- ✅ Record how a run, a treadmill run and each other sport is labeled, with v2's rides and swims noted while there (below) {{< added "2026-12-31" >}}
+- 🔄 Find the request limit, and confirm that asking about every 15 minutes stays under it: no limit is published or named in the answers, and 31 requests in 21 seconds were not refused; still to confirm over days of polling {{< added "2026-12-31" >}}
+
+**Garmin's Personal API gives v1 what it needs, read from the owner's account on 2026-12-31.**
+
+- **History:** the activity list goes back to 2006, a hundred activities to a request. The whole of
+  it took 21 seconds, so filling an empty store is quick.
+- **Runs:** `running`, `treadmill_running`, `trail_running` and `street_running` each have a type of
+  their own, and every activity has a start time in local time and in UTC. A few runs have no
+  distance.
+- **Swims:** pool (`lap_swimming`) and open water (`open_water_swimming`) are told apart.
+- **Rides:** Garmin has types for road and mountain biking, but the owner's outdoor rides are all
+  recorded as plain `cycling`. Only stationary rides (`indoor_cycling`) stand apart.
+- **Multisport:** a few activities are `multi_sport`. Whether their legs are also listed as
+  activities of their own is not yet known.
 
 ---
 
@@ -124,6 +138,7 @@ Written as ADRs in the `fitboard` repository, when the work reaches them.
 - ⏳ Garmin client: tokens renewed daily from the key, requests on a schedule, rate-limit answers respected {{< added "2026-12-31" >}}
 - ⏳ Store of activities, filled again by itself when empty {{< added "2026-12-31" >}}
 - ⏳ The six numbers, with tests for Sunday weeks, treadmill runs, the streak and midnight {{< added "2026-12-31" >}}
+- ⏳ A multisport activity's running leg counted once, neither missed nor doubled {{< added "2026-12-31" >}}
 - ⏳ Publishing: one retained message, sent after each change and at midnight, saying when Garmin last answered {{< added "2026-12-31" >}}
 - ⏳ Deployed to the workload, the Garmin key supplied as a secret (a change record in `fitboard`) {{< added "2026-12-31" >}}
 
